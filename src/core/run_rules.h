@@ -51,7 +51,7 @@ struct M6Choice {
     bool stagger = false;
     int prep_threads = 2;
     std::string model_path, model_sha;
-    bool other_freeze = false;        // a commit given for freeze-m2, freeze-m4 or freeze-m3
+    bool other_freeze = false;        // a commit given for freeze-m2, freeze-m4, freeze-m3, freeze-m7 or freeze-m8
 };
 
 // The arm of M6 §1 that these options select: B, Bd, Rc, C, By, Cp, Cpf or Ct; empty for anything else.
@@ -83,7 +83,7 @@ struct M7Choice {
     bool stagger = false;
     int prep_threads = 2;
     std::string model_path, model_sha;
-    bool other_freeze = false;        // a commit given for freeze-m2, freeze-m4, freeze-m3 or freeze-m6
+    bool other_freeze = false;        // a commit given for freeze-m2, freeze-m4, freeze-m3, freeze-m6 or freeze-m8
 };
 
 // The arm of M7 §1 that these options select: B, Bd, Rc, C (the four cells with the snapshots), Bk, Bdk,
@@ -102,3 +102,32 @@ bool m7_arm_at(const std::string& arm, const std::string& condition);
 //     120 s window, no stagger, K = 2, the YOLOv8n model at its default path, and no commit of freeze-m2,
 //     freeze-m4, freeze-m3 or freeze-m6.
 std::string m7_rule_problem(const M7Choice& c);
+
+// M8's rules (prereg/M8.md §1, §8 step 2), which bench_main calls with what its command line gave.
+struct M8Choice {
+    std::string kind;                 // the run kind
+    std::string variant;              // --variant
+    PostKind post = PostKind::M1;     // --post
+    std::string cores = "a76";        // --cores
+    bool stagger = false;             // --stagger on
+    bool time_rknn = false;           // --time-rknn on
+    bool snapshot = false;            // --snapshot on
+    bool thread_counters = false;     // --thread-counters on
+    std::string freeze_m8 = "none";   // --freeze-m8-commit
+    // The point, and the options an m8 run leaves at their defaults.
+    int channels = 0;
+    std::string condition;            // main or aux
+    int warmup_s = 0, duration_s = 0;
+    int prep_threads = 2;
+    std::string model_path, model_sha;
+    bool other_freeze = false;        // a commit given for freeze-m2, freeze-m4, freeze-m3, freeze-m6 or freeze-m7
+};
+
+// The first rule c breaks, as a message for die(); empty when it breaks none.
+//   - freeze-m8's commit is none or a full commit SHA.
+//   - An m8 run names freeze-m8's commit and is one of §1's four arm-and-sweep pairs: B or C with --cores a55,
+//     unstaggered, at 1 to 32 channels (m8_cap), or B or C with --stagger on on the A76 cores, at 8, 16 or 32
+//     channels (m8_lat). Every other option is at its default: the main condition, 20 s warm-up and a 120 s
+//     window, K = 2, the YOLOv8n model at its default path, M1's post-processing, no snapshots, no counters, no
+//     timing of rknn_run, and no commit of freeze-m2, freeze-m4, freeze-m3, freeze-m6 or freeze-m7.
+std::string m8_rule_problem(const M8Choice& c);

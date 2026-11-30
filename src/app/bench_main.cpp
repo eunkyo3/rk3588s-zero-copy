@@ -11,8 +11,8 @@
 //   --model PATH        RKNN model (default models/yolov8n_i8.rknn)
 //   --out DIR           result directory (default results/<run kind>/<UTC time>_<variant>_<N>ch)
 //   --run-kind KIND     check | calibration | equivalence | comparison | reference | m1.1 | m2 | m3 | m4 | m6
-//                       | m7 (default check). What an m4, m6 or m7 run may be is in core/run_rules.h
-//                       (M4 §3.2, M6 §1, M7 §1). An m3 run is M1's B or C with the defaults, at the main
+//                       | m7 | m8 (default check). What an m4, m6, m7 or m8 run may be is in core/run_rules.h
+//                       (M4 §3.2, M6 §1, M7 §1, M8 §1). An m3 run is M1's B or C with the defaults, at the main
 //                       condition (prereg/M3.md §1).
 //   --repetition R      repetition index (default 1)
 //   --freeze-commit SHA freeze-m1 commit, "none" before the freeze (default none)
@@ -21,6 +21,7 @@
 //   --freeze-m3-commit SHA  freeze-m3 commit, "none" before it (default none; prereg/M3.md §4)
 //   --freeze-m6-commit SHA  freeze-m6 commit, "none" before it (default none; prereg/M6.md §8)
 //   --freeze-m7-commit SHA  freeze-m7 commit, "none" before it (default none; prereg/M7.md §8)
+//   --freeze-m8-commit SHA  freeze-m8 commit, "none" before it (default none; prereg/M8.md §8)
 //   --post m1|neon|v10  post-processing: M1's yolov8_post (default), arm Cp's NeonPost (M2 §1), or
 //                       yolov10_post for the YOLOv10n export (arm C10, prereg/M4.md §3.2); neon and v10
 //                       with variant C only (core/pipeline_post.h). v10 and the YOLOv10n model are M4's:
@@ -78,8 +79,9 @@ void usage() {
     die("usage: bench_main --variant none|A|B|C|Bd|Rc|By --channels N --source URL [--condition main|aux] [--warmup S] "
         "[--duration S] [--model PATH] [--out DIR] [--run-kind KIND] [--repetition R] [--freeze-commit SHA] "
         "[--prep-threads K] [--cores a76|a55|all] [--freeze-m2-commit SHA] [--freeze-m4-commit SHA] "
-        "[--freeze-m3-commit SHA] [--freeze-m6-commit SHA] [--freeze-m7-commit SHA] [--post m1|neon|v10] "
-        "[--stagger off|on] [--time-rknn off|on] [--snapshot off|on] [--thread-counters off|on]");
+        "[--freeze-m3-commit SHA] [--freeze-m6-commit SHA] [--freeze-m7-commit SHA] [--freeze-m8-commit SHA] "
+        "[--post m1|neon|v10] [--stagger off|on] [--time-rknn off|on] [--snapshot off|on] "
+        "[--thread-counters off|on]");
 }
 
 }  // namespace
@@ -90,7 +92,7 @@ int main(int argc, char** argv) {
         {"run-kind", "check"}, {"repetition", "1"}, {"freeze-commit", "none"}, {"prep-threads", "2"},
         {"cores", "a76"}, {"freeze-m2-commit", "none"}, {"freeze-m4-commit", "none"}, {"post", "m1"},
         {"stagger", "off"}, {"freeze-m3-commit", "none"}, {"freeze-m6-commit", "none"}, {"time-rknn", "off"},
-        {"freeze-m7-commit", "none"}, {"snapshot", "off"}, {"thread-counters", "off"}};
+        {"freeze-m7-commit", "none"}, {"snapshot", "off"}, {"thread-counters", "off"}, {"freeze-m8-commit", "none"}};
     const std::set<std::string> known = {"variant", "channels", "source", "out"};
     std::string args_json = "[";
     for (int i = 1; i < argc; i++) {
@@ -124,7 +126,7 @@ int main(int argc, char** argv) {
     const std::string kind = a["run-kind"];  // PROTOCOL §1: check_prereg_order relies on these
     CHECK(kind == "check" || kind == "calibration" || kind == "equivalence" || kind == "comparison" ||
               kind == "reference" || kind == "m1.1" || kind == "m2" || kind == "m3" || kind == "m4" || kind == "m6" ||
-              kind == "m7",
+              kind == "m7" || kind == "m8",
           "unknown run kind %s", kind.c_str());
     PostKind post_kind;
     CHECK(parse_post_kind(a["post"], &post_kind), "post must be m1, neon or v10");
@@ -144,7 +146,8 @@ int main(int argc, char** argv) {
                            a["cores"] == "a76" && a["freeze-m2-commit"] == "none" &&
                            a["freeze-m4-commit"] == "none" && a["freeze-m6-commit"] == "none" &&
                            a["time-rknn"] == "off" && a["freeze-m7-commit"] == "none" &&
-                           a["snapshot"] == "off" && a["thread-counters"] == "off"),
+                           a["snapshot"] == "off" && a["thread-counters"] == "off" &&
+                           a["freeze-m8-commit"] == "none"),
           "run kind m3 is M1's B or C at 8 channels, main condition, 20 s warm-up and 120 s window, with the "
           "defaults and freeze-m3's commit (M3 §1, §4)");
     const int channels = std::stoi(a["channels"]);
@@ -200,7 +203,8 @@ int main(int argc, char** argv) {
     m6.model_path = a["model"];
     m6.model_sha = model_sha;
     m6.other_freeze = a["freeze-m2-commit"] != "none" || a["freeze-m4-commit"] != "none" ||
-                      a["freeze-m3-commit"] != "none" || a["freeze-m7-commit"] != "none";
+                      a["freeze-m3-commit"] != "none" || a["freeze-m7-commit"] != "none" ||
+                      a["freeze-m8-commit"] != "none";
     if (const std::string problem = m6_rule_problem(m6); !problem.empty())
         die("%s", problem.c_str());
     M7Choice m7;  // M7's rules, as M6's
@@ -221,8 +225,31 @@ int main(int argc, char** argv) {
     m7.model_path = a["model"];
     m7.model_sha = model_sha;
     m7.other_freeze = a["freeze-m2-commit"] != "none" || a["freeze-m4-commit"] != "none" ||
-                      a["freeze-m3-commit"] != "none" || a["freeze-m6-commit"] != "none";
+                      a["freeze-m3-commit"] != "none" || a["freeze-m6-commit"] != "none" ||
+                      a["freeze-m8-commit"] != "none";
     if (const std::string problem = m7_rule_problem(m7); !problem.empty())
+        die("%s", problem.c_str());
+    M8Choice m8;  // M8's rules, as M7's
+    m8.kind = kind;
+    m8.variant = variant;
+    m8.post = post_kind;
+    m8.cores = a["cores"];
+    m8.stagger = cfg.stagger;
+    m8.time_rknn = cfg.time_rknn;
+    m8.snapshot = cfg.snapshot;
+    m8.thread_counters = cfg.thread_counters;
+    m8.freeze_m8 = a["freeze-m8-commit"];
+    m8.channels = channels;
+    m8.condition = a["condition"];
+    m8.warmup_s = cfg.warmup_s;
+    m8.duration_s = cfg.duration_s;
+    m8.prep_threads = cfg.preprocess_threads;
+    m8.model_path = a["model"];
+    m8.model_sha = model_sha;
+    m8.other_freeze = a["freeze-m2-commit"] != "none" || a["freeze-m4-commit"] != "none" ||
+                      a["freeze-m3-commit"] != "none" || a["freeze-m6-commit"] != "none" ||
+                      a["freeze-m7-commit"] != "none";
+    if (const std::string problem = m8_rule_problem(m8); !problem.empty())
         die("%s", problem.c_str());
     const std::string out = a.count("out") ? a["out"]
                                            : "results/" + a["run-kind"] + "/" + utc_now("%Y%m%dT%H%M%SZ") + "_" +
@@ -243,6 +270,8 @@ int main(int argc, char** argv) {
         {"freeze_m6_commit", a["freeze-m6-commit"]},
         {"prereg_m7_commit", kPreregM7Commit},
         {"freeze_m7_commit", a["freeze-m7-commit"]},
+        {"prereg_m8_commit", kPreregM8Commit},
+        {"freeze_m8_commit", a["freeze-m8-commit"]},
         {"libyuv_commit", libyuv_commit()},
         {"run_kind", a["run-kind"]},
         {"model_sha256", model_sha},

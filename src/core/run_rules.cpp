@@ -126,3 +126,26 @@ std::string m7_rule_problem(const M7Choice& c) {
                "YOLOv8n model, and no other freeze commit (M7 §1)";
     return "";
 }
+
+std::string m8_rule_problem(const M8Choice& c) {
+    if (c.freeze_m8 != "none" && !is_commit_sha(c.freeze_m8))
+        return "freeze-m8-commit must be none or a full commit SHA";
+    if (c.kind != "m8")
+        return "";
+
+    if (!is_commit_sha(c.freeze_m8))
+        return "run kind m8 needs freeze-m8's commit (M8 §8)";
+    const bool arm = (c.variant == "B" || c.variant == "C") && c.post == PostKind::M1;
+    const bool cap = arm && c.cores == "a55" && !c.stagger && c.channels >= 1 && c.channels <= 32;
+    const bool lat = arm && c.cores == "a76" && c.stagger && (c.channels == 8 || c.channels == 16 || c.channels == 32);
+    if (!cap && !lat)
+        return "run kind m8 is B or C with M1's post-processing: with --cores a55, unstaggered, at 1 to 32 channels "
+               "(m8_cap), or with --stagger on on the A76 cores at 8, 16 or 32 channels (m8_lat) (M8 §1)";
+    if (c.condition != "main" || c.warmup_s != 20 || c.duration_s != 120 || c.prep_threads != 2 || c.time_rknn ||
+        c.snapshot || c.thread_counters || c.model_path != "models/yolov8n_i8.rknn" || c.model_sha != kYolov8nSha256 ||
+        c.other_freeze)
+        return "run kind m8 runs with the defaults: main condition, 20 s warm-up and a 120 s window, K = 2, the "
+               "YOLOv8n model, no snapshots, no counters, no timing of rknn_run, and no other freeze commit (M8 §1, "
+               "§8 step 2)";
+    return "";
+}

@@ -17,6 +17,9 @@
 //   --post m1|neon|v10   with --with-post, the pipeline's post-processing to run, as bench_main's --post
 //                        (core/pipeline_post.h; default m1, M1-3's; prereg/M4.md §3.1)
 //   --cores N            workers on NPU cores 0..N-1 (default 3)
+//   --cpus a76|a55       the CPU cores the process runs on: cpu4-7 with the metrics thread on cpu0 (default),
+//                        or cpu0-3 with the metrics thread on cpu4, as bench_main --cores a55 (P_cap,A55,
+//                        prereg/M8.md §1, §8 step 2); a55 with run kind calibration or check only
 //   --run-kind KIND      calibration (default, M1-3's), check or m4 (M4 §4); results/<KIND>/ by default.
 //                        neon, v10 and the YOLOv10n model are M4's: run kind check or m4. What an m4
 //                        run may be is in core/run_rules.h (M4 §3.1).
@@ -83,7 +86,7 @@ struct WorkerResult {
 void usage() {
     die("usage: calib_npu --tensors FILE --fixed-clocks FILE [--with-post [--post m1|neon|v10]] [--cores N] "
         "[--warmup S] [--duration S] [--model PATH] [--out DIR] [--repetition R] [--freeze-commit SHA] "
-        "[--run-kind calibration|check|m4] [--freeze-m4-commit SHA]");
+        "[--run-kind calibration|check|m4] [--freeze-m4-commit SHA] [--cpus a76|a55]");
 }
 
 int to_int(const std::string& s, const char* what) {
@@ -148,13 +151,11 @@ std::string fmt(double v, int digits = 3) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    // Before any library starts a thread, so librknnrt's threads inherit it (PROTOCOL §8).
-    pin_current_thread({4, 5, 6, 7});
-
     std::map<std::string, std::string> a = {{"cores", "3"},     {"warmup", "20"},
                                             {"duration", "120"}, {"model", "models/yolov8n_i8.rknn"},
                                             {"repetition", "1"}, {"freeze-commit", "none"},
-                                            {"run-kind", "calibration"}, {"freeze-m4-commit", "none"}};
+                                            {"run-kind", "calibration"}, {"freeze-m4-commit", "none"},
+                                            {"cpus", "a76"}};
     bool with_post = false;
     std::string args_json = "[";
     for (int i = 1; i < argc; i++) {
@@ -172,6 +173,14 @@ int main(int argc, char** argv) {
         args_json += ", " + json_string(argv[i]);
     }
     args_json += "]";
+    CHECK(a["cpus"] == "a76" || a["cpus"] == "a55", "cpus must be a76 or a55");
+    const bool a55 = a["cpus"] == "a55";
+    CHECK(!a55 || a["run-kind"] == "calibration" || a["run-kind"] == "check",
+          "cpus a55 is for run kind calibration or check (P_cap,A55, prereg/M8.md §8 step 3)");
+    // Parsing starts no thread. The pinning comes before any library starts one, so librknnrt's threads inherit
+    // it (PROTOCOL §8). With a55 the process is allowed cpu0-3 and the metrics thread moves from cpu0 to cpu4
+    // (prereg/M8.md §8 step 2).
+    pin_current_thread(a55 ? std::vector<int>{0, 1, 2, 3} : std::vector<int>{4, 5, 6, 7});
     if (!a.count("tensors") || !a.count("fixed-clocks"))
         usage();
     const int cores = to_int(a["cores"], "cores");
@@ -291,6 +300,7 @@ int main(int argc, char** argv) {
         {"freeze_m1_commit", a["freeze-commit"]},
         {"prereg_m4_commit", kPreregM4Commit},
         {"freeze_m4_commit", a["freeze-m4-commit"]},
+        {"prereg_m8_commit", kPreregM8Commit},
         {"run_kind", kind},
         {"model_sha256", model_sha},
         {"decoder", "none (preloaded tensors)"},
@@ -353,7 +363,7 @@ int main(int argc, char** argv) {
     }
     std::thread metrics([&] {
         name_current_thread("metrics");
-        pin_current_thread({0});
+        pin_current_thread({a55 ? 4 : 0});
         for (int64_t tick = t_start + kSecond;; tick += kSecond) {
             sleep_until_ns(tick);
             std::vector<int64_t> done(cores);

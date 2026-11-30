@@ -90,6 +90,39 @@ Subcommands:
                every option at its default at 2 channels, C with --snapshot on at 2 channels, Cpt at 5 channels
                aux, then one run of each arm at its point, m7_main's then m7_aux's. Its runs pass no freeze-m7
                commit. Its idle period holds the idle pair of snapshots too. tools/m7_checks.py judges them.
+  sweep m8_cap, m8_lat
+               M8's sweeps of prereg/M8.md §1 and §4, run kind m8, each in sessions of its own. m8_cap: B and C at
+               the main condition with the pipeline on cpu0-3 (--cores a55), unstaggered, in the H3 schedule of
+               PROTOCOL §10 (h3_schedule), whose stop is L_A55, the decode-only limit on cpu0-3 that limit --cores
+               a55 measured (m8_l_a55; the cap of 32 if it is missing, and m8_cap is not run if it is 0). Like h3,
+               it spans sessions: each replays the earlier sessions' runs and goes on; its search and confirmation
+               not complete at the end of its third session that made a run, no further session of it starts (M8
+               §2, §4). m8_lat: B and C with the staggered sampler (--stagger on) at 8, 16 and 32 channels on
+               cpu4-7, 3 repetitions in M8 §4's written orders (M8_LAT_ORDERS); a repetition is its six runs and is
+               never split across sessions. m8_lat starts once m8_cap is complete, or ended by the rule for a search
+               that does not end, or is not run. As M7's sweeps: each run passes freeze-m8's commit, a session starts
+               only once freeze-m8 has its row in docs/notes/env.md and the checkout's code equals it, built at the
+               checkout's commit, it stands outside the others' order, and its inventory check stops only for M3
+               §4's keys. No idle pair of snapshots (M8 §4).
+  m8-check     the check runs of prereg/M8.md §8 step 3, run kind check, before freeze-m8, with windows of 10 s, in
+               two parts (--part): arms, C with every option at its default at 2 channels, then B and C with --stagger
+               on at 8 channels, the same at 32 channels, and B and C with --cores a55 at 8 channels; stagger_again,
+               the two staggered runs at 8 channels once more, which M8 §5 asks for when a spread there was below
+               133.3 ms. Its runs pass no freeze-m8 commit. tools/m8_checks.py judges them.
+  limit --cores a55
+               the decode-only limit on cpu0-3, L_A55 (M8 §8 step 2): limit's search with every run --variant none
+               --cores a55, run kind calibration, M8 §4's rule 5 applied, in results/calibration/<UTC>_limit_a55,
+               with the result row L_A55. A session that stops before the search completes is kept, and the next
+               starts again from §10 step 1; once two have stopped so, L_A55 is missing (m8_l_a55). Once L_A55 is
+               fixed, a value or missing, no further protocol session of the search starts.
+  m8-marker    M8 §4's markers for a session another tool runs (tools/m8_calib.sh, P_cap,A55's): --step start
+               removes an earlier session_done on the stream PC; --step end writes the session's sshd.txt from
+               --since (the start of its idle period) and then, as its very last step, session_done naming the
+               session (--out). Both are the session tool's own steps (Session.write_sshd, write_session_done).
+  Every M8 session (the sweeps, m8-check and limit --cores a55) ends as M8 §4 says: after the server's logs and
+  the environment it writes sshd.txt, the board's journal lines of its SSH server from the start of the idle
+  period (sshd_command), and as its very last step the file stream-server/session_done on the stream PC, with
+  the session's name and the UTC time. Before it starts the stream server, it removes an earlier one.
   h3           the H3 search and confirmation of §10 for B and C (M1-6), run kind comparison, with the
                method of docs/notes/comparison.md. Like a sweep, it spans as many sessions as it needs:
                each session replays the earlier sessions' runs through the same schedule and goes on.
@@ -123,6 +156,13 @@ Which rules apply:
   - m6 sweep and m6-check runs: rules 1, 2, 3 and 4, and for arm Cpf M6 §4's rule 5: at the window's start
     (env.json) and at its end (threads.csv), every pipeline thread is allowed cpu0-7 and the metrics thread
     cpu0 only. A run whose env.json does not name its arm stops the session, as for M4.
+  - m8 sweep, m8-check and limit --cores a55 runs (M8 §4, §8 step 3): m8_cap's, rules 1, 2 and 4, as h3's;
+    m8_lat's and m8-check's default and staggered runs, rules 1 to 4, rule 3 where §6.2 says the point is
+    unsaturated (8 and 16 channels, not 32); m8-check's runs on cpu0-3 and limit --cores a55's, rules 1, 2 and 4.
+    Every run on cpu0-3 (m8_cap, m8-check's A55 runs, limit --cores a55) also has M8 §4's rule 5: at the window's
+    start (env.json) and at its end (threads.csv), no pipeline thread is allowed a CPU other than cpu0-3, and the
+    metrics thread none other than cpu4. A run whose header or env.json does not show its options (the cores, the
+    stagger, the variant and the run kind) stops the session, as for M6 and M7.
   - m7 sweep and m7-check runs: rules 1, 2, 3 and 4, and for the counted arms (Bk, Bdk, Rck, Ck) M7 §4's rule 5:
     every pipeline thread of threads.csv has a group of counters in counters.csv that opened and was read, and
     every group that opened ran as long as it was enabled. A run whose env.json does not name its arm stops the
@@ -172,9 +212,14 @@ from the login session (setsid nohup):
   COOLING=... AMBIENT_C=... python3 tools/stream_session.py m6-check [--out DIR]
   COOLING=... AMBIENT_C=... python3 tools/stream_session.py sweep {m7_main,m7_aux}
   COOLING=... AMBIENT_C=... python3 tools/stream_session.py m7-check --part {counters,rest} [--out DIR]
+  COOLING=... AMBIENT_C=... python3 tools/stream_session.py sweep {m8_cap,m8_lat}
+  COOLING=... AMBIENT_C=... python3 tools/stream_session.py m8-check --part {arms,stagger_again} [--out DIR]
+  COOLING=... AMBIENT_C=... python3 tools/stream_session.py limit --cores a55
+  python3 tools/stream_session.py m8-marker --step {start,end} --out DIR [--since UTC]   (tools/m8_calib.sh)
   COOLING=... AMBIENT_C=... python3 tools/stream_session.py h3
 Options for smoke tests only (recorded, and flagged in the result): --idle-s, --warmup, --duration,
---gate-s, for limit and h3 --start and --cap, for sweep --counts, and for an m4 sweep --calib DIR, the
+--gate-s, for limit, h3 and sweep m8_cap --start and --cap (m8_cap's stop), for sweep --counts, and for an m4
+sweep --calib DIR, the
 tools/m4_calib.sh session whose labels it takes (without it, a smoke test takes the protocol's session if
 there is one, and otherwise the label unknown). A sweep or h3 session with any of
 them is a smoke test: its runs are of kind check, it goes to results/check/<UTC>_<sweep or h3>_smoke, and
@@ -237,7 +282,8 @@ PREREG_M2_COMMIT = "5d9d6d04e50f17d52980dc5b958c7071d7107176"  # docs/notes/env.
 PREREG_M4_COMMIT = "8638685d9ef806a85e5042d7cc10febdd5ae93a9"  # docs/notes/env.md; M4's headers carry it (M4 §4)
 PREREG_M6_COMMIT = "5a17d375d9aab77a302ec2295df886ee1257f3fd"  # docs/notes/env.md; M6's headers carry it (M6 §8)
 PREREG_M7_COMMIT = "c40d1a05eadb5b9bb5ed93c592e3d339ca1aa2fb"  # docs/notes/env.md; M7's headers carry it (M7 §8)
-ENV_MD = "docs/notes/env.md"  # its Registration table gives the freeze commits of M2, M4, M3, M6 and M7
+PREREG_M8_COMMIT = "c1d82c3405ebf4cf3dc59d2e729729035ec920d1"  # docs/notes/env.md; M8's headers carry it (M8 §8)
+ENV_MD = "docs/notes/env.md"  # its Registration table gives the freeze commits of M2, M4, M3, M6, M7 and M8
 M3_SETUP = "setup"  # results/m3/<UTC>_setup: a record of scripts/setup_board.sh (prereg/M3.md §3)
 M3_PINNED = (  # prereg/M3.md §4: the inventory keys (tools/inventory.sh) that must equal inventory_m1.txt's
     # the image's kernel, drivers and boot firmware
@@ -320,6 +366,37 @@ IDLE_SNAPSHOT_SPAN_S = 121  # M7 §4: 121 s apart, the span of a run's snapshots
 IDLE_SNAPSHOT_MARGIN_S = 30  # for the tool's start, its two reads and its files, before the idle baseline begins
 M7_PROBE = "tools/m7_probe.py"  # M7 §3: the probe of the output bindings
 M7_PROBE_TIMEOUT_S = 3600
+# prereg/M8.md §1: two sweeps of B and C, each in sessions of its own. m8_cap runs PROTOCOL §10's search and
+# confirmation (h3_schedule, with these phases) with the pipeline on cpu0-3; m8_lat runs the staggered sampler at three
+# points on cpu4-7, in §4's written orders.
+M8_ARMS = ("B", "C")
+M8_CAP_PHASES = ("m8_cap_search", "m8_cap_confirm")  # h3_schedule's search and confirmation, for m8_cap
+M8_LAT_POINTS = (8, 16, 32)  # M8 §1: channels, at the main condition
+M8_LAT_ORDERS = {  # M8 §4: {repetition: (arm, channels) in run order}; the table governs
+    1: (("B", 8), ("C", 8), ("C", 16), ("B", 16), ("B", 32), ("C", 32)),
+    2: (("C", 32), ("B", 32), ("B", 16), ("C", 16), ("C", 8), ("B", 8)),
+    3: (("B", 32), ("C", 32), ("C", 16), ("B", 16), ("B", 8), ("C", 8)),
+}
+# M8 §5, §9: after a defect an amendment fixes, the sweep it affects is rerun whole (both, for a defect in what both
+# use). The amendment names the sessions it supersedes here (results/m8/<name>, or results/calibration/<name> for a
+# session of the decode-only search redone before freeze-m8, §9). They stay where they are and are reported, and
+# neither the session tool nor the report counts their runs.
+M8_SUPERSEDED = ()
+# The stage in docs/notes/env.md whose commit an m8 session's code must equal, as M7_CODE_TAG: freeze-m8, or the
+# Release of an amendment that changes the code (amend-A<n>), which the amendment puts here.
+M8_CODE_TAG = "freeze-m8"
+M8_CODE_PATHS = ("src", "tools", "tests", "CMakeLists.txt")  # M8 §9: what an m8 run's code is
+M8_CAP_SESSIONS = 3  # M8 §2, §4: m8_cap's search not complete at the end of its third session that made a run ends
+M8_CHECK_DURATION = 10  # M8 §8 step 3: windows of 10 s
+M8_CHECK_PARTS = ("arms", "stagger_again")  # M8 §8 step 3, and §5: the staggered runs at 8 channels once more
+LIMIT_A55 = "limit_a55"  # results/calibration/<UTC>_limit_a55: the decode-only search on cpu0-3 (M8 §8 step 2)
+LIMIT_A55_PHASES = {"search": "a55_search", "confirm": "a55_confirm"}  # limit_search's phases, with --cores a55
+# The phases of M8's runs: m8_cap's two, m8_lat, and m8-check's default run (C with every option at its default),
+# staggered runs on cpu4-7 and runs on cpu0-3 (M8 §8 step 3).
+M8_PHASES = M8_CAP_PHASES + ("m8_lat", "m8_default", "m8_check_lat", "m8_check_cap")
+A55_PHASES = M8_CAP_PHASES + tuple(LIMIT_A55_PHASES.values()) + ("m8_check_cap",)  # on cpu0-3: M8 §4's rule 5
+STAGGERED_PHASES = ("m8_lat", "m8_check_lat")  # with --stagger on (M8 §1)
+SESSION_DONE = "session_done"  # M8 §4: on the stream PC, next to stream-server/mediamtx.pid
 SNAPSHOT_COLUMNS = {  # core/snapshot.h: the snapshots' tables and their columns
     "snapshot_own.csv": "snapshot,tid,comm,run_ns,wait_ns,timeslices,voluntary_cs,involuntary_cs",
     "snapshot_tasks.csv": "snapshot,pid,tid,kernel,comm,run_ns"}
@@ -349,6 +426,10 @@ SWEEPS = {  # §12 with §6.3 and A9: counts, condition, variants, run kind, res
     # prereg/M7.md §1 and §4: two sweeps, each in sessions of its own, in M7_ORDERS
     "m7_main": ((M7_POINTS["m7_main"][0],), M7_POINTS["m7_main"][1], M7_ORDERS["m7_main"][1], "m7"),
     "m7_aux": ((M7_POINTS["m7_aux"][0],), M7_POINTS["m7_aux"][1], M7_ORDERS["m7_aux"][1], "m7"),
+    # prereg/M8.md §1 and §4: two sweeps, each in sessions of its own; m8_cap's counts are its schedule's
+    # (h3_schedule), m8_lat's order is M8_LAT_ORDERS
+    "m8_cap": ((), "main", M8_ARMS, "m8"),
+    "m8_lat": (M8_LAT_POINTS, "main", M8_ARMS, "m8"),
 }
 ARMS = {"Bd": ["--variant", "Bd"], "Bk4": ["--variant", "B", "--prep-threads", "4"],  # A12
         "Cp": ["--variant", "C", "--post", "neon"],  # M2 §1
@@ -365,7 +446,10 @@ SWEEP_OPTIONS = {"a55": ["--cores", "a55"],  # A12; on every run of the sweep or
                  "m4_main": ["--stagger", "on"], "m4_check": ["--stagger", "on"],  # M4 §3.2, both arms
                  # M7 §1: every arm of M7 with the snapshots; m7-check's default run (m7_default) has none
                  **{p: ["--snapshot", "on"] for p in ("m7_main", "m7_aux", "m7_counters", "m7_snapshot", "m7_cpt",
-                                                      "m7_check")}}
+                                                      "m7_check")},
+                 # M8 §1: the pipeline on cpu0-3 (m8_cap, the decode-only search on cpu0-3 and m8-check's runs there),
+                 # and the staggered sampler (m8_lat and m8-check's staggered runs); m8_default has neither
+                 **{p: ["--cores", "a55"] for p in A55_PHASES}, **{p: ["--stagger", "on"] for p in STAGGERED_PHASES}}
 M2_CHECK = (8, "main", ("C", "Cp"))  # M2 §7 step 3: channels, condition, arms in run order, one run each
 M4_CHECK = (8, "main", ("C8", "C10"))  # M4 §8 step 3, "Arms": the same
 M6_CHECK = (8, "main")  # M6 §8 step 3: one run of each arm at the point
@@ -613,6 +697,19 @@ def m7_session(args):
     return is_m7(getattr(args, "sweep", None)) or getattr(args, "command", None) == "m7-check"
 
 
+def is_m8(name):
+    """Whether name is one of M8's sweeps (run kind m8, M8 §4)."""
+    return name in SWEEPS and SWEEPS[name][3] == "m8"
+
+
+def m8_session(args):
+    """Whether a session is M8's, one of its sweeps, m8-check or limit --cores a55 (M8 §8 step 2): its headers carry
+    M8's commits, its idle baseline has /proc/schedstat (M2 §3.2), its inventory check keeps to M3 §4 (M8 §4), and it
+    ends with sshd.txt and session_done (M8 §4)."""
+    return (is_m8(getattr(args, "sweep", None)) or getattr(args, "command", None) == "m8-check"
+            or (getattr(args, "command", None) == "limit" and getattr(args, "cores", None) == "a55"))
+
+
 def m3_session(args):
     """Whether a session is M3's: its runs pass freeze-m3's commit, and its inventory check keeps to M3 §4."""
     return is_m3(getattr(args, "sweep", None))
@@ -661,8 +758,8 @@ def rule3_applies(phase, variant, channels, condition, limit, labels):
     arm's saturation label at the point (M4 §3.2): only "unsaturated" applies it. For the others, §6.2."""
     if m4_phase(phase):
         return labels.get(variant) == "unsaturated"
-    return phase in ("thermal", "m2_check", "m6_check", "m6_default") + M7_PHASES + tuple(SWEEPS) and \
-        unsaturated(channels, condition, limit)
+    return phase in ("thermal", "m2_check", "m6_check", "m6_default") + M7_PHASES + tuple(SWEEPS) \
+        + ("m8_default", "m8_check_lat") and unsaturated(channels, condition, limit)  # M8 §4: m8_lat's rules
 
 
 def m4_labels(calibration_csv, point):
@@ -882,9 +979,11 @@ def registered_orders(sweep):
 
 
 def superseded(sweep):
-    """The sessions of a sweep that an amendment superseded (M6 §5, M7 §5): kept, and not counted."""
+    """The sessions of a sweep that an amendment superseded (M6 §5, M7 §5, M8 §5): kept, and not counted."""
     if sweep == "m6":
         return M6_SUPERSEDED
+    if is_m8(sweep):
+        return M8_SUPERSEDED
     return M7_SUPERSEDED if is_m7(sweep) else ()
 
 
@@ -1046,6 +1145,69 @@ def m6_run_problems(variant, env, threads_rows):
     return [], None
 
 
+def cpu_list(text):
+    """The CPUs of an affinity as bench_main writes it ("0-3", "4", "0,2-3"), as a set; None if it cannot be read
+    ("?": sched_getaffinity failed)."""
+    cpus = set()
+    for part in str(text).split(","):
+        lo, sep, hi = part.strip().partition("-")
+        if not lo.isdigit() or (sep and not hi.isdigit()) or (sep and int(hi) < int(lo)):
+            return None
+        cpus.update(range(int(lo), int(hi if sep else lo) + 1))
+    return cpus or None
+
+
+def a55_affinity_problems(window_start, window_end):
+    """M8 §4's rule 5 for a run on cpu0-3 (M6 §4's rule 5 for Cpf, for these cores): why it is invalid, as a list.
+    window_start: env.json's threads_at_window_start, dicts with comm and affinity; window_end: the rows of threads.csv,
+    or None if it cannot be read. In both, no pipeline thread (every thread but the metrics thread) may be allowed a CPU
+    other than cpu0-3, and the metrics thread none other than cpu4."""
+    problems = []
+    if window_end is None:
+        return ["no readable threads.csv (rule 5, M8 §4)"]
+    for when, threads in (("at the window's start", window_start), ("at the window's end", window_end)):
+        metrics = [t for t in threads if t.get("comm") == "metrics"]
+        others = [t for t in threads if t.get("comm") != "metrics"]
+        if len(metrics) != 1 or not others:
+            problems.append(f"{len(metrics)} metrics threads and {len(others)} pipeline threads {when} "
+                            "(rule 5, M8 §4)")
+        problems += [f"the metrics thread is allowed cpu {t.get('affinity')} {when}, not 4 (rule 5, M8 §4)"
+                     for t in metrics if cpu_list(t.get("affinity")) != {4}]
+        wrong = sorted({f"{t.get('comm')} ({t.get('affinity')})" for t in others
+                        if not (cpu_list(t.get("affinity")) or {-1}) <= {0, 1, 2, 3}})
+        if wrong:
+            problems.append(f"pipeline threads allowed a CPU other than cpu0-3 {when}: {', '.join(wrong)} "
+                            "(rule 5, M8 §4)")
+    return problems
+
+
+def m8_run_problems(phase, variant, run_kind, header, env, threads_rows):
+    """(reasons, external) for a finished run of an M8 phase or of the decode-only search on cpu0-3. header: its
+    summary.csv header; env: its env.json as a dict, or None if it cannot be read; threads_rows: the rows of its
+    threads.csv, or None. A run whose header or env.json does not show its options (M8 §1: the cores, the stagger,
+    and the variant and run kind it was started with; run_kind None skips the last) is the setup's fault and stops the
+    session (M8 §4). On cpu0-3, rule 5 gives the reasons (a55_affinity_problems)."""
+    a55, stagger = phase in A55_PHASES, phase in STAGGERED_PHASES
+    want = {"variant": variant, "stagger": "on" if stagger else "off", **({"run_kind": run_kind} if run_kind else {})}
+    shown = [f"its header says {k} {header.get(k)!r}, not {v!r}" for k, v in want.items() if header.get(k) != v]
+    if env is None:
+        shown.append("its env.json cannot be read")
+    else:
+        cores = env.get("cores", {})
+        want_cores = ("cpu0-3", "cpu4") if a55 else ("cpu4-7", "cpu0")
+        if (cores.get("pipeline"), cores.get("metrics_thread")) != want_cores:
+            shown.append(f"its env.json gives the pipeline {cores.get('pipeline')} and the metrics thread "
+                         f"{cores.get('metrics_thread')}, not {want_cores[0]} and {want_cores[1]}")
+        if env.get("sampler", {}).get("stagger") is not stagger:
+            shown.append(f"its env.json gives the sampler's stagger {env.get('sampler', {}).get('stagger')!r}")
+    if shown:
+        return ([f"the run does not show its options (M8 §1, §4): {'; '.join(shown)}"],
+                "a run's options are not its arm's")
+    if a55:
+        return a55_affinity_problems(env.get("threads_at_window_start", []), threads_rows), None
+    return [], None
+
+
 def sweep_plan(sweep, counts=None):
     """[(channels, repetition, variants in run order)] of a sweep, in run order. M6's and M7's orders are their own
     (M6 §4, M7 §4), without the arms that are not run."""
@@ -1121,9 +1283,10 @@ def sustained(rows):
                               and int(r["decoder_drops"]) == 0 for r in rows)
 
 
-def h3_schedule(limit=LIMIT, start=H3_START):
+def h3_schedule(limit=LIMIT, start=H3_START, phases=H3_PHASES):
     """§10 for B and C as one schedule: a generator that yields each run as (variant, phase, channels,
-    repetition, pair) and is sent whether it sustained. It returns {variant: confirmed n}.
+    repetition, pair) and is sent whether it sustained. It returns {variant: confirmed n}. phases: the names of the
+    search's and the confirmation's runs (H3's, or m8_cap's, M8_CAP_PHASES).
 
     - Search (step 1): one run per variant and step, B->C at odd steps and C->B at even ones while both
       search (step 4); up from min(8, L) while runs sustain, or down from it until one does.
@@ -1143,7 +1306,7 @@ def h3_schedule(limit=LIMIT, start=H3_START):
             if x["done"]:
                 continue
             c = x["next"]
-            ok = yield (v, "h3_search", c, 1, None)
+            ok = yield (v, phases[0], c, 1, None)
             if ok:
                 x["n"] = c
                 x["done"] = not x["up"] or c >= limit
@@ -1169,11 +1332,11 @@ def h3_schedule(limit=LIMIT, start=H3_START):
             if len(need[c]) == 2:
                 for i in (1, 2, 3):
                     for v in (("B", "C") if i % 2 else ("C", "B")):
-                        runs[v].setdefault(c, []).append((yield (v, "h3_confirm", c, i, (c, i))))
+                        runs[v].setdefault(c, []).append((yield (v, phases[1], c, i, (c, i))))
             else:
                 v = need[c][0]
                 for i in (1, 2, 3):
-                    runs[v].setdefault(c, []).append((yield (v, "h3_confirm", c, i, None)))
+                    runs[v].setdefault(c, []).append((yield (v, phases[1], c, i, None)))
         still = []
         for v in confirming:
             at_n = sum(runs[v][n[v]]) if n[v] >= 1 else None
@@ -1209,13 +1372,14 @@ def h3_trials(records):
     return out
 
 
-def h3_replay(trials, limit=LIMIT, start=H3_START):
+def h3_replay(trials, limit=LIMIT, start=H3_START, phases=H3_PHASES):
     """Replays earlier sessions' trials through h3_schedule. Returns (schedule, next run or None, n or
     None, continued, replaced): continued maps a run (variant, phase, channels, repetition) to 2 when
     its next attempt is the repeat of an earlier session's invalid first attempt; replaced lists, per
     such run, the earlier runs it replaces. A pair's first run whose partner did not finish in the same
-    session is replaced; an unfinished partner continues with its repeat (§9.1, §9.3)."""
-    gen = h3_schedule(limit, start)
+    session is replaced; an unfinished partner continues with its repeat (§9.1, §9.3). phases: as
+    h3_schedule's."""
+    gen = h3_schedule(limit, start, phases)
     nxt, n = next(gen), None
     continued, replaced = {}, {}
     i = 0
@@ -1436,6 +1600,9 @@ class Session:
         self.freeze_m3 = "none"  # start() sets freeze-m3's commit for an m3 session (M3 §4)
         self.freeze_m6 = "none"  # start() sets freeze-m6's commit for an M6 session; none before it (M6 §8)
         self.freeze_m7 = "none"  # start() sets freeze-m7's commit for an M7 sweep; m7-check passes none (M7 §8)
+        self.freeze_m8 = "none"  # start() sets freeze-m8's commit for an M8 sweep; m8-check passes none (M8 §8)
+        self.created = dt.datetime.now(dt.timezone.utc)  # M8 §4: where sshd.txt starts if the session never idled
+        self.idle_start = None  # M8 §4: when the idle period began, where sshd.txt starts
         self.snapshot_proc = None  # M7 §4: build/m7_idle_snapshot while it runs in the idle period
         self.idle_snapshot = "not taken"  # M7 §4: what result.csv records of the idle pair
         self.last_end = None
@@ -1558,8 +1725,8 @@ class Session:
             with open(self.out / "dpkg.tsv", "w", encoding="utf-8") as f:
                 subprocess.run(["dpkg-query", "-W", "-f", "${Package}\t${Version}\t${db:Status-Abbrev}\n"],
                                stdout=f, check=False)
-        if diff and (m3_session(a) or m6_session(a) or m7_session(a)):  # M3 §4, M6 §4, M7 §4: only the pinned keys
-            problems = m3_inventory_problems(now, reference)  # stop it; the rest is recorded and reported
+        if diff and (m3_session(a) or m6_session(a) or m7_session(a) or m8_session(a)):  # M3 §4, M6-M8 §4:
+            problems = m3_inventory_problems(now, reference)  # only the pinned keys stop it; the rest is recorded
             if problems:
                 (self.out / "inventory_pinned.txt").write_text("".join(f"{p}\n" for p in problems))
                 raise Stop(f"a key that M3 §4 pins differs from {INVENTORY}: " + "; ".join(problems))
@@ -1582,7 +1749,10 @@ class Session:
         self.freeze_m6 = registered_commit("freeze-m6") if m6_session(a) else "none"  # M6 §8; none before it
         # M7 §8: a sweep's runs pass freeze-m7's commit (none before it: smoke tests); m7-check's pass none
         self.freeze_m7 = registered_commit("freeze-m7") if is_m7(getattr(a, "sweep", None)) else "none"
+        # M8 §8: a sweep's runs pass freeze-m8's commit (none before it: smoke tests); m8-check's pass none
+        self.freeze_m8 = registered_commit("freeze-m8") if is_m8(getattr(a, "sweep", None)) else "none"
         self.start_server()
+        self.idle_start = dt.datetime.now(dt.timezone.utc)
         self.say(f"idle for {a.idle_s} s")
         temps = []
         from_s = max(0, a.idle_s - IDLE_BASELINE_S)  # §7.2's idle baseline: the idle period's last 120 s
@@ -1639,6 +1809,8 @@ class Session:
 
     def start_server(self):
         self.say("starting the stream server")
+        if m8_session(self.args):  # M8 §4: an earlier session's marker is removed before the server starts
+            self.pc(f"rm -f ~/{PC_REPO}/stream-server/{SESSION_DONE}")
         pid = f"~/{PC_REPO}/stream-server/mediamtx.pid"
         if self.pc(f"test -f {pid} && kill -0 \"$(cat {pid})\" 2>/dev/null && echo running || true").strip():
             raise Stop("a stream server is already running on the PC; stop it first")
@@ -1729,6 +1901,36 @@ class Session:
             self.sh(["tools/collect_env.sh"], self.out / "env_end.txt")
         except Stop as e:
             self.say(f"collect_env.sh at the end: {e}")
+        if m8_session(self.args):  # M8 §4: after the server's logs and the environment, sshd.txt, then the marker
+            self.write_sshd()
+            self.write_session_done()
+
+    def write_sshd(self):
+        """M8 §4: sshd.txt, the board's journal lines of its SSH server from the start of the idle period (or of the
+        session, if it stopped before its idle period) to now, after three header lines: the command, and the span."""
+        since, until = self.idle_start or self.created, dt.datetime.now(dt.timezone.utc)
+        cmd = sshd_command(since, until)
+        try:
+            with open(self.out / "sshd.txt", "w", encoding="utf-8") as f:
+                f.write(f"# command: {' '.join(cmd)}\n# since_utc: {since:%Y-%m-%dT%H:%M:%SZ}\n"
+                        f"# until_utc: {until:%Y-%m-%dT%H:%M:%SZ}\n")
+                f.flush()
+                code = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, text=True, timeout=120).returncode
+            if code != 0:
+                self.say(f"sshd.txt: {cmd[0]} exited {code}")
+        except (OSError, subprocess.TimeoutExpired) as e:
+            self.say(f"could not write sshd.txt: {e}")
+
+    def write_session_done(self):
+        """M8 §4: the very last step of an M8 session's end, the file session_done on the stream PC, next to
+        stream-server/mediamtx.pid, with the session's name and the UTC time. The operator connects to the board only
+        after reading one that names the session."""
+        text = f"session: {self.out.name}\ntime_utc: {dt.datetime.now(dt.timezone.utc):%Y-%m-%dT%H:%M:%SZ}\n"
+        self.say(f"the session ends: writing {SESSION_DONE} on the stream PC (M8 §4)")
+        try:
+            self.pc(f"cat > ~/{PC_REPO}/stream-server/{SESSION_DONE}", stdin=text)
+        except Stop as e:
+            self.say(f"could not write {SESSION_DONE} on the stream PC: {e}")
 
     # -- runs
 
@@ -1763,6 +1965,7 @@ class Session:
                *(["--freeze-m3-commit", self.freeze_m3] if is_m3(phase) else []),  # M3 §4
                *(["--freeze-m6-commit", self.freeze_m6] if phase in M6_PHASES else []),  # M6 §8
                *(["--freeze-m7-commit", self.freeze_m7] if phase in M7_PHASES else []),  # M7 §8
+               *(["--freeze-m8-commit", self.freeze_m8] if phase in M8_PHASES else []),  # M8 §8
                "--out", str(run_dir)]
         start = dt.datetime.now(dt.timezone.utc)
         # Just before the bench, after the gate and the checks: if the session dies during the run,
@@ -1784,14 +1987,15 @@ class Session:
         self.last_end = time.monotonic()
         end = dt.datetime.now(dt.timezone.utc)
         try:
-            self.judge(o, run_dir, phase, variant, channels, condition, start, end, console_before)
+            self.judge(o, run_dir, phase, variant, channels, condition, start, end, console_before, run_kind)
         except Interrupted as e:
             o.reasons.append(f"stopped by the operator before the run was judged ({e})")
             o.external = "stopped by the operator"
         return o, run_dir, temp, start, end
 
-    def judge(self, o, run_dir, phase, variant, channels, condition, start, end, console_before):
-        """Fills o for a finished bench run (§9.3)."""
+    def judge(self, o, run_dir, phase, variant, channels, condition, start, end, console_before, run_kind=None):
+        """Fills o for a finished bench run (§9.3). run_kind: the one the run was started with, which an M8 run's
+        header must show (M8 §4); None does not check it."""
         a = self.args
         made = run_dir.exists()  # bench_main makes it once its options pass (M4: m4_rule_problem)
         # The server's side: alive, its log lines and its publishers' output, kept with every run.
@@ -1827,11 +2031,12 @@ class Session:
         summary_path, channels_path = run_dir / "summary.csv", run_dir / "channels.csv"
         if o.code != 0 or not summary_path.exists() or not channels_path.exists():  # rule 2
             o.reasons.append(f"bench exit {o.code}")
-            if (m4_phase(phase) or phase in M6_PHASES + M7_PHASES) and not made and o.code != 0:  # it refused the
-                o.reasons[-1] += " before it made its directory: it refused the run's options (see its log)"  # run:
-                o.external = o.external or ("bench_main refused an M4 run's options" if m4_phase(phase) else  # setup
-                                            "bench_main refused an M6 run's options" if phase in M6_PHASES else
-                                            "bench_main refused an M7 run's options")
+            if (m4_phase(phase) or phase in M6_PHASES + M7_PHASES + M8_PHASES) and not made and o.code != 0:  # it
+                o.reasons[-1] += " before it made its directory: it refused the run's options (see its log)"  # refused
+                o.external = o.external or ("bench_main refused an M4 run's options" if m4_phase(phase) else  # the run:
+                                            "bench_main refused an M6 run's options" if phase in M6_PHASES else  # setup
+                                            "bench_main refused an M7 run's options" if phase in M7_PHASES else
+                                            "bench_main refused an M8 run's options")
         else:
             header, rows = read_csv(summary_path)
             self.run_header = self.run_header or header
@@ -1856,6 +2061,13 @@ class Session:
                     threads, counters = optional_rows(run_dir / "threads.csv") or [], \
                         optional_rows(run_dir / "counters.csv")
                 reasons, external = m7_run_problems(phase, variant, run_env(run_dir), threads, counters)
+                o.reasons += reasons
+                if external:
+                    o.external = external
+                    return
+            if phase in M8_PHASES + A55_PHASES:  # M8 §1, §4: the run shows its options; rule 5 on cpu0-3
+                reasons, external = m8_run_problems(phase, variant, run_kind, header, run_env(run_dir),
+                                                    optional_rows(run_dir / "threads.csv"))
                 o.reasons += reasons
                 if external:
                     o.external = external
@@ -1892,7 +2104,7 @@ class Session:
         source = source or f"rtsp://{SERVER}:{RTSP_PORT}/ch{{n}}"
         self.seq += 1
         base = f"{self.seq:02d}_{phase}_{variant}_{channels}ch"
-        if phase in SWEEPS or phase == "h3_confirm":
+        if phase in SWEEPS or phase in ("h3_confirm", "m8_cap_confirm"):
             base += f"_r{repetition}"
         for attempt in range(first_attempt, 3):
             name = base if attempt == 1 else base + "_repeat"
@@ -1900,9 +2112,9 @@ class Session:
                                                         repetition, source, attempt)
             valid = not o.reasons
             passed = ""
-            if valid and phase in ("search", "confirm"):
+            if valid and phase in ("search", "confirm") + tuple(LIMIT_A55_PHASES.values()):
                 passed = "1" if channels_pass(read_csv(run_dir / "channels.csv")[1]) else "0"
-            if valid and phase in H3_PHASES:
+            if valid and phase in H3_PHASES + M8_CAP_PHASES:
                 passed = "1" if sustained(read_csv(run_dir / "channels.csv")[1]) else "0"
             self.runs.write("\t".join(map(str, [
                 self.seq, name, phase, variant, channels, condition, repetition, attempt, o.code, int(valid), passed,
@@ -1922,8 +2134,9 @@ class Session:
 
     def write_result(self, rows, run_kind):
         a = self.args
-        check_duration = {"m6-check": M6_CHECK_DURATION, "m7-check": M7_CHECK_DURATION}.get(getattr(a, "command", None))
-        protocol = {**PROTOCOL, "duration": check_duration} if check_duration else PROTOCOL  # M6, M7 §8 step 3: 10 s
+        check_duration = {"m6-check": M6_CHECK_DURATION, "m7-check": M7_CHECK_DURATION,
+                          "m8-check": M8_CHECK_DURATION}.get(getattr(a, "command", None))
+        protocol = {**PROTOCOL, "duration": check_duration} if check_duration else PROTOCOL  # M6-M8 §8 step 3: 10 s
         off = [f"{k} {getattr(a, k)} (protocol {v})" for k, v in protocol.items() if getattr(a, k) != v]
         if getattr(a, "counts", None):
             off.append(f"counts {' '.join(map(str, a.counts))} (protocol: all of the sweep)")
@@ -1944,10 +2157,12 @@ class Session:
               "libyuv_commit": h.get("libyuv_commit", "")} if m6_session(a) else {}
         m7 = {"prereg_m7_commit": PREREG_M7_COMMIT,  # M7 §8
               "freeze_m7_commit": self.freeze_m7} if m7_session(a) else {}
+        m8 = {"prereg_m8_commit": PREREG_M8_COMMIT,  # M8 §8
+              "freeze_m8_commit": self.freeze_m8} if m8_session(a) else {}
         header = {"start_time_utc": min(starts) if starts else "", "ntp_synchronized": h.get("ntp_synchronized", ""),
                   "prereg_v1_commit": h.get("prereg_v1_commit", ""), "freeze_m1_commit": h.get("freeze_m1_commit", ""),
                   **{k: h.get(k, "") for k in m2},  # M2 §5.1, from the first run's header
-                  **m4, **m3, **m6, **m7, "run_kind": run_kind, **models, "decoder": h.get("decoder", ""),
+                  **m4, **m3, **m6, **m7, **m8, "run_kind": run_kind, **models, "decoder": h.get("decoder", ""),
                   "code_commit": self.code_commit, "amendment": h.get("amendment", ""), "session": self.out.name,
                   "cooling": os.environ["COOLING"], "ambient_c": os.environ["AMBIENT_C"]}
         rows = rows + [("invalid_x2_runs", " ".join(self.invalid_x2) or "none"),
@@ -1959,15 +2174,27 @@ class Session:
 
 
 def cmd_limit(s):
+    a55 = getattr(s.args, "cores", None) == "a55"  # M8 §8 step 2: the decode-only search on cpu0-3, L_A55
+    run_kind = s.run_kind if a55 else "calibration"  # a smoke test of it is of kind check
     confirmations = {}  # count -> confirmation runs so far, for the repetition index
 
     def trial(count, phase):
         repetition = 1
         if phase == "confirm":
             repetition = confirmations[count] = confirmations.get(count, 0) + 1
-        valid, run_dir = s.run(phase, "none", count, "main", "calibration", repetition)
+        valid, run_dir = s.run(LIMIT_A55_PHASES[phase] if a55 else phase, "none", count, "main", run_kind, repetition)
         return valid and channels_pass(read_csv(run_dir / "channels.csv")[1])
 
+    if a55:  # M8 §8 step 3: a session that stops before the search completes is kept and flagged
+        limit, status = None, "stopped"
+        try:
+            limit = limit_search(trial, s.args.start, s.args.cap)
+            status = "completed"
+        finally:  # also when the session stops: m8_l_a55 reads session_status
+            s.write_result([("cores", "a55"), ("session_status", status),
+                            ("L_A55", "none: the session stopped before its search completed" if limit is None else
+                             limit), ("cap", s.args.cap)] + inventory_rows(s), run_kind)
+        return
     limit = limit_search(trial, s.args.start, s.args.cap)
     budget_main = math.floor(P_CAP_BUDGET / FPS["main"])
     rows = [("L", limit), ("L_at_cap", int(limit == s.args.cap)), ("main_set", " ".join(map(str, main_set(limit)))),
@@ -1997,6 +2224,11 @@ def progress(name):
     if name == "h3":
         _, nxt, _, _, _ = h3_replay(h3_trials(load_records(sessions, H3_PHASES)))
         return "complete" if nxt is None else "started"
+    if name == "m8_cap":  # M8 §2: its search and confirmation are done (m8_cap_status)
+        return "complete" if m8_cap_status()[0] == "complete" else "started"
+    if name == "m8_lat":  # M8 §4: its three repetitions
+        complete, _ = m8_lat_state(load_records(sessions, ("m8_lat",)), m8_lat_plan())
+        return "complete" if all(r in complete for r, _ in m8_lat_plan()) else "started"
     complete, _ = sweep_state(load_records(sessions, (name,)), sweep_variants(name))
     return "complete" if all((c, r) in complete for c, r, _ in sweep_plan(name)) else "started"
 
@@ -2157,6 +2389,136 @@ def m7_order_problem(name):
     return problem
 
 
+def m8_code_problem(freeze, git=None):
+    """M8 §9: why this checkout is not freeze-m8's code built at its own commit, or None (code_problem)."""
+    return code_problem(freeze, "m8", M8_CODE_TAG, M8_CODE_PATHS, git)
+
+
+def m8_l_a55(root=None):
+    """M8 §2, §8 step 3: L_A55, from the sessions of the decode-only search on cpu0-3 (results/calibration/
+    <UTC>_limit_a55, in UTC order, without those M8_SUPERSEDED names), as (value, sessions). value: the L_A55 of the
+    first session whose search completed with the protocol's settings (an int, 0 to 32); "missing" once two sessions
+    each stopped before their search completed; None while neither holds, before it is fixed. Every session directory
+    whose result.csv does not say completed is one that stopped, whether or not it made a run (M8 §2: "if two of its
+    sessions each stop"); the directory exists once Session() has passed its checks of the environment and the files.
+    A completed one without the protocol's settings is not one of the search's sessions. sessions: the names of the
+    sessions the value comes from, in order."""
+    root = Path("results", "calibration") if root is None else Path(root)
+    stopped = []
+    for d in sorted(root.glob(f"*_{LIMIT_A55}")):
+        if not d.is_dir() or not re.fullmatch(SESSION_NAME + LIMIT_A55, d.name) or d.name in M8_SUPERSEDED:
+            continue
+        rows = summary_values(d / "result.csv")[1] if (d / "result.csv").exists() else {}
+        if rows.get("session_status") == "completed":
+            if rows.get("protocol_settings") != "yes":
+                continue  # not one of the search's sessions
+            try:
+                return int(rows["L_A55"]), stopped + [d.name]
+            except (KeyError, ValueError):
+                raise Stop(f"{d / 'result.csv'}: a completed search without a count in its row L_A55") from None
+        stopped.append(d.name)
+        if len(stopped) == 2:
+            return "missing", stopped
+    return None, stopped
+
+
+def m8_cap_stop(l_a55):
+    """M8 §2: the stop of m8_cap's search, from m8_l_a55's value: L_A55 itself, the cap of 32 if it is missing, None
+    before it is fixed, and 0 (m8_cap is not run) when no count passed on cpu0-3."""
+    if l_a55 is None:
+        return None
+    return LIMIT_CAP if l_a55 == "missing" else l_a55
+
+
+def m8_cap_status():
+    """M8 §2, §4: where m8_cap stands, as (status, stop, the names of its sessions that made a run). status: "waiting"
+    while L_A55 is not fixed; "not run" when it is 0; else "complete" once its search and confirmation are done,
+    "ended" when its third session that made a run (M8_CAP_SESSIONS) left them not done, in which case no further
+    session of it is run, "started" or "new". stop: m8_cap_stop's."""
+    stop = m8_cap_stop(m8_l_a55()[0])
+    sessions = sweep_sessions("m8_cap")
+    ran = [d.name for d in sessions if has_rows(d / "started.tsv")]
+    if stop is None:
+        return "waiting", None, ran
+    if stop == 0:
+        return "not run", 0, ran
+    if not sessions:
+        return "new", stop, ran
+    _, nxt, _, _, _ = h3_replay(h3_trials(load_records(sessions, M8_CAP_PHASES)), stop, H3_START, M8_CAP_PHASES)
+    if nxt is None:
+        return "complete", stop, ran
+    return ("ended" if len(ran) >= M8_CAP_SESSIONS else "started"), stop, ran
+
+
+def m8_lat_plan(counts=None):
+    """[(repetition, ((arm, channels), ...) in run order)] of m8_lat, M8 §4's table; counts (a smoke test's --counts)
+    keeps those channel counts only."""
+    return [(r, tuple((a, c) for a, c in order if not counts or c in counts))
+            for r, order in sorted(M8_LAT_ORDERS.items())]
+
+
+def m8_lat_state(records, plan):
+    """sweep_state for m8_lat, whose repetition is a row of M8 §4's table, its runs at all the points: (complete,
+    pending), complete a set of repetitions, pending {repetition: ({(arm, channels): first attempt}, [names of the runs
+    it replaces])}. A repetition is complete when all its runs are final within one session; one that a session ended
+    inside is rerun whole, in the same order, at the start of the next, and its finished runs are kept and replaced."""
+    units = tuple(dict.fromkeys(u for _, order in plan for u in order))
+    as_units = [dict(r, channels=0, variant=(r["variant"], r["channels"])) for r in records]
+    complete, pending = sweep_state(as_units, units)
+    return {rep for _, rep in complete}, {rep: v for (_, rep), v in pending.items()}
+
+
+def m8_order_problem(name):
+    """Why a protocol session of one of M8's sweeps cannot start now (M8 §2, §4, §8, §9), or None: as M7's sweeps',
+    and m8_cap only once L_A55 is fixed and not 0, and not once its third session that made a run left it not
+    complete; m8_lat only once m8_cap is complete, ended by that rule, or not run (M8 §4: m8_cap is run first)."""
+    problem = frozen_order_problem(name, "m8", M8_CODE_TAG, m8_code_problem)
+    if problem is not None:
+        return problem
+    status, _, ran = m8_cap_status()
+    if name == "m8_cap":
+        if status == "waiting":
+            return ("L_A55, the stop of m8_cap's search, is not fixed: no session of the decode-only search on cpu0-3 "
+                    f"(results/calibration/<UTC>_{LIMIT_A55}) has completed, and fewer than two have stopped (M8 §2, "
+                    "§8 step 3)")
+        if status == "not run":
+            return "L_A55 is 0: no count passed on cpu0-3, and m8_cap is not run (M8 §2)"
+        if status == "ended":
+            return ("m8_cap's search and confirmation were not complete at the end of its third session that made a "
+                    f"run ({', '.join(ran)}): no further session of m8_cap is run (M8 §2, §4)")
+    elif status not in ("complete", "ended", "not run"):
+        return ("m8_cap comes before m8_lat, and it is not complete, nor ended by the rule for a search that does not "
+                "end (M8 §2, §4)")
+    return None
+
+
+def sshd_command(since, until):
+    """M8 §4: the command whose output sshd.txt holds, the board's journal lines of its SSH server (syslog identifier
+    sshd, and sshd-session, OpenSSH's name for it from 9.8 on) from since to until (aware datetimes), with UTC times."""
+    return ["journalctl", "--no-pager", "--utc", "--output=short-iso", "--identifier=sshd",
+            "--identifier=sshd-session", f"--since=@{math.floor(since.timestamp())}",
+            f"--until=@{math.ceil(until.timestamp())}"]
+
+
+def m8_dry_run(sweep, stop=LIMIT_CAP, outcome=None):
+    """M8 §8 step 3, "The schedules, in a dry run that makes no run": the runs a protocol session of the sweep would
+    make, in order, as (arm, phase, channels, repetition, bench_main's options from bench_args, run kind), none of them
+    made. m8_cap: its schedule (h3_schedule with M8_CAP_PHASES) with the stop, from min(8, stop), sent outcome(i, run)
+    for its i-th run (from 0) as whether the run sustained; m8_lat: M8 §4's table."""
+    kind = session_kind(sweep)
+    if sweep == "m8_lat":
+        return [(arm, sweep, ch, rep, bench_args(arm, sweep), kind) for rep, order in m8_lat_plan()
+                for arm, ch in order]
+    out, gen = [], h3_schedule(stop, H3_START, M8_CAP_PHASES)
+    try:
+        run = next(gen)
+        while True:
+            out.append((run[0], run[1], run[2], run[3], bench_args(run[0], run[1]), kind))
+            run = gen.send(bool(outcome(len(out) - 1, run)))
+    except StopIteration:
+        return out
+
+
 def m3_setup_records(root=Path("results", "m3")):
     """[(directory, {key: value of setup.csv's header and table})] of the setup records in results/m3/
     (<UTC>_setup, scripts/setup_board.sh), by name (UTC)."""
@@ -2278,7 +2640,8 @@ def write_idle_baseline(s, run_kind):
     rows = [("window_s", f"{t1 - t0:.1f}")] + idle_rows(proc_stat_nonidle(stat0), proc_stat_nonidle(stat1),
                                                        1.0 / os.sysconf("SC_CLK_TCK"))
     # M2 §3.2, M4 §3.3, M3 §6; none without /proc/schedstat. M1's sessions keep their rows.
-    if m2_session(s.args) or m4_session(s.args) or m3_session(s.args) or m6_session(s.args) or m7_session(s.args):
+    if (m2_session(s.args) or m4_session(s.args) or m3_session(s.args) or m6_session(s.args) or m7_session(s.args)
+            or m8_session(s.args)):
         rows += schedstat_rows(sched0, sched1)
     amendments = re.findall(r"^## (A\d+) ", Path("prereg/AMENDMENTS.md").read_text(encoding="utf-8"), re.M)
     ntp = subprocess.run(["timedatectl", "show", "-p", "NTPSynchronized", "--value"], capture_output=True,
@@ -2290,6 +2653,8 @@ def write_idle_baseline(s, run_kind):
         m3 = {**m3, "prereg_m6_commit": PREREG_M6_COMMIT, "freeze_m6_commit": s.freeze_m6}
     if m7_session(s.args):  # M7 §8: the same
         m3 = {**m3, "prereg_m7_commit": PREREG_M7_COMMIT, "freeze_m7_commit": s.freeze_m7}
+    if m8_session(s.args):  # M8 §8: the same
+        m3 = {**m3, "prereg_m8_commit": PREREG_M8_COMMIT, "freeze_m8_commit": s.freeze_m8}
     header = {"start_time_utc": f"{start:%Y-%m-%dT%H:%M:%SZ}", "ntp_synchronized": ntp,
               "prereg_v1_commit": PREREG_V1_COMMIT, "freeze_m1_commit": FREEZE_M1_COMMIT, **m2, **m4, **m3,
               "run_kind": run_kind,
@@ -2302,6 +2667,10 @@ def write_idle_baseline(s, run_kind):
 
 def cmd_sweep(s):
     a = s.args
+    if a.sweep == "m8_cap":  # M8 §2, §4: the H3 schedule, and the written orders
+        return cmd_m8_cap(s)
+    if a.sweep == "m8_lat":
+        return cmd_m8_lat(s)
     _, condition, _, run_kind = SWEEPS[a.sweep]
     variants = sweep_variants(a.sweep)
     write_idle_baseline(s, s.run_kind)
@@ -2418,6 +2787,137 @@ def cmd_m7_check(s):
         status = "completed"
     finally:  # also when the session stops: what it ran
         s.write_result([("part", s.args.part), ("session_status", status)] + rows + m7_rows(s), "check")
+
+
+def m8_rows(s):
+    """M8's rows of result.csv: whether the inventory equals M1's (M8 §4, as M7's sessions record it)."""
+    return inventory_rows(s)
+
+
+def cmd_m8_cap(s):
+    """M8 §2, §4: m8_cap's search and confirmation, as cmd_h3 runs H3's: h3_schedule with M8_CAP_PHASES, on cpu0-3,
+    run kind m8, from min(8, stop) with the stop at L_A55 (m8_l_a55, 32 if it is missing). Each session replays the
+    earlier sessions' runs through the schedule and goes on; a record out of its order stops the session. A smoke test
+    takes --start and --cap as its start and stop, and no earlier session."""
+    a = s.args
+    write_idle_baseline(s, s.run_kind)
+    if s.smoke:
+        l_a55, stop, start = "none: a smoke test, with --start and --cap", a.cap, a.start
+    else:
+        l_a55 = m8_l_a55()[0]
+        stop, start = m8_cap_stop(l_a55), H3_START
+    if not stop:  # m8_order_problem refuses these
+        raise Stop(f"m8_cap has no stop: L_A55 is {l_a55} (M8 §2)")
+    earlier = [] if s.smoke else sweep_sessions("m8_cap", s.out)
+    gen, nxt, n, continued, replaced = h3_replay(h3_trials(load_records(earlier, M8_CAP_PHASES)), stop, start,
+                                                 M8_CAP_PHASES)
+    s.say(f"m8_cap: stop {stop} (L_A55 {l_a55}), {len(earlier)} earlier sessions; "
+          + (f"next {nxt[:4]}" if nxt else f"already done: {n}"))
+    status = "stopped"
+    try:
+        while nxt is not None:
+            variant, phase, channels, repetition, _ = nxt
+            key = nxt[:4]
+            valid, run_dir = s.run(phase, variant, channels, "main", s.run_kind, repetition,
+                                   first_attempt=continued.pop(key, 1), replaces=" ".join(replaced.pop(key, [])))
+            ok = valid and sustained(read_csv(run_dir / "channels.csv")[1])  # invalid x2: not sustained (§10 step 3)
+            try:
+                nxt = gen.send(ok)
+            except StopIteration as e:
+                nxt, n = None, e.value
+        status = "completed"
+    finally:  # also when the session stops: where the search is
+        s.write_result([("sweep", "m8_cap"), ("session_status", status), ("n_B", n["B"] if n else "not yet"),
+                        ("n_C", n["C"] if n else "not yet"),
+                        ("next_run", " ".join(map(str, nxt[:4])) if nxt else "none"), ("stop", stop),
+                        ("L_A55", l_a55), ("start", min(start, stop)),
+                        ("earlier_sessions", " ".join(d.name for d in earlier) or "none")] + m8_rows(s), s.run_kind)
+
+
+def cmd_m8_lat(s):
+    """M8 §4: m8_lat's three repetitions in the written orders (M8_LAT_ORDERS), each its six runs, B and C at 8, 16 and
+    32 channels with the staggered sampler, run kind m8. A repetition a session ended inside is rerun whole, in the same
+    order, at the start of the next session (m8_lat_state); a smoke test reads no earlier session."""
+    a = s.args
+    write_idle_baseline(s, s.run_kind)
+    earlier = [] if s.smoke else sweep_sessions("m8_lat", s.out)
+    plan = m8_lat_plan(a.counts)
+    complete, pending = m8_lat_state(load_records(earlier, ("m8_lat",)), plan)
+    todo = [p for p in plan if p[0] in pending] + [p for p in plan if p[0] not in pending and p[0] not in complete]
+    s.say(f"m8_lat: {len(complete)} of {len(plan)} repetitions complete in earlier sessions, {len(pending)} to redo, "
+          f"{len(todo)} to run")
+    done_here, status = [], "stopped"
+    try:
+        for repetition, order in todo:
+            first, replaced = pending.get(repetition, ({}, []))
+            for arm, channels in order:
+                s.run("m8_lat", arm, channels, "main", s.run_kind, repetition,
+                      first_attempt=first.get((arm, channels), 1), replaces=" ".join(replaced))
+            done_here.append(f"r{repetition}")
+        status = "completed"
+    finally:  # also when the session stops: what it ran and what is left
+        complete, _ = m8_lat_state(load_records(earlier + [s.out], ("m8_lat",)), plan)
+        s.write_result([("sweep", "m8_lat"), ("session_status", status),
+                        ("earlier_sessions", " ".join(d.name for d in earlier) or "none"),
+                        ("repetitions_run_here", " ".join(done_here) or "none"),
+                        ("repetitions_left", " ".join(f"r{r}" for r, _ in plan if r not in complete) or "none")]
+                       + [(f"order_r{r}", " ".join(f"{arm}{ch}" for arm, ch in order)) for r, order in plan]
+                       + m8_rows(s), s.run_kind)
+
+
+def m8_check_plan(part):
+    """[(phase, arm, channels)] of m8-check's part, in run order (M8 §8 step 3), all at the main condition. arms: C
+    with every option at its default at 2 channels (m8_default, as M1's 32_main_C_2ch_r1) first, then B's stagger, B
+    and C with --stagger on at 8 channels on cpu4-7 (m8_check_lat); the stagger at 32 channels, the same at 32; and the
+    A55 cores, B and C with --cores a55 at 8 channels (m8_check_cap). stagger_again: the two staggered runs at 8
+    channels once more (M8 §5: when the sampler rule held and a spread there was below 133.3 ms)."""
+    lat8 = [("m8_check_lat", arm, 8) for arm in M8_ARMS]
+    if part == "stagger_again":
+        return lat8
+    return ([("m8_default", "C", 2)] + lat8 + [("m8_check_lat", arm, 32) for arm in M8_ARMS]
+            + [("m8_check_cap", arm, 8) for arm in M8_ARMS])
+
+
+def cmd_m8_check(s):
+    """M8 §8 step 3: m8-check's part (m8_check_plan), with windows of 10 s, before freeze-m8. tools/m8_checks.py judges
+    the runs. result.csv names each run by its phase, arm and channels."""
+    write_idle_baseline(s, "check")
+    rows, status = [], "stopped"
+    try:
+        for phase, arm, channels in m8_check_plan(s.args.part):
+            valid, run_dir = s.run(phase, arm, channels, "main", "check")
+            rows.append((f"{phase}_{arm}_{channels}ch_run", run_dir.name if valid else "invalid_x2"))
+        status = "completed"
+    finally:  # also when the session stops: what it ran
+        s.write_result([("part", s.args.part), ("session_status", status)] + rows + m8_rows(s), "check")
+
+
+def cmd_m8_marker(args):
+    """M8 §4 for a session that another tool runs (tools/m8_calib.sh, the session of P_cap,A55): --step start removes
+    an earlier session_done on the stream PC, as Session.start_server does; --step end writes sshd.txt in the
+    session's directory (--out) from --since, the start of its idle period, and then, as its very last step,
+    session_done with the directory's name, as Session.end does. Each logs to <out>/marker.log. Exit 0, or 1 when the
+    stream PC could not be reached at the start."""
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    s = Session.__new__(Session)  # only the parts the two steps use
+    s.out, s.args = out, args
+    s.log = open(out / "marker.log", "a", encoding="utf-8")
+    try:
+        if args.step == "start":
+            try:
+                s.pc(f"rm -f ~/{PC_REPO}/stream-server/{SESSION_DONE}")
+            except Stop as e:
+                s.say(f"could not remove an earlier {SESSION_DONE} on the stream PC: {e}")
+                return 1
+            s.say(f"removed any earlier {SESSION_DONE} on the stream PC (M8 §4)")
+            return 0
+        s.created = s.idle_start = parse_utc(args.since)
+        s.write_sshd()
+        s.write_session_done()
+        return 0
+    finally:
+        s.log.close()
 
 
 def cmd_m6_check(s):
@@ -2552,7 +3052,7 @@ def cmd_thermal(s):
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("command", choices=["limit", "loop-check", "thermal", "sweep", "h3", "m2-check", "m4-check",
-                                        "m6-check", "m7-check"])
+                                        "m6-check", "m7-check", "m8-check", "m8-marker"])
     ap.add_argument("sweep", nargs="?", choices=list(SWEEPS), help="sweep: which one")
     ap.add_argument("--out")
     ap.add_argument("--limit", type=int, help="thermal: L, which gives the largest main count")
@@ -2560,7 +3060,7 @@ def main(argv):
     ap.add_argument("--warmup", type=int, default=PROTOCOL["warmup"])
     ap.add_argument("--duration", type=int, help=f"the window, s (default {PROTOCOL['duration']}; m6-check: "
                                                  f"{M6_CHECK_DURATION}, M6 §8 step 3; m7-check: {M7_CHECK_DURATION}, "
-                                                 "M7 §8 step 3)")
+                                                 f"M7 §8 step 3; m8-check: {M8_CHECK_DURATION}, M8 §8 step 3)")
     ap.add_argument("--gate-s", type=int, default=PROTOCOL["gate_s"])
     ap.add_argument("--start", type=int, default=PROTOCOL["start"])
     ap.add_argument("--cap", type=int, default=PROTOCOL["cap"])
@@ -2568,16 +3068,35 @@ def main(argv):
     ap.add_argument("--set", choices=list(VIDEO_SETS), help="loop-check: the video set (default m1)")
     ap.add_argument("--calib", help="m4-check, and an m4 sweep as a smoke test: the tools/m4_calib.sh session whose "
                                     "saturation labels decide rule 3 (M4 §3.2)")
-    ap.add_argument("--part", choices=M7_CHECK_PARTS, help="m7-check: counters (Ck's run, which comes first) or rest "
-                                                           "(M7 §8 step 3)")
+    ap.add_argument("--part", choices=M7_CHECK_PARTS + M8_CHECK_PARTS,
+                    help="m7-check: counters (Ck's run, which comes first) or rest (M7 §8 step 3); m8-check: arms or "
+                         "stagger_again (M8 §8 step 3, §5)")
+    ap.add_argument("--cores", choices=["a55"], help="limit: every run on cpu0-3, the search of L_A55 (M8 §8 step 2)")
+    ap.add_argument("--step", choices=["start", "end"], help="m8-marker: the session's start or its end (M8 §4)")
+    ap.add_argument("--since", help="m8-marker --step end: the start of the session's idle period, UTC")
     args = ap.parse_args(argv)
+    if (args.command == "m8-marker") != (args.step is not None):
+        ap.error("m8-marker needs --step start or end; the other commands take none")
+    if args.command == "m8-marker":  # M8 §4, for tools/m8_calib.sh: no session of its own
+        if not args.out or (args.step == "end") != (args.since is not None):
+            ap.error("m8-marker needs --out DIR, and --since UTC with --step end only")
+        if args.since is not None:
+            try:
+                parse_utc(args.since)
+            except ValueError:
+                ap.error(f"--since is not a UTC time: {args.since!r}")
+        return cmd_m8_marker(args)
     if args.duration is None:
-        args.duration = {"m6-check": M6_CHECK_DURATION, "m7-check": M7_CHECK_DURATION}.get(args.command,
-                                                                                         PROTOCOL["duration"])
+        args.duration = {"m6-check": M6_CHECK_DURATION, "m7-check": M7_CHECK_DURATION,
+                         "m8-check": M8_CHECK_DURATION}.get(args.command, PROTOCOL["duration"])
     if (args.command == "sweep") != (args.sweep is not None):
         ap.error(f"sweep needs one of {', '.join(SWEEPS)}; the other commands take none")
-    if (args.command == "m7-check") != (args.part is not None):
-        ap.error(f"m7-check needs --part {' or '.join(M7_CHECK_PARTS)}; the other commands take none")
+    parts = {"m7-check": M7_CHECK_PARTS, "m8-check": M8_CHECK_PARTS}
+    if (args.command in parts) != (args.part is not None) or args.part not in parts.get(args.command, (None,)):
+        ap.error(f"m7-check needs --part {' or '.join(M7_CHECK_PARTS)}, m8-check --part {' or '.join(M8_CHECK_PARTS)}; "
+                 "the other commands take none")
+    if args.cores and args.command != "limit":
+        ap.error("--cores is for limit (M8 §8 step 2)")
     if args.counts and (args.command != "sweep" or not set(args.counts) <= set(SWEEPS[args.sweep][0])
                         or len(set(args.counts)) != len(args.counts)):
         ap.error("--counts is for sweep, with distinct counts of that sweep")
@@ -2610,12 +3129,20 @@ def main(argv):
         if args.out and not smoke and not re.fullmatch(SESSION_NAME + re.escape(name), Path(args.out).name):
             ap.error(f"a protocol session is named <UTC>_{name}, where the next one finds it")
         args.out = args.out or f"results/{run_kind}/{now}_{name}" + ("_smoke" if smoke else "")
+    elif args.cores == "a55":  # M8 §8 step 2: a protocol session in results/calibration/<UTC>_limit_a55
+        run_kind = "check" if smoke else "calibration"
+        if args.out and Path(args.out).parent != Path("results", run_kind):
+            ap.error(f"this session goes to results/{run_kind}/" + ("" if smoke else f"<UTC>_{LIMIT_A55}"))
+        if args.out and not smoke and not re.fullmatch(SESSION_NAME + LIMIT_A55, Path(args.out).name):
+            ap.error(f"a protocol session is named <UTC>_{LIMIT_A55}, where m8_cap finds it")
+        args.out = args.out or f"results/{run_kind}/{now}_{LIMIT_A55}" + ("_smoke" if smoke else "")
     else:
         kind = {"limit": "limit", "loop-check": "loop", "thermal": "thermal", "m2-check": "m2_check",
                 "m4-check": "m4_check", "m6-check": "m6_check",
-                "m7-check": f"m7_check_{args.part}"}[args.command]  # M7 §8 step 3: one record per part
-        run_kind = "check" if kind in ("loop", "m2_check", "m4_check", "m6_check") or args.command == "m7-check" \
-            else "calibration"
+                "m7-check": f"m7_check_{args.part}",  # M7 §8 step 3: one record per part
+                "m8-check": f"m8_check_{args.part}"}[args.command]  # M8 §8 step 3: the same
+        run_kind = "check" if kind in ("loop", "m2_check", "m4_check", "m6_check") or args.command in (
+            "m7-check", "m8-check") else "calibration"
         args.out = args.out or f"results/{run_kind}/{now}_{kind}" + (f"_{video_set}" if video_set != "m1" else "")
 
     def on_signal(signum, _frame):
@@ -2626,15 +3153,20 @@ def main(argv):
     try:
         this = (args.sweep or "h3") if args.command in ("sweep", "h3") and not smoke else None
         # M3's sweeps stand outside the others' order (M3 §3): they do not wait for the others' redos.
-        # So do M6's sweep (M6 §4), and m6-check, and M7's sweeps and m7-check (M7 §4: as M6 §4).
-        outside = is_m3(args.sweep) or m6_session(args) or m7_session(args)
+        # So do M6's sweep (M6 §4), and m6-check, M7's sweeps and m7-check (M7 §4: as M6 §4), and M8's sessions.
+        outside = is_m3(args.sweep) or m6_session(args) or m7_session(args) or m8_session(args)
         waiting = [] if outside else [w for w in redo_pending() if w != this]
         if waiting:
             raise Stop(f"not starting: {', '.join(waiting)} has a repetition to redo, so its next session comes "
                        "first (docs/notes/comparison.md)")
+        if args.cores == "a55" and not smoke:  # M8 §8 step 3: the search is not run again once L_A55 is fixed
+            value, sessions = m8_l_a55()
+            if value is not None:
+                raise Stop(f"not starting: L_A55 is fixed ({value}) by {', '.join(sessions)} (M8 §2, §8 step 3)")
         if this:
             problem = m3_order_problem(this) if is_m3(this) else m6_order_problem(this) if is_m6(this) else \
-                m7_order_problem(this) if is_m7(this) else order_problem(this)
+                m7_order_problem(this) if is_m7(this) else m8_order_problem(this) if is_m8(this) else \
+                order_problem(this)
             if problem:
                 raise Stop(f"not starting: {problem} (docs/notes/comparison.md)")
         # Not freeze-m2 or freeze-m4: the checks come before them.
@@ -2672,7 +3204,7 @@ def main(argv):
         s.start()
         {"limit": cmd_limit, "loop-check": cmd_loop_check, "thermal": cmd_thermal, "sweep": cmd_sweep,
          "h3": cmd_h3, "m2-check": cmd_m2_check, "m4-check": cmd_m4_check,
-         "m6-check": cmd_m6_check, "m7-check": cmd_m7_check}[args.command](s)
+         "m6-check": cmd_m6_check, "m7-check": cmd_m7_check, "m8-check": cmd_m8_check}[args.command](s)
         status = 0
     except Stop as e:
         s.say(f"stopped: {e}")
