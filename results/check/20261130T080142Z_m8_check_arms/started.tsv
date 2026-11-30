@@ -1,0 +1,8 @@
+seq	name	phase	variant	channels	condition	repetition	attempt	start_utc
+1	01_m8_default_C_2ch	m8_default	C	2	main	1	1	2026-11-30T08:11:58Z
+2	02_m8_check_lat_B_8ch	m8_check_lat	B	8	main	1	1	2026-11-30T08:13:31Z
+3	03_m8_check_lat_C_8ch	m8_check_lat	C	8	main	1	1	2026-11-30T08:15:04Z
+4	04_m8_check_lat_B_32ch	m8_check_lat	B	32	main	1	1	2026-11-30T08:16:38Z
+5	05_m8_check_lat_C_32ch	m8_check_lat	C	32	main	1	1	2026-11-30T08:18:11Z
+6	06_m8_check_cap_B_8ch	m8_check_cap	B	8	main	1	1	2026-11-30T08:19:52Z
+7	07_m8_check_cap_C_8ch	m8_check_cap	C	8	main	1	1	2026-11-30T08:21:26Z

@@ -1,0 +1,21 @@
+2026-11-30T08:01:49Z the inventory differs from docs/notes/inventory_m1.txt in lines that M3 §4 does not pin: see inventory.diff
+2026-11-30T08:01:51Z starting the stream server
+2026-11-30T08:01:57Z stream server up, logs in /home/eunkyo/rk3588s-zero-copy/stream-server/logs/20261130T080153Z-579051, clock offset -0.2 ms
+2026-11-30T08:01:57Z idle for 600 s
+2026-11-30T08:11:57Z soc-thermal baseline 37923 m°C
+2026-11-30T08:11:58Z 01_m8_default_C_2ch: C, 2 ch, main
+2026-11-30T08:12:30Z 01_m8_default_C_2ch: valid
+2026-11-30T08:13:31Z 02_m8_check_lat_B_8ch: B, 8 ch, main
+2026-11-30T08:14:04Z 02_m8_check_lat_B_8ch: valid
+2026-11-30T08:15:04Z 03_m8_check_lat_C_8ch: C, 8 ch, main
+2026-11-30T08:15:37Z 03_m8_check_lat_C_8ch: valid
+2026-11-30T08:16:38Z 04_m8_check_lat_B_32ch: B, 32 ch, main
+2026-11-30T08:17:11Z 04_m8_check_lat_B_32ch: valid
+2026-11-30T08:18:11Z 05_m8_check_lat_C_32ch: C, 32 ch, main
+2026-11-30T08:18:44Z 05_m8_check_lat_C_32ch: valid
+2026-11-30T08:19:52Z 06_m8_check_cap_B_8ch: B, 8 ch, main
+2026-11-30T08:20:26Z 06_m8_check_cap_B_8ch: valid
+2026-11-30T08:21:26Z 07_m8_check_cap_C_8ch: C, 8 ch, main
+2026-11-30T08:21:59Z 07_m8_check_cap_C_8ch: valid
+2026-11-30T08:21:59Z stopping the stream server
+2026-11-30T08:22:05Z the session ends: writing session_done on the stream PC (M8 §4)

@@ -1,0 +1,99 @@
+# start_time_utc: 2026-11-30T10:36:19Z
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# prereg_m8_commit: c1d82c3405ebf4cf3dc59d2e729729035ec920d1
+# run_kind: check
+# code_commit: e5946ec415fb8a9b31908634dc87fab8b6a3629e
+# measurement: the checks of prereg/M8.md §8 step 3, judged from their records; not a run
+key,value
+record_m8_unchanged,20261130T024534Z_m8_unchanged
+record_m8_check_arms,20261130T080142Z_m8_check_arms
+record_m8_check_stagger_again,none
+code_commit,e5946ec415fb8a9b31908634dc87fab8b6a3629e
+objects_compared,18
+object_src/preprocess/cpu_common.cpp,19c900cd0840c36283a85e0c07b7fe34bbc3c91d1dd7235234411056bb29cc96
+object_src/preprocess/cpu_copy.cpp,e99d168f8074409d14c5b0ab89c0de9d1a15e8c77f1a071850227bd4eb4bb2a7
+object_src/preprocess/cpu_direct.cpp,ee2d7443b5d9e013f44618e993ccbdd2f217e9af93507f21060686299aff93ab
+object_src/preprocess/cpu_sw.cpp,496ca33bed61058b4911338e624fe477b5870b87193a7b50157d3cd1a4d7c84b
+object_src/preprocess/rga_copy.cpp,7933762d2bf16d3c4386f02efe6fe6824a1932b4ee08bf546e290e3e149d4d12
+object_src/preprocess/zero_copy_rga.cpp,7ddd5060afe89910654feddc79ad0211cdb469b10971cbf59456b437613fab06
+object_src/preprocess/cpu_yuv.cpp,c42bef79df9e758390c4278149fe6a78ddf19a55fd4505636e5ed3d2b691c3a1
+object_src/core/npu.cpp,01db03a89aeeefa94e4ca84ea9fc2da1fef2519ff469cdc926b6a9020f929c14
+object_src/core/video_source.cpp,99f57937d8fc579899aa735dc4feda4417782325e2708a1ca338162d59499e3a
+object_src/core/slot_pool.cpp,08173a21643a49ee88027aef5c6efc26258fe359e7b47aad14fbd6c34f2d35da
+object_src/core/metrics.cpp,dd8bc752ab0c405aaa8226060e9ed1a7a05bcb2e1b39b29b2addc9deeb8e0e2d
+object_src/core/pipeline_post.cpp,28a471ca0bfa158e34d320c05c6d68950e665b62c9c43d38f7d03baec9c9a14a
+object_src/core/yolov8_post.cpp,536b9351e78e815c09ba6e8c4f643e06e2e06454028163362ed5eaeaa4adbfa2
+object_src/core/yolov8_post_neon.cpp,3956c1ba1f541bfe6ebd44b67cef4b67403eb1c1deb31cd842354d034bae7555
+object_src/core/yolov10_post.cpp,b7642a3b11681ac79c4d0f0bb494f04988eb444bfdc9361f195983560f7cbeb8
+object_src/core/pipeline.cpp,b30bbb34d2db6b6409235100a7308cdb53b9f3d927b79955bef2147e90c10f19
+object_src/core/snapshot.cpp,b7228c98ba09a4dae1d5b30f20ff3b2abd0a8f160bd5049916bcb4b63a7a88a8
+object_src/core/perf_counters.cpp,3d21d93d805f636e94ed3ed445101c6562f1122d7548cef0d7610a290971f968
+pipeline_h_differs,no
+unchanged_arms,pass
+m8_check_arms_invalid_attempts,none
+m8_check_arms_session,pass
+default_path,pass
+stagger8_B,02_m8_check_lat_B_8ch: sampler rule held, spread 162.6500 ms, stagger error 3.7 ms
+stagger8_C,03_m8_check_lat_C_8ch: sampler rule held, spread 160.8622 ms, stagger error 5.0 ms
+stagger_b,pass
+stagger32_B,04_m8_check_lat_B_32ch: sampler rule held, spread 176.1115 ms, stagger error 91.2 ms
+stagger32_C,05_m8_check_lat_C_32ch: sampler rule held, spread 177.1938 ms, stagger error 56.3 ms
+stagger_32,pass
+a55_B,06_m8_check_cap_B_8ch: valid, process CPU 12.840 s, latency p50 72.743 ms, p99 102.651 ms, drop rate 0.00000
+a55_C,07_m8_check_cap_C_8ch: valid, process CPU 4.380 s, latency p50 38.088 ms, p99 54.442 ms, drop rate 0.00000
+a55_cores,pass
+L_A55,32
+L_A55_sessions,20261130T082316Z_limit_a55
+L_A55_session_20261130T082316Z_limit_a55,completed
+L_A55_run_20261130T082316Z_limit_a55_01_a55_search_none_8ch,8 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_02_a55_search_none_9ch,9 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_03_a55_search_none_10ch,10 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_04_a55_search_none_11ch,11 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_05_a55_search_none_12ch,12 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_06_a55_search_none_13ch,13 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_07_a55_search_none_14ch,14 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_08_a55_search_none_15ch,15 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_09_a55_search_none_16ch,16 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_10_a55_search_none_17ch,17 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_11_a55_search_none_18ch,18 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_12_a55_search_none_19ch,19 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_13_a55_search_none_20ch,20 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_14_a55_search_none_21ch,21 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_15_a55_search_none_22ch,22 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_16_a55_search_none_23ch,23 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_17_a55_search_none_24ch,24 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_18_a55_search_none_25ch,25 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_19_a55_search_none_26ch,26 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_20_a55_search_none_27ch,27 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_21_a55_search_none_28ch,28 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_22_a55_search_none_29ch,29 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_23_a55_search_none_30ch,30 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_24_a55_search_none_31ch,31 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_25_a55_search_none_32ch,32 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_26_a55_confirm_none_32ch,32 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_27_a55_confirm_none_32ch,32 ch, attempt 1, valid yes, passed yes
+L_A55_run_20261130T082316Z_limit_a55_28_a55_confirm_none_32ch,32 ch, attempt 1, valid yes, passed yes
+l_a55,pass
+record_p_cap_a55,20261130T101515Z_p_cap_a55
+p_cap_a55_run_p_cap_a55_3c_r1,attempt 1, valid yes, 161.0000 inferences per second, NPU load 76.37%
+p_cap_a55_run_p_cap_a55_3c_r2,attempt 1, valid yes, 161.0167 inferences per second, NPU load 76.34%
+p_cap_a55_run_p_cap_a55_3c_r3,attempt 1, valid yes, 160.9500 inferences per second, NPU load 76.33%
+P_cap_A55,161.0000
+p_cap_a55_valid_runs,3
+p_cap_a55_run_ms_mean,16.939
+p_cap_a55_post_ms_mean,1.621
+p_cap_a55_bind_ms_mean,0.075
+p_cap_a55_npu_load_mean,76.35
+p_cap_a55,pass
+dry_run_h3,56 runs; 20261103T120210Z_h3 has 56
+dry_run_l_a55,stop 32: 45 runs, n_B 17, n_C 32
+dry_run_m8_lat,B 8, C 8, C 16, B 16, B 32, C 32 | C 32, B 32, B 16, C 16, C 8, B 8 | B 32, C 32, C 16, B 16, B 8, C 8
+dry_run,pass
+start_m8_unchanged,2026-11-30T02:45:35Z
+start_m8_check_arms,2026-11-30T08:11:58Z
+start_limit_a55,2026-11-30T08:33:29Z
+start_p_cap_a55,2026-11-30T10:26:19Z
+order,pass
+one_build,pass
+outcomes,none
+passed,1

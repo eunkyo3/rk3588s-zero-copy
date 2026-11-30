@@ -1,0 +1,134 @@
+# start_time_utc: 2026-11-30T08:16:38Z
+# ntp_synchronized: yes
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m2_commit: 5d9d6d04e50f17d52980dc5b958c7071d7107176
+# freeze_m2_commit: none
+# prereg_m4_commit: 8638685d9ef806a85e5042d7cc10febdd5ae93a9
+# freeze_m4_commit: none
+# freeze_m3_commit: none
+# prereg_m6_commit: 5a17d375d9aab77a302ec2295df886ee1257f3fd
+# freeze_m6_commit: none
+# prereg_m7_commit: c40d1a05eadb5b9bb5ed93c592e3d339ca1aa2fb
+# freeze_m7_commit: none
+# prereg_m8_commit: c1d82c3405ebf4cf3dc59d2e729729035ec920d1
+# freeze_m8_commit: none
+# libyuv_commit: 0ec9f68d82634f6f3414aaaf780e03f9edf002b3
+# run_kind: check
+# model_sha256: 04a76611a785802b08703192455994e07bbfe4531821ae7ed35faf78fe1ec1ee
+# decoder: h264_rkmpp, ffmpeg 8b4385e9
+# variant: B
+# channels: 32
+# condition: main
+# post: m1
+# stagger: on
+# repetition: 1
+# code_commit: e5946ec415fb8a9b31908634dc87fab8b6a3629e
+# amendment: A18
+# warmup_s: 20
+# duration_s: 10
+# source: rtsp://10.88.0.1:8554/ch{n}
+tid,comm,affinity,cpu_s_in_window
+3562,pre-0,"4-7",4.470
+3563,pre-1,"4-7",4.460
+3564,npu-0,"4-7",1.160
+3566,npu-2,"4-7",1.150
+3565,npu-1,"4-7",1.130
+3475,dec-10,"4-7",0.090
+3491,dec-26,"4-7",0.090
+3486,dec-21,"4-7",0.090
+3483,dec-18,"4-7",0.090
+3478,dec-13,"4-7",0.090
+3477,dec-12,"4-7",0.090
+3476,dec-11,"4-7",0.090
+3474,dec-9,"4-7",0.090
+3472,dec-7,"4-7",0.090
+3471,dec-6,"4-7",0.090
+3470,dec-5,"4-7",0.090
+3493,dec-28,"4-7",0.090
+3490,dec-25,"4-7",0.090
+3484,dec-19,"4-7",0.090
+3479,dec-14,"4-7",0.090
+3496,dec-31,"4-7",0.080
+3495,dec-30,"4-7",0.080
+3492,dec-27,"4-7",0.080
+3489,dec-24,"4-7",0.080
+3482,dec-17,"4-7",0.080
+3481,dec-16,"4-7",0.080
+3480,dec-15,"4-7",0.080
+3469,dec-4,"4-7",0.080
+3468,dec-3,"4-7",0.080
+3467,dec-2,"4-7",0.080
+3466,dec-1,"4-7",0.080
+3497,dec-32,"4-7",0.080
+3494,dec-29,"4-7",0.080
+3488,dec-23,"4-7",0.080
+3487,dec-22,"4-7",0.080
+3485,dec-20,"4-7",0.080
+3473,dec-8,"4-7",0.070
+3510,mpp_dec_parser,"4-7",0.060
+3500,mpp_dec_parser,"4-7",0.060
+3558,mpp_dec_parser,"4-7",0.050
+3556,mpp_dec_parser,"4-7",0.050
+3546,mpp_dec_parser,"4-7",0.050
+3532,mpp_dec_parser,"4-7",0.050
+3498,mpp_dec_parser,"4-7",0.050
+3552,mpp_dec_parser,"4-7",0.050
+3550,mpp_dec_parser,"4-7",0.050
+3548,mpp_dec_parser,"4-7",0.050
+3544,mpp_dec_parser,"4-7",0.050
+3540,mpp_dec_parser,"4-7",0.050
+3538,mpp_dec_parser,"4-7",0.050
+3536,mpp_dec_parser,"4-7",0.050
+3534,mpp_dec_parser,"4-7",0.050
+3530,mpp_dec_parser,"4-7",0.050
+3528,mpp_dec_parser,"4-7",0.050
+3526,mpp_dec_parser,"4-7",0.050
+3522,mpp_dec_parser,"4-7",0.050
+3518,mpp_dec_parser,"4-7",0.050
+3514,mpp_dec_parser,"4-7",0.050
+3508,mpp_dec_parser,"4-7",0.050
+3506,mpp_dec_parser,"4-7",0.050
+3504,mpp_dec_parser,"4-7",0.050
+3502,mpp_dec_parser,"4-7",0.050
+3560,mpp_dec_parser,"4-7",0.040
+3554,mpp_dec_parser,"4-7",0.040
+3542,mpp_dec_parser,"4-7",0.040
+3524,mpp_dec_parser,"4-7",0.040
+3520,mpp_dec_parser,"4-7",0.040
+3516,mpp_dec_parser,"4-7",0.040
+3512,mpp_dec_parser,"4-7",0.040
+3567,metrics,"0",0.030
+3559,mpp_dec_hal,"4-7",0.020
+3547,mpp_dec_hal,"4-7",0.020
+3541,mpp_dec_hal,"4-7",0.020
+3529,mpp_dec_hal,"4-7",0.020
+3527,mpp_dec_hal,"4-7",0.020
+3525,mpp_dec_hal,"4-7",0.020
+3523,mpp_dec_hal,"4-7",0.020
+3521,mpp_dec_hal,"4-7",0.020
+3505,mpp_dec_hal,"4-7",0.020
+3535,mpp_dec_hal,"4-7",0.020
+3517,mpp_dec_hal,"4-7",0.020
+3553,mpp_dec_hal,"4-7",0.010
+3539,mpp_dec_hal,"4-7",0.010
+3537,mpp_dec_hal,"4-7",0.010
+3519,mpp_dec_hal,"4-7",0.010
+3515,mpp_dec_hal,"4-7",0.010
+3513,mpp_dec_hal,"4-7",0.010
+3503,mpp_dec_hal,"4-7",0.010
+3557,mpp_dec_hal,"4-7",0.010
+3561,mpp_dec_hal,"4-7",0.010
+3551,mpp_dec_hal,"4-7",0.010
+3545,mpp_dec_hal,"4-7",0.010
+3543,mpp_dec_hal,"4-7",0.010
+3533,mpp_dec_hal,"4-7",0.010
+3531,mpp_dec_hal,"4-7",0.010
+3511,mpp_dec_hal,"4-7",0.010
+3509,mpp_dec_hal,"4-7",0.010
+3501,mpp_dec_hal,"4-7",0.010
+3499,mpp_dec_hal,"4-7",0.010
+3555,mpp_dec_hal,"4-7",0.000
+3549,mpp_dec_hal,"4-7",0.000
+3507,mpp_dec_hal,"4-7",0.000
+3460,bench_main,"4-7",0.000

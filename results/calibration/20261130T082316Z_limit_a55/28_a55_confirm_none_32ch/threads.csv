@@ -1,0 +1,129 @@
+# start_time_utc: 2026-11-30T10:06:07Z
+# ntp_synchronized: yes
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m2_commit: 5d9d6d04e50f17d52980dc5b958c7071d7107176
+# freeze_m2_commit: none
+# prereg_m4_commit: 8638685d9ef806a85e5042d7cc10febdd5ae93a9
+# freeze_m4_commit: none
+# freeze_m3_commit: none
+# prereg_m6_commit: 5a17d375d9aab77a302ec2295df886ee1257f3fd
+# freeze_m6_commit: none
+# prereg_m7_commit: c40d1a05eadb5b9bb5ed93c592e3d339ca1aa2fb
+# freeze_m7_commit: none
+# prereg_m8_commit: c1d82c3405ebf4cf3dc59d2e729729035ec920d1
+# freeze_m8_commit: none
+# libyuv_commit: 0ec9f68d82634f6f3414aaaf780e03f9edf002b3
+# run_kind: calibration
+# model_sha256: 04a76611a785802b08703192455994e07bbfe4531821ae7ed35faf78fe1ec1ee
+# decoder: h264_rkmpp, ffmpeg 8b4385e9
+# variant: none
+# channels: 32
+# condition: main
+# post: m1
+# stagger: off
+# repetition: 3
+# code_commit: e5946ec415fb8a9b31908634dc87fab8b6a3629e
+# amendment: A18
+# warmup_s: 20
+# duration_s: 120
+# source: rtsp://10.88.0.1:8554/ch{n}
+tid,comm,affinity,cpu_s_in_window
+11156,dec-19,"0-3",2.440
+11163,dec-26,"0-3",2.340
+11158,dec-21,"0-3",2.330
+11160,dec-23,"0-3",2.320
+11153,dec-16,"0-3",2.310
+11159,dec-22,"0-3",2.280
+11154,dec-17,"0-3",2.280
+11141,dec-4,"0-3",2.270
+11157,dec-20,"0-3",2.260
+11150,dec-13,"0-3",2.230
+11139,dec-2,"0-3",2.230
+11146,dec-9,"0-3",2.220
+11161,dec-24,"0-3",2.210
+11169,dec-32,"0-3",2.200
+11142,dec-5,"0-3",2.190
+11167,dec-30,"0-3",2.180
+11155,dec-18,"0-3",2.170
+11166,dec-29,"0-3",2.160
+11152,dec-15,"0-3",2.160
+11151,dec-14,"0-3",2.160
+11162,dec-25,"0-3",2.140
+11168,dec-31,"0-3",2.130
+11148,dec-11,"0-3",2.110
+11149,dec-12,"0-3",2.100
+11138,dec-1,"0-3",2.100
+11147,dec-10,"0-3",2.090
+11164,dec-27,"0-3",2.080
+11145,dec-8,"0-3",2.060
+11140,dec-3,"0-3",2.050
+11165,dec-28,"0-3",2.050
+11143,dec-6,"0-3",2.030
+11144,dec-7,"0-3",1.980
+11233,mpp_dec_parser,"0-3",1.210
+11181,mpp_dec_parser,"0-3",1.210
+11217,mpp_dec_parser,"0-3",1.180
+11221,mpp_dec_parser,"0-3",1.160
+11231,mpp_dec_parser,"0-3",1.120
+11225,mpp_dec_parser,"0-3",1.100
+11205,mpp_dec_parser,"0-3",1.090
+11177,mpp_dec_parser,"0-3",1.060
+11215,mpp_dec_parser,"0-3",1.050
+11211,mpp_dec_parser,"0-3",1.040
+11209,mpp_dec_parser,"0-3",1.040
+11203,mpp_dec_parser,"0-3",1.040
+11193,mpp_dec_parser,"0-3",1.020
+11191,mpp_dec_parser,"0-3",1.020
+11195,mpp_dec_parser,"0-3",1.010
+11179,mpp_dec_parser,"0-3",1.000
+11229,mpp_dec_parser,"0-3",1.000
+11219,mpp_dec_parser,"0-3",1.000
+11207,mpp_dec_parser,"0-3",1.000
+11197,mpp_dec_parser,"0-3",1.000
+11201,mpp_dec_parser,"0-3",0.990
+11199,mpp_dec_parser,"0-3",0.990
+11189,mpp_dec_parser,"0-3",0.990
+11185,mpp_dec_parser,"0-3",0.980
+11213,mpp_dec_parser,"0-3",0.970
+11187,mpp_dec_parser,"0-3",0.970
+11170,mpp_dec_parser,"0-3",0.940
+11235,mpp_dec_parser,"0-3",0.940
+11183,mpp_dec_parser,"0-3",0.930
+11172,mpp_dec_parser,"0-3",0.910
+11223,mpp_dec_parser,"0-3",0.900
+11227,mpp_dec_parser,"0-3",0.890
+11190,mpp_dec_hal,"0-3",0.290
+11224,mpp_dec_hal,"0-3",0.260
+11178,mpp_dec_hal,"0-3",0.260
+11171,mpp_dec_hal,"0-3",0.260
+11234,mpp_dec_hal,"0-3",0.250
+11218,mpp_dec_hal,"0-3",0.250
+11198,mpp_dec_hal,"0-3",0.250
+11192,mpp_dec_hal,"0-3",0.250
+11182,mpp_dec_hal,"0-3",0.250
+11188,mpp_dec_hal,"0-3",0.250
+11232,mpp_dec_hal,"0-3",0.240
+11222,mpp_dec_hal,"0-3",0.240
+11220,mpp_dec_hal,"0-3",0.240
+11216,mpp_dec_hal,"0-3",0.240
+11212,mpp_dec_hal,"0-3",0.240
+11210,mpp_dec_hal,"0-3",0.240
+11206,mpp_dec_hal,"0-3",0.240
+11202,mpp_dec_hal,"0-3",0.240
+11194,mpp_dec_hal,"0-3",0.240
+11186,mpp_dec_hal,"0-3",0.240
+11180,mpp_dec_hal,"0-3",0.240
+11236,mpp_dec_hal,"0-3",0.230
+11228,mpp_dec_hal,"0-3",0.230
+11226,mpp_dec_hal,"0-3",0.230
+11204,mpp_dec_hal,"0-3",0.230
+11214,mpp_dec_hal,"0-3",0.220
+11208,mpp_dec_hal,"0-3",0.220
+11200,mpp_dec_hal,"0-3",0.220
+11196,mpp_dec_hal,"0-3",0.210
+11184,mpp_dec_hal,"0-3",0.210
+11173,mpp_dec_hal,"0-3",0.210
+11230,mpp_dec_hal,"0-3",0.200
+11237,metrics,"4",0.040
+11132,bench_main,"0-3",0.000
