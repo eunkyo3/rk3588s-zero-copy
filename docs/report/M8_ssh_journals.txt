@@ -1,0 +1,65 @@
+# The SSH journals of the board and of the stream PC for M8's sessions, read after the sessions' ends
+# (2026-12-01T09:09Z). They are the records of the times docs/report/M8_pc_reads.txt notes from the operator's PC.
+#
+# Board (NanoPi-R6C): journalctl --no-pager --utc --output=short-iso --identifier=sshd --identifier=sshd-session
+#   --since='2026-12-01 00:10:00 UTC' --until='2026-12-01 08:40:00 UTC' | grep -E 'Accepted|session (opened|closed)|Disconnected'
+2026-12-01T00:13:20+00:00 NanoPi-R6C sshd[14759]: Accepted password for pi from 192.168.123.25 port 62143 ssh2
+2026-12-01T00:13:20+00:00 NanoPi-R6C sshd[14759]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-01T00:13:20+00:00 NanoPi-R6C sshd[14776]: Disconnected from user pi 192.168.123.25 port 62143
+2026-12-01T00:13:20+00:00 NanoPi-R6C sshd[14759]: pam_unix(sshd:session): session closed for user pi
+2026-12-01T00:13:32+00:00 NanoPi-R6C sshd[14806]: Accepted password for pi from 192.168.123.25 port 53879 ssh2
+2026-12-01T00:13:32+00:00 NanoPi-R6C sshd[14806]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-01T00:14:17+00:00 NanoPi-R6C sshd[14823]: Disconnected from user pi 192.168.123.25 port 53879
+2026-12-01T00:14:17+00:00 NanoPi-R6C sshd[14806]: pam_unix(sshd:session): session closed for user pi
+2026-12-01T00:14:49+00:00 NanoPi-R6C sshd[15403]: Accepted password for pi from 192.168.123.25 port 63928 ssh2
+2026-12-01T00:14:49+00:00 NanoPi-R6C sshd[15403]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-01T00:14:51+00:00 NanoPi-R6C sshd[15418]: Disconnected from user pi 192.168.123.25 port 63928
+2026-12-01T00:14:51+00:00 NanoPi-R6C sshd[15403]: pam_unix(sshd:session): session closed for user pi
+2026-12-01T04:06:48+00:00 NanoPi-R6C sshd[26190]: Accepted password for pi from 192.168.123.25 port 61198 ssh2
+2026-12-01T04:06:48+00:00 NanoPi-R6C sshd[26190]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-01T04:06:48+00:00 NanoPi-R6C sshd[26206]: Disconnected from user pi 192.168.123.25 port 61198
+2026-12-01T04:06:48+00:00 NanoPi-R6C sshd[26190]: pam_unix(sshd:session): session closed for user pi
+2026-12-01T04:07:02+00:00 NanoPi-R6C sshd[26220]: Accepted password for pi from 192.168.123.25 port 64645 ssh2
+2026-12-01T04:07:02+00:00 NanoPi-R6C sshd[26220]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-01T04:07:04+00:00 NanoPi-R6C sshd[26235]: Disconnected from user pi 192.168.123.25 port 64645
+2026-12-01T04:07:04+00:00 NanoPi-R6C sshd[26220]: pam_unix(sshd:session): session closed for user pi
+2026-12-01T08:32:35+00:00 NanoPi-R6C sshd[31131]: Accepted password for pi from 192.168.123.25 port 61887 ssh2
+2026-12-01T08:32:35+00:00 NanoPi-R6C sshd[31131]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-01T08:32:35+00:00 NanoPi-R6C sshd[31149]: Disconnected from user pi 192.168.123.25 port 61887
+2026-12-01T08:32:35+00:00 NanoPi-R6C sshd[31131]: pam_unix(sshd:session): session closed for user pi
+2026-12-01T08:32:47+00:00 NanoPi-R6C sshd[31195]: Accepted password for pi from 192.168.123.25 port 61895 ssh2
+2026-12-01T08:32:47+00:00 NanoPi-R6C sshd[31195]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-01T08:32:47+00:00 NanoPi-R6C sshd[31210]: Disconnected from user pi 192.168.123.25 port 61895
+2026-12-01T08:32:47+00:00 NanoPi-R6C sshd[31195]: pam_unix(sshd:session): session closed for user pi
+2026-12-01T08:32:47+00:00 NanoPi-R6C sshd[31229]: Accepted password for pi from 192.168.123.25 port 61896 ssh2
+2026-12-01T08:32:47+00:00 NanoPi-R6C sshd[31229]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-01T08:32:58+00:00 NanoPi-R6C sshd[31244]: Disconnected from user pi 192.168.123.25 port 61896
+2026-12-01T08:32:58+00:00 NanoPi-R6C sshd[31229]: pam_unix(sshd:session): session closed for user pi
+#
+# Stream PC (dealer): journalctl --no-pager --utc --output=short-iso -t sshd -t sshd-session
+#   --since='2026-12-01 00:10:00 UTC' --until='2026-12-01 09:15:00 UTC' | grep 'Accepted password'
+# (the operator's PC logs in with a password from 192.168.123.25; the board's own logins, by key from 10.88.0.2, are left out)
+2026-12-01T00:25:00+0000 dealer sshd[601771]: Accepted password for eunkyo from 192.168.123.25 port 50492 ssh2
+2026-12-01T00:35:01+0000 dealer sshd[602587]: Accepted password for eunkyo from 192.168.123.25 port 60488 ssh2
+2026-12-01T00:45:03+0000 dealer sshd[603397]: Accepted password for eunkyo from 192.168.123.25 port 62988 ssh2
+2026-12-01T00:55:04+0000 dealer sshd[604094]: Accepted password for eunkyo from 192.168.123.25 port 61559 ssh2
+2026-12-01T01:05:04+0000 dealer sshd[604944]: Accepted password for eunkyo from 192.168.123.25 port 53921 ssh2
+2026-12-01T01:15:05+0000 dealer sshd[605688]: Accepted password for eunkyo from 192.168.123.25 port 54028 ssh2
+2026-12-01T01:25:06+0000 dealer sshd[606430]: Accepted password for eunkyo from 192.168.123.25 port 64020 ssh2
+2026-12-01T01:35:07+0000 dealer sshd[607301]: Accepted password for eunkyo from 192.168.123.25 port 49244 ssh2
+2026-12-01T01:45:08+0000 dealer sshd[607935]: Accepted password for eunkyo from 192.168.123.25 port 62354 ssh2
+2026-12-01T01:55:09+0000 dealer sshd[608840]: Accepted password for eunkyo from 192.168.123.25 port 53046 ssh2
+2026-12-01T02:05:11+0000 dealer sshd[609511]: Accepted password for eunkyo from 192.168.123.25 port 58373 ssh2
+2026-12-01T02:15:12+0000 dealer sshd[610405]: Accepted password for eunkyo from 192.168.123.25 port 62170 ssh2
+2026-12-01T02:25:13+0000 dealer sshd[611102]: Accepted password for eunkyo from 192.168.123.25 port 56792 ssh2
+2026-12-01T02:35:15+0000 dealer sshd[611844]: Accepted password for eunkyo from 192.168.123.25 port 58644 ssh2
+2026-12-01T02:45:16+0000 dealer sshd[612609]: Accepted password for eunkyo from 192.168.123.25 port 61453 ssh2
+2026-12-01T02:55:18+0000 dealer sshd[613267]: Accepted password for eunkyo from 192.168.123.25 port 53915 ssh2
+2026-12-01T03:05:19+0000 dealer sshd[614105]: Accepted password for eunkyo from 192.168.123.25 port 61243 ssh2
+2026-12-01T03:15:21+0000 dealer sshd[614790]: Accepted password for eunkyo from 192.168.123.25 port 52284 ssh2
+2026-12-01T03:25:22+0000 dealer sshd[615348]: Accepted password for eunkyo from 192.168.123.25 port 63565 ssh2
+2026-12-01T03:35:23+0000 dealer sshd[616297]: Accepted password for eunkyo from 192.168.123.25 port 59198 ssh2
+2026-12-01T04:50:27+0000 dealer sshd[620041]: Accepted password for eunkyo from 192.168.123.25 port 54450 ssh2
+2026-12-01T08:32:27+0000 dealer sshd[624726]: Accepted password for eunkyo from 192.168.123.25 port 61883 ssh2
+2026-12-01T09:09:08+0000 dealer sshd[625221]: Accepted password for eunkyo from 192.168.123.25 port 54565 ssh2
+2026-12-01T09:09:19+0000 dealer sshd[625279]: Accepted password for eunkyo from 192.168.123.25 port 57644 ssh2
