@@ -1,0 +1,74 @@
+# start_time_utc: 2026-12-01T00:53:05Z
+# ntp_synchronized: yes
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m2_commit: 5d9d6d04e50f17d52980dc5b958c7071d7107176
+# freeze_m2_commit: none
+# prereg_m4_commit: 8638685d9ef806a85e5042d7cc10febdd5ae93a9
+# freeze_m4_commit: none
+# freeze_m3_commit: none
+# prereg_m6_commit: 5a17d375d9aab77a302ec2295df886ee1257f3fd
+# freeze_m6_commit: none
+# prereg_m7_commit: c40d1a05eadb5b9bb5ed93c592e3d339ca1aa2fb
+# freeze_m7_commit: none
+# prereg_m8_commit: c1d82c3405ebf4cf3dc59d2e729729035ec920d1
+# freeze_m8_commit: 0306f052a51ee313368a5064327d09e43c53c1af
+# libyuv_commit: 0ec9f68d82634f6f3414aaaf780e03f9edf002b3
+# run_kind: m8
+# model_sha256: 04a76611a785802b08703192455994e07bbfe4531821ae7ed35faf78fe1ec1ee
+# decoder: h264_rkmpp, ffmpeg 8b4385e9
+# variant: B
+# channels: 12
+# condition: main
+# post: m1
+# stagger: off
+# repetition: 1
+# code_commit: dd4052ff29feccba702d3d7f266453a91f2225dd
+# amendment: A19
+# warmup_s: 20
+# duration_s: 120
+# source: rtsp://10.88.0.1:8554/ch{n}
+tid,comm,affinity,cpu_s_in_window
+17747,pre-1,"0-3",79.080
+17746,pre-0,"0-3",79.080
+17750,npu-2,"0-3",11.230
+17749,npu-1,"0-3",11.210
+17748,npu-0,"0-3",11.210
+17707,dec-1,"0-3",2.340
+17708,dec-2,"0-3",2.300
+17711,dec-5,"0-3",2.230
+17712,dec-6,"0-3",2.180
+17716,dec-10,"0-3",2.170
+17709,dec-3,"0-3",2.170
+17714,dec-8,"0-3",2.140
+17717,dec-11,"0-3",2.130
+17715,dec-9,"0-3",2.130
+17713,dec-7,"0-3",2.110
+17718,dec-12,"0-3",2.090
+17710,dec-4,"0-3",2.050
+17742,mpp_dec_parser,"0-3",1.100
+17740,mpp_dec_parser,"0-3",1.100
+17738,mpp_dec_parser,"0-3",1.080
+17732,mpp_dec_parser,"0-3",1.070
+17734,mpp_dec_parser,"0-3",1.050
+17721,mpp_dec_parser,"0-3",1.050
+17744,mpp_dec_parser,"0-3",1.040
+17736,mpp_dec_parser,"0-3",1.040
+17719,mpp_dec_parser,"0-3",1.000
+17730,mpp_dec_parser,"0-3",0.970
+17723,mpp_dec_parser,"0-3",0.970
+17728,mpp_dec_parser,"0-3",0.960
+17739,mpp_dec_hal,"0-3",0.280
+17741,mpp_dec_hal,"0-3",0.270
+17743,mpp_dec_hal,"0-3",0.260
+17737,mpp_dec_hal,"0-3",0.250
+17733,mpp_dec_hal,"0-3",0.250
+17724,mpp_dec_hal,"0-3",0.250
+17745,mpp_dec_hal,"0-3",0.240
+17735,mpp_dec_hal,"0-3",0.240
+17722,mpp_dec_hal,"0-3",0.240
+17731,mpp_dec_hal,"0-3",0.230
+17720,mpp_dec_hal,"0-3",0.230
+17729,mpp_dec_hal,"0-3",0.220
+17751,metrics,"4",0.040
+17701,bench_main,"0-3",0.000

@@ -1,0 +1,101 @@
+# start_time_utc: 2026-12-01T01:54:53Z
+# ntp_synchronized: yes
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m2_commit: 5d9d6d04e50f17d52980dc5b958c7071d7107176
+# freeze_m2_commit: none
+# prereg_m4_commit: 8638685d9ef806a85e5042d7cc10febdd5ae93a9
+# freeze_m4_commit: none
+# freeze_m3_commit: none
+# prereg_m6_commit: 5a17d375d9aab77a302ec2295df886ee1257f3fd
+# freeze_m6_commit: none
+# prereg_m7_commit: c40d1a05eadb5b9bb5ed93c592e3d339ca1aa2fb
+# freeze_m7_commit: none
+# prereg_m8_commit: c1d82c3405ebf4cf3dc59d2e729729035ec920d1
+# freeze_m8_commit: 0306f052a51ee313368a5064327d09e43c53c1af
+# libyuv_commit: 0ec9f68d82634f6f3414aaaf780e03f9edf002b3
+# run_kind: m8
+# model_sha256: 04a76611a785802b08703192455994e07bbfe4531821ae7ed35faf78fe1ec1ee
+# decoder: h264_rkmpp, ffmpeg 8b4385e9
+# variant: C
+# channels: 21
+# condition: main
+# post: m1
+# stagger: off
+# repetition: 1
+# code_commit: dd4052ff29feccba702d3d7f266453a91f2225dd
+# amendment: A19
+# warmup_s: 20
+# duration_s: 120
+# source: rtsp://10.88.0.1:8554/ch{n}
+tid,comm,affinity,cpu_s_in_window
+21105,npu-0,"0-3",20.770
+21107,npu-2,"0-3",20.710
+21106,npu-1,"0-3",19.950
+21039,dec-2,"0-3",3.020
+21049,dec-12,"0-3",2.980
+21041,dec-4,"0-3",2.970
+21043,dec-6,"0-3",2.950
+21057,dec-20,"0-3",2.900
+21042,dec-5,"0-3",2.870
+21046,dec-9,"0-3",2.860
+21055,dec-18,"0-3",2.850
+21051,dec-14,"0-3",2.850
+21052,dec-15,"0-3",2.820
+21058,dec-21,"0-3",2.790
+21044,dec-7,"0-3",2.780
+21056,dec-19,"0-3",2.740
+21047,dec-10,"0-3",2.720
+21045,dec-8,"0-3",2.720
+21038,dec-1,"0-3",2.720
+21054,dec-17,"0-3",2.710
+21050,dec-13,"0-3",2.700
+21048,dec-11,"0-3",2.620
+21053,dec-16,"0-3",2.590
+21040,dec-3,"0-3",2.580
+21103,pre-0,"0-3",1.250
+21104,pre-1,"0-3",1.240
+21065,mpp_dec_parser,"0-3",1.170
+21087,mpp_dec_parser,"0-3",1.160
+21093,mpp_dec_parser,"0-3",1.140
+21079,mpp_dec_parser,"0-3",1.140
+21073,mpp_dec_parser,"0-3",1.140
+21075,mpp_dec_parser,"0-3",1.130
+21099,mpp_dec_parser,"0-3",1.120
+21067,mpp_dec_parser,"0-3",1.120
+21089,mpp_dec_parser,"0-3",1.110
+21083,mpp_dec_parser,"0-3",1.110
+21091,mpp_dec_parser,"0-3",1.100
+21081,mpp_dec_parser,"0-3",1.100
+21063,mpp_dec_parser,"0-3",1.100
+21071,mpp_dec_parser,"0-3",1.060
+21085,mpp_dec_parser,"0-3",1.040
+21077,mpp_dec_parser,"0-3",1.030
+21061,mpp_dec_parser,"0-3",1.030
+21101,mpp_dec_parser,"0-3",1.010
+21069,mpp_dec_parser,"0-3",1.010
+21097,mpp_dec_parser,"0-3",1.000
+21095,mpp_dec_parser,"0-3",1.000
+21090,mpp_dec_hal,"0-3",0.330
+21088,mpp_dec_hal,"0-3",0.330
+21080,mpp_dec_hal,"0-3",0.330
+21068,mpp_dec_hal,"0-3",0.330
+21084,mpp_dec_hal,"0-3",0.310
+21074,mpp_dec_hal,"0-3",0.310
+21100,mpp_dec_hal,"0-3",0.310
+21076,mpp_dec_hal,"0-3",0.310
+21082,mpp_dec_hal,"0-3",0.300
+21102,mpp_dec_hal,"0-3",0.290
+21098,mpp_dec_hal,"0-3",0.280
+21094,mpp_dec_hal,"0-3",0.280
+21062,mpp_dec_hal,"0-3",0.280
+21066,mpp_dec_hal,"0-3",0.270
+21086,mpp_dec_hal,"0-3",0.250
+21070,mpp_dec_hal,"0-3",0.250
+21092,mpp_dec_hal,"0-3",0.240
+21078,mpp_dec_hal,"0-3",0.240
+21072,mpp_dec_hal,"0-3",0.240
+21064,mpp_dec_hal,"0-3",0.240
+21096,mpp_dec_hal,"0-3",0.230
+21108,metrics,"4",0.040
+21032,bench_main,"0-3",0.000
