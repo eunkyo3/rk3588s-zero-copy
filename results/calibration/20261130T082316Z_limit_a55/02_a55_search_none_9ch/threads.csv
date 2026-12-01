@@ -1,0 +1,60 @@
+# start_time_utc: 2026-11-30T08:36:52Z
+# ntp_synchronized: yes
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m2_commit: 5d9d6d04e50f17d52980dc5b958c7071d7107176
+# freeze_m2_commit: none
+# prereg_m4_commit: 8638685d9ef806a85e5042d7cc10febdd5ae93a9
+# freeze_m4_commit: none
+# freeze_m3_commit: none
+# prereg_m6_commit: 5a17d375d9aab77a302ec2295df886ee1257f3fd
+# freeze_m6_commit: none
+# prereg_m7_commit: c40d1a05eadb5b9bb5ed93c592e3d339ca1aa2fb
+# freeze_m7_commit: none
+# prereg_m8_commit: c1d82c3405ebf4cf3dc59d2e729729035ec920d1
+# freeze_m8_commit: none
+# libyuv_commit: 0ec9f68d82634f6f3414aaaf780e03f9edf002b3
+# run_kind: calibration
+# model_sha256: 04a76611a785802b08703192455994e07bbfe4531821ae7ed35faf78fe1ec1ee
+# decoder: h264_rkmpp, ffmpeg 8b4385e9
+# variant: none
+# channels: 9
+# condition: main
+# post: m1
+# stagger: off
+# repetition: 1
+# code_commit: e5946ec415fb8a9b31908634dc87fab8b6a3629e
+# amendment: A18
+# warmup_s: 20
+# duration_s: 120
+# source: rtsp://10.88.0.1:8554/ch{n}
+tid,comm,affinity,cpu_s_in_window
+5423,dec-8,"0-3",2.390
+5416,dec-1,"0-3",1.960
+5420,dec-5,"0-3",1.930
+5424,dec-9,"0-3",1.900
+5419,dec-4,"0-3",1.890
+5418,dec-3,"0-3",1.890
+5421,dec-6,"0-3",1.870
+5417,dec-2,"0-3",1.870
+5422,dec-7,"0-3",1.820
+5435,mpp_dec_parser,"0-3",0.860
+5427,mpp_dec_parser,"0-3",0.860
+5431,mpp_dec_parser,"0-3",0.850
+5425,mpp_dec_parser,"0-3",0.850
+5439,mpp_dec_parser,"0-3",0.840
+5437,mpp_dec_parser,"0-3",0.840
+5433,mpp_dec_parser,"0-3",0.820
+5441,mpp_dec_parser,"0-3",0.810
+5429,mpp_dec_parser,"0-3",0.810
+5426,mpp_dec_hal,"0-3",0.230
+5438,mpp_dec_hal,"0-3",0.220
+5436,mpp_dec_hal,"0-3",0.220
+5430,mpp_dec_hal,"0-3",0.220
+5442,mpp_dec_hal,"0-3",0.200
+5440,mpp_dec_hal,"0-3",0.200
+5434,mpp_dec_hal,"0-3",0.200
+5432,mpp_dec_hal,"0-3",0.180
+5428,mpp_dec_hal,"0-3",0.170
+5443,metrics,"4",0.030
+5410,bench_main,"0-3",0.000

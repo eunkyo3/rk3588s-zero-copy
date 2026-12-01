@@ -1,6 +1,6 @@
 // Unit tests for the pipeline's queue, slot pool, receive checks and percentile, the /proc/schedstat
 // parser, arm Cp's post-processing against M1's on random outputs, M4's YOLOv10 selection, the
-// shared choice of post-processing, M4's, M6's and M7's run rules, and M7's snapshots and counters.
+// shared choice of post-processing, M4's, M6's, M7's and M8's run rules, and M7's snapshots and counters.
 // Run: build/test_core
 #include <algorithm>
 #include <atomic>
@@ -1068,6 +1068,119 @@ void m7_run_rules() {
     expect(!m6_rule_problem(m6).empty(), "run_rules: Rc stays out of the other run kinds");
 }
 
+// ---- M8 (prereg/M8.md §1, §8 step 2) ----
+
+void m8_run_rules() {
+    const std::string sha(40, 'a');
+    // m8_cap's arms: B or C with --cores a55, unstaggered; m8_lat's: B or C with --stagger on, on the A76 cores.
+    auto base = [&](const char* variant, bool lat, int channels) {
+        M8Choice c;
+        c.kind = "m8";
+        c.variant = variant;
+        c.cores = lat ? "a76" : "a55";
+        c.stagger = lat;
+        c.freeze_m8 = sha;
+        c.channels = channels;
+        c.condition = "main";
+        c.warmup_s = 20;
+        c.duration_s = 120;
+        c.model_path = "models/yolov8n_i8.rknn";
+        c.model_sha = kYolov8nSha256;
+        return c;
+    };
+    struct Case {
+        const char* what;
+        M8Choice c;
+        bool ok;
+    };
+    std::vector<Case> cases;
+    auto with = [](M8Choice c, auto f) {
+        f(c);
+        return c;
+    };
+    for (const char* v : {"B", "C"}) {
+        for (int n = 1; n <= 32; n++)
+            cases.push_back({"m8_cap at 1 to 32 channels", base(v, false, n), true});
+        for (int n : {8, 16, 32})
+            cases.push_back({"m8_lat at 8, 16 and 32 channels", base(v, true, n), true});
+        for (int n : {1, 2, 4, 12, 31})
+            cases.push_back({"m8_lat at another count", base(v, true, n), false});
+        cases.push_back({"m8_cap staggered", with(base(v, false, 8), [](M8Choice& c) { c.stagger = true; }), false});
+        cases.push_back({"m8_lat unstaggered", with(base(v, true, 8), [](M8Choice& c) { c.stagger = false; }), false});
+        cases.push_back({"m8_lat on the A55 cores", with(base(v, true, 8), [](M8Choice& c) { c.cores = "a55"; }),
+                         false});
+        cases.push_back({"m8_cap on the A76 cores", with(base(v, false, 8), [](M8Choice& c) { c.cores = "a76"; }),
+                         false});
+        cases.push_back({"the pipeline not pinned", with(base(v, false, 8), [](M8Choice& c) { c.cores = "all"; }),
+                         false});
+        cases.push_back({"m8_cap at 0 channels", base(v, false, 0), false});
+        cases.push_back({"m8_cap at 33 channels", base(v, false, 33), false});
+    }
+    for (const char* v : {"A", "none", "Bd", "Rc", "By"}) {
+        cases.push_back({"another variant in m8_cap", base(v, false, 8), false});
+        cases.push_back({"another variant in m8_lat", base(v, true, 8), false});
+    }
+    for (bool lat : {false, true}) {
+        const M8Choice ok = base("C", lat, 8);
+        cases.push_back({"Cp's post-processing", with(ok, [](M8Choice& c) { c.post = PostKind::Neon; }), false});
+        cases.push_back({"another post-processing", with(ok, [](M8Choice& c) { c.post = PostKind::V10; }), false});
+        cases.push_back({"without freeze-m8's commit", with(ok, [](M8Choice& c) { c.freeze_m8 = "none"; }), false});
+        cases.push_back({"a freeze-m8 commit that is not a SHA", with(ok, [](M8Choice& c) { c.freeze_m8 = "abc"; }),
+                         false});
+        cases.push_back({"the auxiliary condition", with(ok, [](M8Choice& c) { c.condition = "aux"; }), false});
+        cases.push_back({"another warm-up", with(ok, [](M8Choice& c) { c.warmup_s = 10; }), false});
+        cases.push_back({"another window", with(ok, [](M8Choice& c) { c.duration_s = 10; }), false});
+        cases.push_back({"K = 4", with(ok, [](M8Choice& c) { c.prep_threads = 4; }), false});
+        cases.push_back({"rknn_run timed", with(ok, [](M8Choice& c) { c.time_rknn = true; }), false});
+        cases.push_back({"the snapshots", with(ok, [](M8Choice& c) { c.snapshot = true; }), false});
+        cases.push_back({"the counters", with(ok, [](M8Choice& c) { c.thread_counters = true; }), false});
+        cases.push_back({"another model", with(ok, [](M8Choice& c) { c.model_sha = kYolov10nSha256; }), false});
+        cases.push_back({"another model path", with(ok, [](M8Choice& c) { c.model_path = "models/other.rknn"; }),
+                         false});
+        cases.push_back({"another freeze commit", with(ok, [](M8Choice& c) { c.other_freeze = true; }), false});
+    }
+    // the other run kinds: the check runs of §8 step 3 and the decode-only search (--variant none --cores a55)
+    for (const char* kind : {"check", "calibration", "m7", "m6", "m3", "m4", "m2", "m1.1", "comparison", "reference"}) {
+        M8Choice c = base("C", true, 8);
+        c.kind = kind;
+        c.freeze_m8 = "none";
+        c.duration_s = 10;
+        cases.push_back({"another run kind, staggered", c, true});
+        c.variant = "none";
+        c.cores = "a55";
+        c.stagger = false;
+        c.channels = 33;
+        cases.push_back({"another run kind, the decode-only search", c, true});
+        c.freeze_m8 = sha;
+        cases.push_back({"another run kind with freeze-m8's commit", c, true});
+        c.freeze_m8 = "abc";
+        cases.push_back({"another run kind, a freeze-m8 commit that is not a SHA", c, false});
+    }
+    int right = 0;
+    for (const auto& k : cases) {
+        const std::string problem = m8_rule_problem(k.c);
+        if (problem.empty() == k.ok)
+            right++;
+        else
+            std::printf("     %s: %s\n", k.what, problem.empty() ? "accepted" : problem.c_str());
+    }
+    char what[96];
+    std::snprintf(what, sizeof what, "run_rules: %zu combinations accepted or rejected as M8 says", cases.size());
+    expect(right == static_cast<int>(cases.size()), what);
+
+    // M7's rule leaves an m8 run without the options to M8's, and M6's an m8 run of B or C on the A55 cores.
+    M7Choice m7;
+    m7.kind = "m8";
+    m7.variant = "B";
+    m7.cores = "a55";
+    expect(m7_rule_problem(m7).empty(), "run_rules: M7's rule leaves an m8 run to M8's");
+    M6Choice m6;
+    m6.kind = "m8";
+    m6.variant = "C";
+    m6.cores = "a55";
+    expect(m6_rule_problem(m6).empty(), "run_rules: M6's rule leaves an m8 run to M8's");
+}
+
 void snapshot_helpers() {
     expect(stat_ppid("12 (kworker/0:1) I 2 0 0 0") == 2, "snapshot: ppid of a kernel thread's stat");
     expect(stat_ppid("345 (a b) c) S 1 345 345") == 1, "snapshot: ppid after a name with spaces and parentheses");
@@ -1217,6 +1330,7 @@ int main() {
     m4_run_rules();
     m6_run_rules();
     m7_run_rules();
+    m8_run_rules();
     snapshot_helpers();
     snapshot_reads_the_system();
     thread_counters_count();

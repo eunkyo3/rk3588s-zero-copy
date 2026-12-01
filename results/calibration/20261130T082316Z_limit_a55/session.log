@@ -1,0 +1,63 @@
+2026-11-30T08:23:20Z the inventory differs from docs/notes/inventory_m1.txt in lines that M3 §4 does not pin: see inventory.diff
+2026-11-30T08:23:22Z starting the stream server
+2026-11-30T08:23:28Z stream server up, logs in /home/eunkyo/rk3588s-zero-copy/stream-server/logs/20261130T082323Z-581968, clock offset -0.2 ms
+2026-11-30T08:23:28Z idle for 600 s
+2026-11-30T08:33:28Z soc-thermal baseline 37953 m°C
+2026-11-30T08:33:29Z 01_a55_search_none_8ch: none, 8 ch, main
+2026-11-30T08:35:52Z 01_a55_search_none_8ch: valid, passed 1
+2026-11-30T08:36:52Z 02_a55_search_none_9ch: none, 9 ch, main
+2026-11-30T08:39:14Z 02_a55_search_none_9ch: valid, passed 1
+2026-11-30T08:40:15Z 03_a55_search_none_10ch: none, 10 ch, main
+2026-11-30T08:42:39Z 03_a55_search_none_10ch: valid, passed 1
+2026-11-30T08:43:39Z 04_a55_search_none_11ch: none, 11 ch, main
+2026-11-30T08:46:02Z 04_a55_search_none_11ch: valid, passed 1
+2026-11-30T08:47:03Z 05_a55_search_none_12ch: none, 12 ch, main
+2026-11-30T08:49:26Z 05_a55_search_none_12ch: valid, passed 1
+2026-11-30T08:50:27Z 06_a55_search_none_13ch: none, 13 ch, main
+2026-11-30T08:52:51Z 06_a55_search_none_13ch: valid, passed 1
+2026-11-30T08:53:52Z 07_a55_search_none_14ch: none, 14 ch, main
+2026-11-30T08:56:15Z 07_a55_search_none_14ch: valid, passed 1
+2026-11-30T08:57:16Z 08_a55_search_none_15ch: none, 15 ch, main
+2026-11-30T08:59:40Z 08_a55_search_none_15ch: valid, passed 1
+2026-11-30T09:00:41Z 09_a55_search_none_16ch: none, 16 ch, main
+2026-11-30T09:03:06Z 09_a55_search_none_16ch: valid, passed 1
+2026-11-30T09:04:07Z 10_a55_search_none_17ch: none, 17 ch, main
+2026-11-30T09:06:31Z 10_a55_search_none_17ch: valid, passed 1
+2026-11-30T09:07:32Z 11_a55_search_none_18ch: none, 18 ch, main
+2026-11-30T09:09:56Z 11_a55_search_none_18ch: valid, passed 1
+2026-11-30T09:10:57Z 12_a55_search_none_19ch: none, 19 ch, main
+2026-11-30T09:13:22Z 12_a55_search_none_19ch: valid, passed 1
+2026-11-30T09:14:23Z 13_a55_search_none_20ch: none, 20 ch, main
+2026-11-30T09:16:48Z 13_a55_search_none_20ch: valid, passed 1
+2026-11-30T09:17:48Z 14_a55_search_none_21ch: none, 21 ch, main
+2026-11-30T09:20:13Z 14_a55_search_none_21ch: valid, passed 1
+2026-11-30T09:21:14Z 15_a55_search_none_22ch: none, 22 ch, main
+2026-11-30T09:23:39Z 15_a55_search_none_22ch: valid, passed 1
+2026-11-30T09:24:40Z 16_a55_search_none_23ch: none, 23 ch, main
+2026-11-30T09:27:05Z 16_a55_search_none_23ch: valid, passed 1
+2026-11-30T09:28:06Z 17_a55_search_none_24ch: none, 24 ch, main
+2026-11-30T09:30:32Z 17_a55_search_none_24ch: valid, passed 1
+2026-11-30T09:31:33Z 18_a55_search_none_25ch: none, 25 ch, main
+2026-11-30T09:33:59Z 18_a55_search_none_25ch: valid, passed 1
+2026-11-30T09:35:00Z 19_a55_search_none_26ch: none, 26 ch, main
+2026-11-30T09:37:27Z 19_a55_search_none_26ch: valid, passed 1
+2026-11-30T09:38:27Z 20_a55_search_none_27ch: none, 27 ch, main
+2026-11-30T09:40:54Z 20_a55_search_none_27ch: valid, passed 1
+2026-11-30T09:41:55Z 21_a55_search_none_28ch: none, 28 ch, main
+2026-11-30T09:44:21Z 21_a55_search_none_28ch: valid, passed 1
+2026-11-30T09:45:22Z 22_a55_search_none_29ch: none, 29 ch, main
+2026-11-30T09:47:49Z 22_a55_search_none_29ch: valid, passed 1
+2026-11-30T09:48:50Z 23_a55_search_none_30ch: none, 30 ch, main
+2026-11-30T09:51:17Z 23_a55_search_none_30ch: valid, passed 1
+2026-11-30T09:52:18Z 24_a55_search_none_31ch: none, 31 ch, main
+2026-11-30T09:54:45Z 24_a55_search_none_31ch: valid, passed 1
+2026-11-30T09:55:46Z 25_a55_search_none_32ch: none, 32 ch, main
+2026-11-30T09:58:12Z 25_a55_search_none_32ch: valid, passed 1
+2026-11-30T09:59:12Z 26_a55_confirm_none_32ch: none, 32 ch, main
+2026-11-30T10:01:39Z 26_a55_confirm_none_32ch: valid, passed 1
+2026-11-30T10:02:39Z 27_a55_confirm_none_32ch: none, 32 ch, main
+2026-11-30T10:05:06Z 27_a55_confirm_none_32ch: valid, passed 1
+2026-11-30T10:06:07Z 28_a55_confirm_none_32ch: none, 32 ch, main
+2026-11-30T10:08:34Z 28_a55_confirm_none_32ch: valid, passed 1
+2026-11-30T10:08:34Z stopping the stream server
+2026-11-30T10:08:41Z the session ends: writing session_done on the stream PC (M8 §4)

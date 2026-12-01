@@ -1,0 +1,7 @@
+run_kind: calibration
+cpus: a55
+cooling: heatsink + always-on mini fan (unbranded, AliExpress)
+ambient_c: 28
+idle_s: 600
+warmup_s: 20
+duration_s: 120

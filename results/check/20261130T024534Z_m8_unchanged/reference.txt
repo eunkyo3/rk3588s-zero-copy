@@ -1,0 +1,10 @@
+start_time_utc: 2026-11-30T02:45:35Z
+run_kind: check
+prereg_m8_commit: c1d82c3405ebf4cf3dc59d2e729729035ec920d1
+code_commit: e5946ec415fb8a9b31908634dc87fab8b6a3629e
+reference_tag: freeze-m7
+reference_commit: bfc6858638966876b280c5094cd828fb32ac38ed
+reference_dir: /home/pi/m8_freeze_m7
+pipeline_h_differs: no
+reference_status:
+reference_diff_stat:
