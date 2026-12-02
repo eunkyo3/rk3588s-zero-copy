@@ -27,11 +27,15 @@ reference times.
   - every run or record of kind m8 starts after freeze-m8, and every one whose header names prereg-m8 or
     freeze-m8 (prereg_m8_commit or freeze_m8_commit other than none) starts after it (prereg/M8.md §8): bench_main's
     and calib_npu's runs, and the records of M8's sessions and checks;
+  - every run, pass or record of kind m9 starts after freeze-m9, and every one whose header names prereg-m9 or
+    freeze-m9 (prereg_m9_commit or freeze_m9_commit other than none) starts after it (prereg/M9.md §8 step 2,
+    "Order check"): bench_main's and calib_npu's runs, the accuracy tool's passes and checks, and the records of
+    M9's sessions and of the PC's tools;
   - every run whose header names an amendment with a Release amend-A<n> starts after that Release;
   - every commit a header gives for a stage (prereg_v1_commit, freeze_m1_commit, prereg_m2_commit,
     freeze_m2_commit, prereg_m4_commit, freeze_m4_commit, freeze_m3_commit, prereg_m6_commit,
-    freeze_m6_commit, prereg_m7_commit, freeze_m7_commit, prereg_m8_commit, freeze_m8_commit; "none" gives none) is
-    that stage's tag commit in the Registration table.
+    freeze_m6_commit, prereg_m7_commit, freeze_m7_commit, prereg_m8_commit, freeze_m8_commit, prereg_m9_commit,
+    freeze_m9_commit; "none" gives none) is that stage's tag commit in the Registration table.
 
 The reference times are the Releases' created_at, and the tag commits the Releases' commits, as the
 Registration table of docs/notes/env.md records them (PROTOCOL §1.3). An amendment has a Release when
@@ -62,21 +66,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import m4_order  # noqa: E402  (M4 §8 step 5: the accuracy passes)
 
 KINDS = {"check", "calibration", "equivalence", "comparison", "reference", "m1.1", "m2", "m3", "m4",
-         "m6", "m7", "m8"}  # PROTOCOL §1.4
+         "m6", "m7", "m8", "m9"}  # PROTOCOL §1.4
 AFTER_FREEZE = {"comparison": "freeze-m1", "reference": "freeze-m1", "m1.1": "freeze-m1",
                 "m2": "freeze-m2", "m3": "freeze-m3", "m4": "freeze-m4",
                 "m6": "freeze-m6",  # run kind -> the stage its runs start after (M2 §5.1, M3 §4, M4 §4, M6 §8,
-                "m7": "freeze-m7", "m8": "freeze-m8"}  # M7 §8, M8 §8)
+                "m7": "freeze-m7", "m8": "freeze-m8",  # M7 §8, M8 §8,
+                "m9": "freeze-m9"}  # M9 §8)
 # Header field -> the stage whose tag commit it gives (PROTOCOL §1.4, M2 §5.1, M4 §4).
 COMMITS = {"prereg_v1_commit": "prereg-v1", "freeze_m1_commit": "freeze-m1", "prereg_m2_commit": "prereg-m2",
            "freeze_m2_commit": "freeze-m2", "prereg_m4_commit": "prereg-m4", "freeze_m4_commit": "freeze-m4",
            "freeze_m3_commit": "freeze-m3", "prereg_m6_commit": "prereg-m6", "freeze_m6_commit": "freeze-m6",
            "prereg_m7_commit": "prereg-m7", "freeze_m7_commit": "freeze-m7",
-           "prereg_m8_commit": "prereg-m8", "freeze_m8_commit": "freeze-m8"}
+           "prereg_m8_commit": "prereg-m8", "freeze_m8_commit": "freeze-m8",
+           "prereg_m9_commit": "prereg-m9", "freeze_m9_commit": "freeze-m9"}
 # The stages that a header naming them (any commit other than none) starts after (M2 §5.1, M3 §4, M4 §4, M6 §8,
-# M7 §8, M8 §8).
+# M7 §8, M8 §8, M9 §8).
 NAMED = {"prereg-m2", "prereg-m4", "freeze-m4", "freeze-m3", "prereg-m6", "freeze-m6", "prereg-m7", "freeze-m7",
-         "prereg-m8", "freeze-m8"}
+         "prereg-m8", "freeze-m8", "prereg-m9", "freeze-m9"}
 M4_SESSION = re.compile(r"\d{8}T\d{6}Z_(m4_calib|m4_main|m4_aux)")  # M4 §8 step 5, after the passes
 M3_RECORD = re.compile(r"\d{8}T\d{6}Z_(m3_before|setup|m3_after)")  # M3 §3: before, the setup, after
 TAG_ROW = re.compile(r"^\|\s*\[?`([^`]+)`\]?(?:\([^)]*\))?\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*$")

@@ -123,6 +123,21 @@ Subcommands:
   the environment it writes sshd.txt, the board's journal lines of its SSH server from the start of the idle
   period (sshd_command), and as its very last step the file stream-server/session_done on the stream PC, with
   the session's name and the UTC time. Before it starts the stream server, it removes an earlier one.
+  sweep m9_s   M9's sweep of prereg/M9.md §1 and §4, run kind m9, in one session: B and C with the YOLOv8s model
+               (--model models/yolov8s_i8.rknn) on cpu4-7, unstaggered, in two blocks, H1's point first (8 channels
+               main), then the 30 fps point (n_30 channels aux), each 3 repetitions in the arm order B->C, C->B, B->C.
+               n_30 = min(5, floor(0.8 x P_cap,s / 30)); without it (0, or P_cap,s missing) the 30 fps point is not
+               run. P_cap,s comes from the amendment of M9 §8 step 4, which puts its session and value in M9_P_CAP_S;
+               the session's own records must give that value (m9_p_cap_s), and no session starts before it is
+               fixed. As M8's sweeps: each run passes freeze-m9's commit, a session starts only once freeze-m9 has its
+               row in docs/notes/env.md and the checkout's code equals it, built at the checkout's commit, it stands
+               outside the others' order, its inventory check stops only for M3 §4's keys, and it ends with sshd.txt
+               and session_done (M9 §4). The model file must have the SHA-256 that src/core/report.h fixes
+               (kYolov8sSha256). A repetition is its two runs at a point and is never split across sessions.
+  m9-check     the check runs of prereg/M9.md §8 step 3, run kind check, before freeze-m9, with windows of 10 s, in
+               two parts (--part): default, C with every option at its default at 2 channels (the unchanged arms'
+               run, which comes first); arms, one run of B and one of C with the YOLOv8s model at 8 channels main.
+               Its runs pass no freeze-m9 commit. tools/m9_checks.py judges them.
   h3           the H3 search and confirmation of §10 for B and C (M1-6), run kind comparison, with the
                method of docs/notes/comparison.md. Like a sweep, it spans as many sessions as it needs:
                each session replays the earlier sessions' runs through the same schedule and goes on.
@@ -163,6 +178,10 @@ Which rules apply:
     start (env.json) and at its end (threads.csv), no pipeline thread is allowed a CPU other than cpu0-3, and the
     metrics thread none other than cpu4. A run whose header or env.json does not show its options (the cores, the
     stagger, the variant and the run kind) stops the session, as for M6 and M7.
+  - m9 sweep and m9-check runs (M9 §4, §8 step 3): m9_s's, rules 1, 2 and 4, and rule 3 only at a point that is
+    unsaturated for YOLOv8s (channels x inference fps <= 0.8 x P_cap,s, M9 §1); with P_cap,s missing no point has
+    rule 3. m9-check's default run, rules 1 to 4; its runs with YOLOv8s, rules 1, 2 and 4. A run whose header or
+    env.json does not show its arm's options, its model's SHA-256 and the run kind stops the session.
   - m7 sweep and m7-check runs: rules 1, 2, 3 and 4, and for the counted arms (Bk, Bdk, Rck, Ck) M7 §4's rule 5:
     every pipeline thread of threads.csv has a group of counters in counters.csv that opened and was read, and
     every group that opened ran as long as it was enabled. A run whose env.json does not name its arm stops the
@@ -216,6 +235,8 @@ from the login session (setsid nohup):
   COOLING=... AMBIENT_C=... python3 tools/stream_session.py m8-check --part {arms,stagger_again} [--out DIR]
   COOLING=... AMBIENT_C=... python3 tools/stream_session.py limit --cores a55
   python3 tools/stream_session.py m8-marker --step {start,end} --out DIR [--since UTC]   (tools/m8_calib.sh)
+  COOLING=... AMBIENT_C=... python3 tools/stream_session.py sweep m9_s
+  COOLING=... AMBIENT_C=... python3 tools/stream_session.py m9-check --part {default,arms} [--out DIR]
   COOLING=... AMBIENT_C=... python3 tools/stream_session.py h3
 Options for smoke tests only (recorded, and flagged in the result): --idle-s, --warmup, --duration,
 --gate-s, for limit, h3 and sweep m8_cap --start and --cap (m8_cap's stop), for sweep --counts, and for an m4
@@ -283,6 +304,7 @@ PREREG_M4_COMMIT = "8638685d9ef806a85e5042d7cc10febdd5ae93a9"  # docs/notes/env.
 PREREG_M6_COMMIT = "5a17d375d9aab77a302ec2295df886ee1257f3fd"  # docs/notes/env.md; M6's headers carry it (M6 §8)
 PREREG_M7_COMMIT = "c40d1a05eadb5b9bb5ed93c592e3d339ca1aa2fb"  # docs/notes/env.md; M7's headers carry it (M7 §8)
 PREREG_M8_COMMIT = "c1d82c3405ebf4cf3dc59d2e729729035ec920d1"  # docs/notes/env.md; M8's headers carry it (M8 §8)
+PREREG_M9_COMMIT = "8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d"  # docs/notes/env.md; M9's headers carry it (M9 §8)
 ENV_MD = "docs/notes/env.md"  # its Registration table gives the freeze commits of M2, M4, M3, M6, M7 and M8
 M3_SETUP = "setup"  # results/m3/<UTC>_setup: a record of scripts/setup_board.sh (prereg/M3.md §3)
 M3_PINNED = (  # prereg/M3.md §4: the inventory keys (tools/inventory.sh) that must equal inventory_m1.txt's
@@ -397,6 +419,36 @@ M8_PHASES = M8_CAP_PHASES + ("m8_lat", "m8_default", "m8_check_lat", "m8_check_c
 A55_PHASES = M8_CAP_PHASES + tuple(LIMIT_A55_PHASES.values()) + ("m8_check_cap",)  # on cpu0-3: M8 §4's rule 5
 STAGGERED_PHASES = ("m8_lat", "m8_check_lat")  # with --stagger on (M8 §1)
 SESSION_DONE = "session_done"  # M8 §4: on the stream PC, next to stream-server/mediamtx.pid
+# prereg/M9.md §1 and §4: one sweep of B and C with the YOLOv8s model, in two blocks, H1's point first.
+M9_ARMS = ("B", "C")
+M9_MODEL = "models/yolov8s_i8.rknn"  # M9 §1: the arms' --model
+M9_MODEL_NAME = "kYolov8sSha256"  # src/core/report.h: the constant that fixes the model's SHA-256 (m9_model_sha256)
+M9_H1_POINT = (8, "main")  # M9 §1: H1's point
+M9_AUX_MAX = 5  # M9 §1: n_30 is at most 5, M1's and M7's auxiliary point
+M9_ORDER = {1: ("B", "C"), 2: ("C", "B"), 3: ("B", "C")}  # M9 §4: B->C, C->B, B->C in each block (PROTOCOL §9.1)
+# The amendment of M9 §8 step 4 puts P_cap,s here, with the session it comes from: (the session's name in
+# results/calibration/, its value in inferences per second as a decimal string), or (the session's name,
+# "missing") when no run of that session was valid (M9 §5). None before it is fixed: no m9_s session starts then.
+# The session's records must give this value (m9_p_cap_s). n_30 is not in the run rules (M9 §8 step 2): it is
+# computed from this value (m9_n30).
+M9_P_CAP_S = None
+P_CAP_S = "p_cap_s"  # results/calibration/<UTC>_p_cap_s: the session of tools/m9_calib.sh (M9 §8 step 3)
+P_CAP_S_SETTINGS = {"run_kind": "calibration", "idle_s": "600", "warmup_s": "20", "duration_s": "120"}  # its session.txt
+# M9 §5, §9: after a defect an amendment fixes, m9_s is rerun whole. The amendment names the sessions it
+# supersedes here (results/m9/<name>). They stay where they are and are reported, and neither the session tool nor
+# the report counts their runs.
+M9_SUPERSEDED = ()
+# The stage in docs/notes/env.md whose commit an m9 session's code must equal, as M8_CODE_TAG: freeze-m9, or the
+# Release of an amendment that changes the code (amend-A<n>), which the amendment puts here.
+M9_CODE_TAG = "freeze-m9"
+M9_CODE_PATHS = ("src", "tools", "tests", "CMakeLists.txt")  # M9 §9: what an m9 run's code is
+M9_CHECK_DURATION = 10  # M9 §8 step 3: windows of 10 s
+M9_CHECK_PARTS = ("default", "arms")  # M9 §8 step 3: the unchanged arms' default run first, then the arms with YOLOv8s
+# The phases of M9's runs: its sweep, and m9-check's default run (C with every option at its default, YOLOv8n) and
+# runs of the arms with YOLOv8s.
+M9_PHASES = ("m9_s", "m9_default", "m9_check")
+M9_MODEL_PHASES = ("m9_s", "m9_check")  # with --model models/yolov8s_i8.rknn (M9 §1)
+YOLOV8N_SHA256 = "04a76611a785802b08703192455994e07bbfe4531821ae7ed35faf78fe1ec1ee"  # M1's model (M4 §1)
 SNAPSHOT_COLUMNS = {  # core/snapshot.h: the snapshots' tables and their columns
     "snapshot_own.csv": "snapshot,tid,comm,run_ns,wait_ns,timeslices,voluntary_cs,involuntary_cs",
     "snapshot_tasks.csv": "snapshot,pid,tid,kernel,comm,run_ns"}
@@ -430,6 +482,9 @@ SWEEPS = {  # §12 with §6.3 and A9: counts, condition, variants, run kind, res
     # (h3_schedule), m8_lat's order is M8_LAT_ORDERS
     "m8_cap": ((), "main", M8_ARMS, "m8"),
     "m8_lat": (M8_LAT_POINTS, "main", M8_ARMS, "m8"),
+    # prereg/M9.md §1 and §4: one sweep in two blocks, 8 channels main and n_30 (1 to 5) channels aux; its plan is
+    # m9_plan's, and the condition here is its first block's
+    "m9_s": ((1, 2, 3, 4, 5, 8), "main", M9_ARMS, "m9"),
 }
 ARMS = {"Bd": ["--variant", "Bd"], "Bk4": ["--variant", "B", "--prep-threads", "4"],  # A12
         "Cp": ["--variant", "C", "--post", "neon"],  # M2 §1
@@ -449,7 +504,9 @@ SWEEP_OPTIONS = {"a55": ["--cores", "a55"],  # A12; on every run of the sweep or
                                                       "m7_check")},
                  # M8 §1: the pipeline on cpu0-3 (m8_cap, the decode-only search on cpu0-3 and m8-check's runs there),
                  # and the staggered sampler (m8_lat and m8-check's staggered runs); m8_default has neither
-                 **{p: ["--cores", "a55"] for p in A55_PHASES}, **{p: ["--stagger", "on"] for p in STAGGERED_PHASES}}
+                 **{p: ["--cores", "a55"] for p in A55_PHASES}, **{p: ["--stagger", "on"] for p in STAGGERED_PHASES},
+                 # M9 §1: the arms with the YOLOv8s model; m9_default has M1's
+                 **{p: ["--model", M9_MODEL] for p in M9_MODEL_PHASES}}
 M2_CHECK = (8, "main", ("C", "Cp"))  # M2 §7 step 3: channels, condition, arms in run order, one run each
 M4_CHECK = (8, "main", ("C8", "C10"))  # M4 §8 step 3, "Arms": the same
 M6_CHECK = (8, "main")  # M6 §8 step 3: one run of each arm at the point
@@ -710,6 +767,18 @@ def m8_session(args):
             or (getattr(args, "command", None) == "limit" and getattr(args, "cores", None) == "a55"))
 
 
+def is_m9(name):
+    """Whether name is M9's sweep (run kind m9, M9 §4)."""
+    return name in SWEEPS and SWEEPS[name][3] == "m9"
+
+
+def m9_session(args):
+    """Whether a session is M9's, its sweep or m9-check: its headers carry M9's commits, its idle baseline has
+    /proc/schedstat (M2 §3.2), its inventory check keeps to M3 §4, and it ends with sshd.txt and session_done, as
+    M8's sessions (M9 §4)."""
+    return is_m9(getattr(args, "sweep", None)) or getattr(args, "command", None) == "m9-check"
+
+
 def m3_session(args):
     """Whether a session is M3's: its runs pass freeze-m3's commit, and its inventory check keeps to M3 §4."""
     return is_m3(getattr(args, "sweep", None))
@@ -758,8 +827,10 @@ def rule3_applies(phase, variant, channels, condition, limit, labels):
     arm's saturation label at the point (M4 §3.2): only "unsaturated" applies it. For the others, §6.2."""
     if m4_phase(phase):
         return labels.get(variant) == "unsaturated"
+    if phase in M9_MODEL_PHASES:  # M9 §4: decided by P_cap,s (m9_rule3), not by §6.2's P_cap of YOLOv8n
+        return False
     return phase in ("thermal", "m2_check", "m6_check", "m6_default") + M7_PHASES + tuple(SWEEPS) \
-        + ("m8_default", "m8_check_lat") and unsaturated(channels, condition, limit)  # M8 §4: m8_lat's rules
+        + ("m8_default", "m8_check_lat", "m9_default") and unsaturated(channels, condition, limit)  # M8 §4, M9 §8
 
 
 def m4_labels(calibration_csv, point):
@@ -984,6 +1055,8 @@ def superseded(sweep):
         return M6_SUPERSEDED
     if is_m8(sweep):
         return M8_SUPERSEDED
+    if is_m9(sweep):
+        return M9_SUPERSEDED
     return M7_SUPERSEDED if is_m7(sweep) else ()
 
 
@@ -1205,6 +1278,133 @@ def m8_run_problems(phase, variant, run_kind, header, env, threads_rows):
                 "a run's options are not its arm's")
     if a55:
         return a55_affinity_problems(env.get("threads_at_window_start", []), threads_rows), None
+    return [], None
+
+
+def m9_model_sha256(root=None):
+    """M9 §1, §8 step 4: the YOLOv8s model's fixed SHA-256, kYolov8sSha256 of src/core/report.h, or None while it is
+    empty there (before the conversion is recorded). Stop if the line cannot be read."""
+    path = Path(root or ".") / "src" / "core" / "report.h"
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as e:
+        raise Stop(f"cannot read {path}: {e!r}") from None
+    m = re.search(r'^constexpr const char\* ' + M9_MODEL_NAME + r' = "([^"]*)";', text, re.M)
+    if not m or not re.fullmatch(r"(?:[0-9a-f]{64})?", m.group(1)):
+        raise Stop(f"{path}: no line that fixes {M9_MODEL_NAME} as a SHA-256 or as empty")
+    return m.group(1) or None
+
+
+def p_cap_s_of(session):
+    """M9 §3, §8 step 3: P_cap,s of a session of tools/m9_calib.sh, as (value, runs): the median inferences per
+    second of its valid --with-post runs on 3 cores as a Fraction, or "missing" when none is valid (M9 §5); runs:
+    [(directory name, inferences per second as its summary.csv prints it)] of those runs, by repetition. A run is
+    valid when calib_npu exited 0 (A7); a repetition's valid run is its first attempt, or its repeat. Stop if the
+    session's settings are not the protocol's (P_CAP_S_SETTINGS) or a valid run's summary cannot be read."""
+    session = Path(session)
+    settings = keyed(read_text(session / "session.txt"))
+    off = [f"{k} {settings.get(k)!r}" for k, v in P_CAP_S_SETTINGS.items() if settings.get(k) != v]
+    if off or settings.get("model") != "yolov8s":
+        raise Stop(f"{session}: not a session of P_cap,s with the protocol's settings: "
+                   + "; ".join(off + ([] if settings.get("model") == "yolov8s" else [f"model {settings.get('model')!r}"])))
+    with open(session / "runs.tsv", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    runs = {}
+    for r in rows:  # in order: a repeat follows its first attempt
+        if r["measurement"] == "p_cap" and r["cores"] == "3" and r["exit"] == "0":
+            runs.setdefault(r["repetition"], r["dir"])
+    values = []
+    for rep in sorted(runs, key=int):
+        value = summary_values(session / runs[rep] / "summary.csv")[1].get("inferences_per_s")
+        try:
+            Fraction(value)
+        except (TypeError, ValueError, ZeroDivisionError):
+            raise Stop(f"{session / runs[rep]}: no inferences_per_s in its summary.csv") from None
+        values.append((runs[rep], value))
+    if not values:
+        return "missing", []
+    ordered = sorted(Fraction(v) for _, v in values)
+    mid = len(ordered) // 2
+    return (ordered[mid] if len(ordered) % 2 else (ordered[mid - 1] + ordered[mid]) / 2), values
+
+
+def m9_p_cap_s(fixed="unset", root=None):
+    """M9 §1, §5, §8 step 4: P_cap,s as the amendment fixed it (M9_P_CAP_S), as (value, session name): a Fraction,
+    or "missing"; (None, None) before it is fixed. The named session's records, in results/calibration/, must give
+    the same value (p_cap_s_of): Stop if they do not, or if the constant cannot be read."""
+    fixed = M9_P_CAP_S if fixed == "unset" else fixed
+    if fixed is None:
+        return None, None
+    try:
+        name, text = fixed
+        value = "missing" if text == "missing" else Fraction(text)
+    except (TypeError, ValueError, ZeroDivisionError):
+        raise Stop(f"M9_P_CAP_S is {fixed!r}, not (a session's name, a decimal or \"missing\")") from None
+    if not re.fullmatch(SESSION_NAME + P_CAP_S, str(name)) or (value != "missing" and value <= 0):
+        raise Stop(f"M9_P_CAP_S is {fixed!r}: its session is named <UTC>_{P_CAP_S}, and its value is positive")
+    session = (Path("results", "calibration") if root is None else Path(root)) / name
+    if not (session / "runs.tsv").exists():
+        raise Stop(f"{session}: the session of P_cap,s that M9_P_CAP_S names has no runs.tsv here")
+    measured, _ = p_cap_s_of(session)
+    if measured != value:
+        raise Stop(f"M9_P_CAP_S gives P_cap,s as {text}, and {session}'s runs give "
+                   f"{measured if measured == 'missing' else format(float(measured), '.6f')} (M9 §8 step 4)")
+    return value, name
+
+
+def m9_n30(p_cap_s):
+    """M9 §1: n_30 = min(5, floor(0.8 x P_cap,s / 30)), the largest channel count at 30 fps that P_cap,s leaves
+    unsaturated, and at most 5; 0 (the 30 fps point is not run) when P_cap,s is missing."""
+    if p_cap_s == "missing":
+        return 0
+    return min(M9_AUX_MAX, math.floor(Fraction(4, 5) * Fraction(p_cap_s) / FPS["aux"]))
+
+
+def m9_saturation(channels, condition, p_cap_s):
+    """M9 §1, §5: a point's label for YOLOv8s: "unsaturated" if channels x inference fps <= 0.8 x P_cap,s,
+    "saturated" if not, and "saturation unknown" when P_cap,s is missing."""
+    if p_cap_s == "missing":
+        return "saturation unknown"
+    return "unsaturated" if channels * FPS[condition] <= Fraction(4, 5) * Fraction(p_cap_s) else "saturated"
+
+
+def m9_rule3(phase, channels, condition, p_cap_s):
+    """M9 §4: whether PROTOCOL §9.3's rule 3 judges a run with the YOLOv8s model: in the sweep, only at a point that
+    is unsaturated for YOLOv8s; never with P_cap,s missing, and never in m9-check, whose runs with YOLOv8s are
+    judged by rules 1, 2 and 4 (M9 §8 step 3)."""
+    return phase == "m9_s" and p_cap_s is not None and m9_saturation(channels, condition, p_cap_s) == "unsaturated"
+
+
+def m9_plan(p_cap_s, counts=None):
+    """[(channels, condition, repetition, arms in run order)] of m9_s, in run order (M9 §4): two blocks, H1's point
+    first, then the 30 fps point at n_30 channels if n_30 is not 0; within each block the repetitions 1 to 3 in
+    M9_ORDER. counts (a smoke test's --counts) keeps the blocks with those channel counts."""
+    blocks = [M9_H1_POINT] + ([(m9_n30(p_cap_s), "aux")] if m9_n30(p_cap_s) else [])
+    return [(channels, condition, r, M9_ORDER[r]) for channels, condition in blocks
+            if not counts or channels in counts for r in sorted(M9_ORDER)]
+
+
+def m9_run_problems(phase, variant, run_kind, header, env, model_sha256):
+    """(reasons, external) for a finished run of an M9 phase. header: its summary.csv header; env: its env.json as a
+    dict, or None if it cannot be read; model_sha256: the SHA-256 its model must have (YOLOv8s's fixed one, or M1's
+    YOLOv8n for m9-check's default run). A run whose header or env.json does not show its arm's options, its model's
+    SHA-256 and the run kind is the setup's fault and stops the session (M9 §4)."""
+    want = {"variant": variant, "stagger": "off", "post": "m1", "model_sha256": model_sha256, "run_kind": run_kind}
+    shown = [f"its header says {k} {header.get(k)!r}, not {v!r}" for k, v in want.items() if header.get(k) != v]
+    if env is None:
+        shown.append("its env.json cannot be read")
+    else:
+        cores = env.get("cores", {})
+        if (cores.get("pipeline"), cores.get("metrics_thread")) != ("cpu4-7", "cpu0"):
+            shown.append(f"its env.json gives the pipeline {cores.get('pipeline')} and the metrics thread "
+                         f"{cores.get('metrics_thread')}, not cpu4-7 and cpu0")
+        if env.get("sampler", {}).get("stagger") is not False:
+            shown.append(f"its env.json gives the sampler's stagger {env.get('sampler', {}).get('stagger')!r}")
+        if env.get("queues", {}).get("K") != 2:
+            shown.append(f"its env.json gives K {env.get('queues', {}).get('K')!r}")
+    if shown:
+        return ([f"the run does not show its options (M9 §1, §4): {'; '.join(shown)}"],
+                "a run's options are not its arm's")
     return [], None
 
 
@@ -1601,6 +1801,10 @@ class Session:
         self.freeze_m6 = "none"  # start() sets freeze-m6's commit for an M6 session; none before it (M6 §8)
         self.freeze_m7 = "none"  # start() sets freeze-m7's commit for an M7 sweep; m7-check passes none (M7 §8)
         self.freeze_m8 = "none"  # start() sets freeze-m8's commit for an M8 sweep; m8-check passes none (M8 §8)
+        self.freeze_m9 = "none"  # start() sets freeze-m9's commit for M9's sweep; m9-check passes none (M9 §8)
+        self.m9_p_cap = None  # M9 §4: P_cap,s for rule 3 in m9_s (main sets it); None applies rule 3 to no run
+        self.m9_model = None  # M9 §1: the YOLOv8s model's fixed SHA-256 (main sets it for an M9 session)
+        self.m9_p_cap_session = None  # the session of P_cap,s that M9_P_CAP_S names
         self.created = dt.datetime.now(dt.timezone.utc)  # M8 §4: where sshd.txt starts if the session never idled
         self.idle_start = None  # M8 §4: when the idle period began, where sshd.txt starts
         self.snapshot_proc = None  # M7 §4: build/m7_idle_snapshot while it runs in the idle period
@@ -1725,7 +1929,8 @@ class Session:
             with open(self.out / "dpkg.tsv", "w", encoding="utf-8") as f:
                 subprocess.run(["dpkg-query", "-W", "-f", "${Package}\t${Version}\t${db:Status-Abbrev}\n"],
                                stdout=f, check=False)
-        if diff and (m3_session(a) or m6_session(a) or m7_session(a) or m8_session(a)):  # M3 §4, M6-M8 §4:
+        if diff and (m3_session(a) or m6_session(a) or m7_session(a) or m8_session(a)
+                     or m9_session(a)):  # M3 §4, M6-M9 §4:
             problems = m3_inventory_problems(now, reference)  # only the pinned keys stop it; the rest is recorded
             if problems:
                 (self.out / "inventory_pinned.txt").write_text("".join(f"{p}\n" for p in problems))
@@ -1751,6 +1956,8 @@ class Session:
         self.freeze_m7 = registered_commit("freeze-m7") if is_m7(getattr(a, "sweep", None)) else "none"
         # M8 §8: a sweep's runs pass freeze-m8's commit (none before it: smoke tests); m8-check's pass none
         self.freeze_m8 = registered_commit("freeze-m8") if is_m8(getattr(a, "sweep", None)) else "none"
+        # M9 §8: the sweep's runs pass freeze-m9's commit (none before it: smoke tests); m9-check's pass none
+        self.freeze_m9 = registered_commit("freeze-m9") if is_m9(getattr(a, "sweep", None)) else "none"
         self.start_server()
         self.idle_start = dt.datetime.now(dt.timezone.utc)
         self.say(f"idle for {a.idle_s} s")
@@ -1809,7 +2016,8 @@ class Session:
 
     def start_server(self):
         self.say("starting the stream server")
-        if m8_session(self.args):  # M8 §4: an earlier session's marker is removed before the server starts
+        if m8_session(self.args) or m9_session(self.args):  # M8 §4, M9 §4: an earlier session's marker is removed
+            # before the server starts
             self.pc(f"rm -f ~/{PC_REPO}/stream-server/{SESSION_DONE}")
         pid = f"~/{PC_REPO}/stream-server/mediamtx.pid"
         if self.pc(f"test -f {pid} && kill -0 \"$(cat {pid})\" 2>/dev/null && echo running || true").strip():
@@ -1901,7 +2109,8 @@ class Session:
             self.sh(["tools/collect_env.sh"], self.out / "env_end.txt")
         except Stop as e:
             self.say(f"collect_env.sh at the end: {e}")
-        if m8_session(self.args):  # M8 §4: after the server's logs and the environment, sshd.txt, then the marker
+        if m8_session(self.args) or m9_session(self.args):  # M8 §4, M9 §4: after the server's logs and the
+            # environment, sshd.txt, then the marker
             self.write_sshd()
             self.write_session_done()
 
@@ -1966,6 +2175,7 @@ class Session:
                *(["--freeze-m6-commit", self.freeze_m6] if phase in M6_PHASES else []),  # M6 §8
                *(["--freeze-m7-commit", self.freeze_m7] if phase in M7_PHASES else []),  # M7 §8
                *(["--freeze-m8-commit", self.freeze_m8] if phase in M8_PHASES else []),  # M8 §8
+               *(["--freeze-m9-commit", self.freeze_m9] if phase in M9_PHASES else []),  # M9 §8
                "--out", str(run_dir)]
         start = dt.datetime.now(dt.timezone.utc)
         # Just before the bench, after the gate and the checks: if the session dies during the run,
@@ -2031,11 +2241,13 @@ class Session:
         summary_path, channels_path = run_dir / "summary.csv", run_dir / "channels.csv"
         if o.code != 0 or not summary_path.exists() or not channels_path.exists():  # rule 2
             o.reasons.append(f"bench exit {o.code}")
-            if (m4_phase(phase) or phase in M6_PHASES + M7_PHASES + M8_PHASES) and not made and o.code != 0:  # it
-                o.reasons[-1] += " before it made its directory: it refused the run's options (see its log)"  # refused
-                o.external = o.external or ("bench_main refused an M4 run's options" if m4_phase(phase) else  # the run:
-                                            "bench_main refused an M6 run's options" if phase in M6_PHASES else  # setup
+            if (m4_phase(phase) or phase in M6_PHASES + M7_PHASES + M8_PHASES + M9_PHASES) and not made \
+                    and o.code != 0:  # it refused the run: the setup's fault
+                o.reasons[-1] += " before it made its directory: it refused the run's options (see its log)"
+                o.external = o.external or ("bench_main refused an M4 run's options" if m4_phase(phase) else
+                                            "bench_main refused an M6 run's options" if phase in M6_PHASES else
                                             "bench_main refused an M7 run's options" if phase in M7_PHASES else
+                                            "bench_main refused an M9 run's options" if phase in M9_PHASES else
                                             "bench_main refused an M8 run's options")
         else:
             header, rows = read_csv(summary_path)
@@ -2072,6 +2284,13 @@ class Session:
                 if external:
                     o.external = external
                     return
+            if phase in M9_PHASES:  # M9 §1, §4: the run shows its arm's options, its model and its run kind
+                want_model = self.m9_model if phase in M9_MODEL_PHASES else YOLOV8N_SHA256
+                reasons, external = m9_run_problems(phase, variant, run_kind, header, run_env(run_dir), want_model)
+                o.reasons += reasons
+                if external:
+                    o.external = external
+                    return
             summary = {r["key"]: r["value"] for r in rows}
             ch_rows = read_csv(channels_path)[1]
             samples = read_csv(run_dir / "samples.csv")[1]
@@ -2084,7 +2303,8 @@ class Session:
             if phase != "thermal":  # rule 1; for the thermal check it is the criterion
                 o.reasons += [f"clock below fixed: {d}" for d in clocks_below(summary, self.fixed)]
             limit = a.limit if phase == "thermal" else LIMIT
-            if rule3_applies(phase, variant, channels, condition, limit, self.labels):
+            if rule3_applies(phase, variant, channels, condition, limit, self.labels) \
+                    or m9_rule3(phase, channels, condition, getattr(self, "m9_p_cap", None)):  # M9 §4
                 drops = sum(int(r["decoder_drops"]) for r in ch_rows)
                 if drops:
                     o.reasons.append(f"{drops} decoder drops at an unsaturated condition (rule 3)")
@@ -2135,8 +2355,9 @@ class Session:
     def write_result(self, rows, run_kind):
         a = self.args
         check_duration = {"m6-check": M6_CHECK_DURATION, "m7-check": M7_CHECK_DURATION,
-                          "m8-check": M8_CHECK_DURATION}.get(getattr(a, "command", None))
-        protocol = {**PROTOCOL, "duration": check_duration} if check_duration else PROTOCOL  # M6-M8 §8 step 3: 10 s
+                          "m8-check": M8_CHECK_DURATION,
+                          "m9-check": M9_CHECK_DURATION}.get(getattr(a, "command", None))
+        protocol = {**PROTOCOL, "duration": check_duration} if check_duration else PROTOCOL  # M6-M9 §8 step 3: 10 s
         off = [f"{k} {getattr(a, k)} (protocol {v})" for k, v in protocol.items() if getattr(a, k) != v]
         if getattr(a, "counts", None):
             off.append(f"counts {' '.join(map(str, a.counts))} (protocol: all of the sweep)")
@@ -2159,6 +2380,8 @@ class Session:
               "freeze_m7_commit": self.freeze_m7} if m7_session(a) else {}
         m8 = {"prereg_m8_commit": PREREG_M8_COMMIT,  # M8 §8
               "freeze_m8_commit": self.freeze_m8} if m8_session(a) else {}
+        if m9_session(a):  # M9 §8: the same
+            m8 = {**m8, "prereg_m9_commit": PREREG_M9_COMMIT, "freeze_m9_commit": self.freeze_m9}
         header = {"start_time_utc": min(starts) if starts else "", "ntp_synchronized": h.get("ntp_synchronized", ""),
                   "prereg_v1_commit": h.get("prereg_v1_commit", ""), "freeze_m1_commit": h.get("freeze_m1_commit", ""),
                   **{k: h.get(k, "") for k in m2},  # M2 §5.1, from the first run's header
@@ -2229,6 +2452,12 @@ def progress(name):
     if name == "m8_lat":  # M8 §4: its three repetitions
         complete, _ = m8_lat_state(load_records(sessions, ("m8_lat",)), m8_lat_plan())
         return "complete" if all(r in complete for r, _ in m8_lat_plan()) else "started"
+    if name == "m9_s":  # M9 §4: both blocks' repetitions, the second block's count from P_cap,s
+        value, _ = m9_p_cap_s()
+        if value is None:
+            return "started"
+        complete, _ = sweep_state(load_records(sessions, ("m9_s",)), M9_ARMS)
+        return "complete" if all((c, r) in complete for c, _, r, _ in m9_plan(value)) else "started"
     complete, _ = sweep_state(load_records(sessions, (name,)), sweep_variants(name))
     return "complete" if all((c, r) in complete for c, r, _ in sweep_plan(name)) else "started"
 
@@ -2356,10 +2585,9 @@ def m7_code_problem(freeze, git=None):
     return code_problem(freeze, "m7", M7_CODE_TAG, M7_CODE_PATHS, git)
 
 
-def frozen_order_problem(name, kind, code_tag, check_code):
-    """Why a protocol session of a sweep whose runs use a frozen stage's code cannot start now, or None (M6 §8, §9;
-    M7 §8, §9): the stage freeze-<kind> has its row in docs/notes/env.md, so has code_tag, whose commit the checkout's
-    code equals (check_code), and the sweep is not complete."""
+def frozen_order_problem_before_progress(kind, code_tag, check_code):
+    """The gates of frozen_order_problem that come before the sweep's own progress: the stage freeze-<kind> has its
+    row in docs/notes/env.md, so has code_tag, whose commit the checkout's code equals (check_code)."""
     milestone = f"M{kind[1:]}"
     if registered_commit(f"freeze-{kind}") == "none":
         return (f"freeze-{kind} comes before {milestone}'s runs, and {ENV_MD} has no row for it with its commit and "
@@ -2367,7 +2595,14 @@ def frozen_order_problem(name, kind, code_tag, check_code):
     code = registered_commit(code_tag)
     if code == "none":
         return f"{ENV_MD} has no row for {code_tag}, whose code {milestone}'s runs use ({milestone} §9)"
-    problem = check_code(code)
+    return check_code(code)
+
+
+def frozen_order_problem(name, kind, code_tag, check_code):
+    """Why a protocol session of a sweep whose runs use a frozen stage's code cannot start now, or None (M6 §8, §9;
+    M7 §8, §9): the stage freeze-<kind> has its row in docs/notes/env.md, so has code_tag, whose commit the checkout's
+    code equals (check_code), and the sweep is not complete."""
+    problem = frozen_order_problem_before_progress(kind, code_tag, check_code)
     if problem:
         return problem
     if progress(name) == "complete":
@@ -2490,6 +2725,56 @@ def m8_order_problem(name):
         return ("m8_cap comes before m8_lat, and it is not complete, nor ended by the rule for a search that does not "
                 "end (M8 §2, §4)")
     return None
+
+
+def m9_code_problem(freeze, git=None):
+    """M9 §9: why this checkout is not freeze-m9's code built at its own commit, or None (code_problem)."""
+    return code_problem(freeze, "m9", M9_CODE_TAG, M9_CODE_PATHS, git)
+
+
+def m9_model_problem(root=None):
+    """M9 §1: why the YOLOv8s model cannot run now, or None: its SHA-256 is fixed in src/core/report.h, and the file
+    models/yolov8s_i8.rknn has it."""
+    fixed = m9_model_sha256(root)
+    if fixed is None:
+        return (f"the YOLOv8s model's SHA-256 is not fixed in src/core/report.h ({M9_MODEL_NAME} is empty): the "
+                "conversion of M9 §8 step 2 comes first")
+    path = Path(root or ".") / M9_MODEL
+    if not path.exists():
+        return f"no {M9_MODEL}"
+    sha = file_sha256(path)
+    if sha != fixed:
+        return f"{M9_MODEL} has SHA-256 {sha}, not the fixed {fixed} (M9 §1)"
+    return None
+
+
+def m9_order_problem(name):
+    """Why a protocol session of M9's sweep cannot start now (M9 §1, §4, §8, §9), or None: as M8's sweeps', and only
+    once P_cap,s is fixed by the amendment of §8 step 4 (M9_P_CAP_S, a value or missing) with its session's records
+    here, and with the YOLOv8s model's file as fixed."""
+    problem = frozen_order_problem_before_progress("m9", M9_CODE_TAG, m9_code_problem)
+    if problem is not None:
+        return problem
+    value, _ = m9_p_cap_s()
+    if value is None:
+        return ("P_cap,s is not fixed: the amendment of M9 §8 step 4 puts its session and value in M9_P_CAP_S "
+                "(tools/stream_session.py), a value or missing")
+    problem = m9_model_problem()
+    if problem is not None:
+        return problem
+    if progress(name) == "complete":
+        return f"{name} is complete"
+    return None
+
+
+def m9_dry_run(p_cap_s):
+    """M9 §8 step 3, "The schedule, in a dry run that makes no run": the runs a protocol session of m9_s would make
+    with this P_cap,s (a Fraction, a decimal string or "missing"), in order, as (arm, phase, channels, condition,
+    repetition, bench_main's options from bench_args, run kind, the point's saturation label), none of them made."""
+    value = p_cap_s if p_cap_s == "missing" else Fraction(p_cap_s)
+    return [(arm, "m9_s", channels, condition, rep, bench_args(arm, "m9_s"), session_kind("m9_s"),
+             m9_saturation(channels, condition, value))
+            for channels, condition, rep, order in m9_plan(value) for arm in order]
 
 
 def sshd_command(since, until):
@@ -2641,7 +2926,7 @@ def write_idle_baseline(s, run_kind):
                                                        1.0 / os.sysconf("SC_CLK_TCK"))
     # M2 §3.2, M4 §3.3, M3 §6; none without /proc/schedstat. M1's sessions keep their rows.
     if (m2_session(s.args) or m4_session(s.args) or m3_session(s.args) or m6_session(s.args) or m7_session(s.args)
-            or m8_session(s.args)):
+            or m8_session(s.args) or m9_session(s.args)):
         rows += schedstat_rows(sched0, sched1)
     amendments = re.findall(r"^## (A\d+) ", Path("prereg/AMENDMENTS.md").read_text(encoding="utf-8"), re.M)
     ntp = subprocess.run(["timedatectl", "show", "-p", "NTPSynchronized", "--value"], capture_output=True,
@@ -2655,6 +2940,8 @@ def write_idle_baseline(s, run_kind):
         m3 = {**m3, "prereg_m7_commit": PREREG_M7_COMMIT, "freeze_m7_commit": s.freeze_m7}
     if m8_session(s.args):  # M8 §8: the same
         m3 = {**m3, "prereg_m8_commit": PREREG_M8_COMMIT, "freeze_m8_commit": s.freeze_m8}
+    if m9_session(s.args):  # M9 §8: the same
+        m3 = {**m3, "prereg_m9_commit": PREREG_M9_COMMIT, "freeze_m9_commit": s.freeze_m9}
     header = {"start_time_utc": f"{start:%Y-%m-%dT%H:%M:%SZ}", "ntp_synchronized": ntp,
               "prereg_v1_commit": PREREG_V1_COMMIT, "freeze_m1_commit": FREEZE_M1_COMMIT, **m2, **m4, **m3,
               "run_kind": run_kind,
@@ -2671,6 +2958,8 @@ def cmd_sweep(s):
         return cmd_m8_cap(s)
     if a.sweep == "m8_lat":
         return cmd_m8_lat(s)
+    if a.sweep == "m9_s":  # M9 §4: two blocks, the second one's count from P_cap,s
+        return cmd_m9_s(s)
     _, condition, _, run_kind = SWEEPS[a.sweep]
     variants = sweep_variants(a.sweep)
     write_idle_baseline(s, s.run_kind)
@@ -2892,6 +3181,77 @@ def cmd_m8_check(s):
         s.write_result([("part", s.args.part), ("session_status", status)] + rows + m8_rows(s), "check")
 
 
+def m9_rows(s):
+    """M9's rows of result.csv: whether the inventory equals M1's (M9 §4, as M8's sessions record it)."""
+    return inventory_rows(s)
+
+
+def cmd_m9_s(s):
+    """M9 §4: m9_s's two blocks, H1's point (8 channels main) and the 30 fps point (n_30 channels aux), each 3
+    repetitions of B and C with the YOLOv8s model in M9_ORDER, run kind m9. A repetition a session ended inside is
+    rerun whole at the start of the next session (sweep_state), and its finished runs are kept and flagged; a smoke
+    test reads no earlier session. Rule 3 judges a run only at a point that is unsaturated for YOLOv8s (m9_rule3)."""
+    a = s.args
+    write_idle_baseline(s, s.run_kind)
+    p_cap = s.m9_p_cap
+    earlier = [] if s.smoke else sweep_sessions("m9_s", s.out)
+    plan = m9_plan(p_cap, a.counts)
+    complete, pending = sweep_state(load_records(earlier, ("m9_s",)), M9_ARMS)
+    key = lambda p: (p[0], p[2])  # noqa: E731  (channels, repetition): the blocks have different channel counts
+    todo = [p for p in plan if key(p) in pending] + [p for p in plan if key(p) not in pending and key(p) not in complete]
+    labels = [(f"{channels}ch_{condition}", m9_saturation(channels, condition, p_cap))
+              for channels, condition in dict.fromkeys((p[0], p[1]) for p in m9_plan(p_cap))]
+    s.say(f"m9_s: P_cap,s {p_cap if p_cap == 'missing' else format(float(p_cap), '.4f')}, n_30 {m9_n30(p_cap)}; "
+          + ", ".join(f"{k} {v}" for k, v in labels) + f"; {len(complete)} repetitions complete in earlier sessions, "
+          f"{len(pending)} to redo, {len(todo)} to run")
+    done_here, status = [], "stopped"
+    try:
+        for channels, condition, repetition, order in todo:
+            first, replaced = pending.get((channels, repetition), ({}, []))
+            for arm in order:
+                s.run("m9_s", arm, channels, condition, s.run_kind, repetition,
+                      first_attempt=first.get(arm, 1), replaces=" ".join(replaced))
+            done_here.append(f"{channels}ch_r{repetition}")
+        status = "completed"
+    finally:  # also when the session stops: what it ran and what is left
+        complete, _ = sweep_state(load_records(earlier + [s.out], ("m9_s",)), M9_ARMS)
+        s.write_result([("sweep", "m9_s"), ("session_status", status),
+                        ("p_cap_s", p_cap if p_cap == "missing" else f"{float(p_cap):.4f}"),
+                        ("p_cap_s_session", s.m9_p_cap_session or "none"), ("n_30", m9_n30(p_cap)),
+                        *((f"saturation_{k}", v) for k, v in labels),
+                        ("model_sha256_fixed", s.m9_model or "none"),
+                        ("earlier_sessions", " ".join(d.name for d in earlier) or "none"),
+                        ("repetitions_run_here", " ".join(done_here) or "none"),
+                        ("repetitions_left", " ".join(f"{p[0]}ch_r{p[2]}" for p in plan if key(p) not in complete)
+                         or "none"),
+                        ("arm_orders", " ".join(f"r{r}:{''.join(o)}" for r, o in sorted(M9_ORDER.items())))]
+                       + m9_rows(s), s.run_kind)
+
+
+def m9_check_plan(part):
+    """[(phase, arm, channels)] of m9-check's part, in run order (M9 §8 step 3), all at the main condition. default:
+    C with every option at its default at 2 channels (m9_default, as M1's 32_main_C_2ch_r1), the unchanged arms'
+    run; arms: one run of B and one of C with the YOLOv8s model at 8 channels (m9_check)."""
+    if part == "default":
+        return [("m9_default", "C", 2)]
+    return [("m9_check", arm, M9_H1_POINT[0]) for arm in M9_ARMS]
+
+
+def cmd_m9_check(s):
+    """M9 §8 step 3: m9-check's part (m9_check_plan), with windows of 10 s, before freeze-m9. tools/m9_checks.py judges
+    the runs. result.csv names each run by its phase, arm and channels."""
+    write_idle_baseline(s, "check")
+    rows, status = [], "stopped"
+    try:
+        for phase, arm, channels in m9_check_plan(s.args.part):
+            valid, run_dir = s.run(phase, arm, channels, "main", "check")
+            rows.append((f"{phase}_{arm}_{channels}ch_run", run_dir.name if valid else "invalid_x2"))
+        status = "completed"
+    finally:  # also when the session stops: what it ran
+        s.write_result([("part", s.args.part), ("session_status", status),
+                        ("model_sha256_fixed", s.m9_model or "none")] + rows + m9_rows(s), "check")
+
+
 def cmd_m8_marker(args):
     """M8 §4 for a session that another tool runs (tools/m8_calib.sh, the session of P_cap,A55): --step start removes
     an earlier session_done on the stream PC, as Session.start_server does; --step end writes sshd.txt in the
@@ -3052,7 +3412,7 @@ def cmd_thermal(s):
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("command", choices=["limit", "loop-check", "thermal", "sweep", "h3", "m2-check", "m4-check",
-                                        "m6-check", "m7-check", "m8-check", "m8-marker"])
+                                        "m6-check", "m7-check", "m8-check", "m8-marker", "m9-check"])
     ap.add_argument("sweep", nargs="?", choices=list(SWEEPS), help="sweep: which one")
     ap.add_argument("--out")
     ap.add_argument("--limit", type=int, help="thermal: L, which gives the largest main count")
@@ -3060,7 +3420,8 @@ def main(argv):
     ap.add_argument("--warmup", type=int, default=PROTOCOL["warmup"])
     ap.add_argument("--duration", type=int, help=f"the window, s (default {PROTOCOL['duration']}; m6-check: "
                                                  f"{M6_CHECK_DURATION}, M6 §8 step 3; m7-check: {M7_CHECK_DURATION}, "
-                                                 f"M7 §8 step 3; m8-check: {M8_CHECK_DURATION}, M8 §8 step 3)")
+                                                 f"M7 §8 step 3; m8-check: {M8_CHECK_DURATION}, M8 §8 step 3; "
+                                                 f"m9-check: {M9_CHECK_DURATION}, M9 §8 step 3)")
     ap.add_argument("--gate-s", type=int, default=PROTOCOL["gate_s"])
     ap.add_argument("--start", type=int, default=PROTOCOL["start"])
     ap.add_argument("--cap", type=int, default=PROTOCOL["cap"])
@@ -3068,9 +3429,9 @@ def main(argv):
     ap.add_argument("--set", choices=list(VIDEO_SETS), help="loop-check: the video set (default m1)")
     ap.add_argument("--calib", help="m4-check, and an m4 sweep as a smoke test: the tools/m4_calib.sh session whose "
                                     "saturation labels decide rule 3 (M4 §3.2)")
-    ap.add_argument("--part", choices=M7_CHECK_PARTS + M8_CHECK_PARTS,
+    ap.add_argument("--part", choices=tuple(dict.fromkeys(M7_CHECK_PARTS + M8_CHECK_PARTS + M9_CHECK_PARTS)),
                     help="m7-check: counters (Ck's run, which comes first) or rest (M7 §8 step 3); m8-check: arms or "
-                         "stagger_again (M8 §8 step 3, §5)")
+                         "stagger_again (M8 §8 step 3, §5); m9-check: default or arms (M9 §8 step 3)")
     ap.add_argument("--cores", choices=["a55"], help="limit: every run on cpu0-3, the search of L_A55 (M8 §8 step 2)")
     ap.add_argument("--step", choices=["start", "end"], help="m8-marker: the session's start or its end (M8 §4)")
     ap.add_argument("--since", help="m8-marker --step end: the start of the session's idle period, UTC")
@@ -3088,13 +3449,14 @@ def main(argv):
         return cmd_m8_marker(args)
     if args.duration is None:
         args.duration = {"m6-check": M6_CHECK_DURATION, "m7-check": M7_CHECK_DURATION,
-                         "m8-check": M8_CHECK_DURATION}.get(args.command, PROTOCOL["duration"])
+                         "m8-check": M8_CHECK_DURATION,
+                         "m9-check": M9_CHECK_DURATION}.get(args.command, PROTOCOL["duration"])
     if (args.command == "sweep") != (args.sweep is not None):
         ap.error(f"sweep needs one of {', '.join(SWEEPS)}; the other commands take none")
-    parts = {"m7-check": M7_CHECK_PARTS, "m8-check": M8_CHECK_PARTS}
+    parts = {"m7-check": M7_CHECK_PARTS, "m8-check": M8_CHECK_PARTS, "m9-check": M9_CHECK_PARTS}
     if (args.command in parts) != (args.part is not None) or args.part not in parts.get(args.command, (None,)):
-        ap.error(f"m7-check needs --part {' or '.join(M7_CHECK_PARTS)}, m8-check --part {' or '.join(M8_CHECK_PARTS)}; "
-                 "the other commands take none")
+        ap.error(f"m7-check needs --part {' or '.join(M7_CHECK_PARTS)}, m8-check --part {' or '.join(M8_CHECK_PARTS)}, "
+                 f"m9-check --part {' or '.join(M9_CHECK_PARTS)}; the other commands take none")
     if args.cores and args.command != "limit":
         ap.error("--cores is for limit (M8 §8 step 2)")
     if args.counts and (args.command != "sweep" or not set(args.counts) <= set(SWEEPS[args.sweep][0])
@@ -3140,9 +3502,10 @@ def main(argv):
         kind = {"limit": "limit", "loop-check": "loop", "thermal": "thermal", "m2-check": "m2_check",
                 "m4-check": "m4_check", "m6-check": "m6_check",
                 "m7-check": f"m7_check_{args.part}",  # M7 §8 step 3: one record per part
-                "m8-check": f"m8_check_{args.part}"}[args.command]  # M8 §8 step 3: the same
+                "m8-check": f"m8_check_{args.part}",  # M8 §8 step 3: the same
+                "m9-check": f"m9_check_{args.part}"}[args.command]  # M9 §8 step 3: the same
         run_kind = "check" if kind in ("loop", "m2_check", "m4_check", "m6_check") or args.command in (
-            "m7-check", "m8-check") else "calibration"
+            "m7-check", "m8-check", "m9-check") else "calibration"
         args.out = args.out or f"results/{run_kind}/{now}_{kind}" + (f"_{video_set}" if video_set != "m1" else "")
 
     def on_signal(signum, _frame):
@@ -3154,7 +3517,8 @@ def main(argv):
         this = (args.sweep or "h3") if args.command in ("sweep", "h3") and not smoke else None
         # M3's sweeps stand outside the others' order (M3 §3): they do not wait for the others' redos.
         # So do M6's sweep (M6 §4), and m6-check, M7's sweeps and m7-check (M7 §4: as M6 §4), and M8's sessions.
-        outside = is_m3(args.sweep) or m6_session(args) or m7_session(args) or m8_session(args)
+        outside = (is_m3(args.sweep) or m6_session(args) or m7_session(args) or m8_session(args)
+                   or m9_session(args))  # M9 §4: as M8's
         waiting = [] if outside else [w for w in redo_pending() if w != this]
         if waiting:
             raise Stop(f"not starting: {', '.join(waiting)} has a repetition to redo, so its next session comes "
@@ -3166,7 +3530,7 @@ def main(argv):
         if this:
             problem = m3_order_problem(this) if is_m3(this) else m6_order_problem(this) if is_m6(this) else \
                 m7_order_problem(this) if is_m7(this) else m8_order_problem(this) if is_m8(this) else \
-                order_problem(this)
+                m9_order_problem(this) if is_m9(this) else order_problem(this)
             if problem:
                 raise Stop(f"not starting: {problem} (docs/notes/comparison.md)")
         # Not freeze-m2 or freeze-m4: the checks come before them.
@@ -3185,8 +3549,22 @@ def main(argv):
                 raise Stop(f"not starting: {why}")
             labels = m4_labels(calib / "m4_calibration.csv", point) if calib else dict.fromkeys(M4_MODELS, "unknown")
             calib_sha = file_sha256(calib / "m4_calibration.csv") if calib else "none"
+        m9_p_cap, m9_p_cap_session, m9_model = None, None, None
+        if m9_session(args):  # M9 §1, §4: the model as fixed, and for the sweep P_cap,s as the amendment fixed it
+            if args.command == "sweep" or args.part == "arms":
+                problem = m9_model_problem()
+                if problem:
+                    raise Stop(f"not starting: {problem}")
+                m9_model = m9_model_sha256()
+            if args.command == "sweep":
+                m9_p_cap, m9_p_cap_session = m9_p_cap_s()
+                if m9_p_cap is None:  # a smoke test before the amendment: no rule 3, no 30 fps point
+                    if not smoke:
+                        raise Stop("not starting: P_cap,s is not fixed (M9_P_CAP_S, M9 §8 step 4)")
+                    m9_p_cap = "missing"
         s = Session(args)
         s.smoke, s.run_kind = smoke, run_kind
+        s.m9_p_cap, s.m9_p_cap_session, s.m9_model = m9_p_cap, m9_p_cap_session, m9_model
         if m4:
             s.labels, s.calib = labels, calib
             with open(s.out / "saturation.txt", "w", encoding="utf-8") as f:  # before any run (m4_pinned_calib)
@@ -3204,7 +3582,8 @@ def main(argv):
         s.start()
         {"limit": cmd_limit, "loop-check": cmd_loop_check, "thermal": cmd_thermal, "sweep": cmd_sweep,
          "h3": cmd_h3, "m2-check": cmd_m2_check, "m4-check": cmd_m4_check,
-         "m6-check": cmd_m6_check, "m7-check": cmd_m7_check, "m8-check": cmd_m8_check}[args.command](s)
+         "m6-check": cmd_m6_check, "m7-check": cmd_m7_check, "m8-check": cmd_m8_check,
+         "m9-check": cmd_m9_check}[args.command](s)
         status = 0
     except Stop as e:
         s.say(f"stopped: {e}")
