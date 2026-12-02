@@ -264,9 +264,12 @@ def resample_ap(cats, idx, rec_thrs):
     return float(np.mean(filled)) if filled.size else -1.0
 
 
-def bootstrap(aps, cats_b, cats_c, rec_thrs, n_images, resamples=RESAMPLES, seed=SEED):
+def bootstrap(aps, cats_b, cats_c, rec_thrs, n_images, resamples=None, seed=None):
     """§3: (identity check passed, the resamples' values of D in percentage points). aps: COCOeval's own AP of b
-    and of c; the identity check is that resample_ap over the images in their own order gives both, bit for bit."""
+    and of c; the identity check is that resample_ap over the images in their own order gives both, bit for bit.
+    resamples and seed are §3's (RESAMPLES, SEED, read when this is called) unless a test gives others."""
+    resamples = RESAMPLES if resamples is None else resamples
+    seed = SEED if seed is None else seed
     own = np.arange(n_images, dtype=np.int64)
     if (resample_ap(cats_b, own, rec_thrs), resample_ap(cats_c, own, rec_thrs)) != tuple(aps):
         return False, []

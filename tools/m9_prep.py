@@ -115,11 +115,14 @@ def nv12_from_canvas(canvas):
 
 
 def canvas_of(rgb, w, h):
-    """§1 steps 2 and 3 on a decoded RGB image of w x h: the 1080 x 1920 x 3 canvas."""
+    """§1 steps 2 and 3 on a decoded RGB image of w x h: the 1080 x 1920 x 3 canvas. ValueError for an image so
+    narrow that §1's w' or h' is 0 (val2017 has none)."""
+    _, ws, hs, left, top = geometry(w, h)
+    if ws < 2 or hs < 2:
+        raise ValueError(f"a {w}x{h} image has no size in the frame ({ws}x{hs})")
     import cv2
     import numpy as np
 
-    _, ws, hs, left, top = geometry(w, h)
     resized = cv2.resize(rgb, (ws, hs), interpolation=cv2.INTER_LINEAR)
     if resized.dtype != np.uint8 or resized.shape != (hs, ws, 3):
         raise ValueError(f"cv2.resize gave {resized.shape} {resized.dtype}")
