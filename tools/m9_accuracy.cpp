@@ -39,7 +39,9 @@
 //         they are compared byte for byte with that dump (§1's determinism), and how many images differ is
 //         reported per arm; this does not invalidate the pass. The record that holds DIR must be this
 //         pass's trial, or the pass does not start: a valid pass of run kind check with the same model,
-//         manifest file, arms, C's second run, heap, frame descriptor and guard limit, whose dump.sha256
+//         manifest file, arms, C's second run, heap, frame descriptor, guard limit, runtime version
+//         (sdk_version) and backends as the header describes them (backend_b, backend_c with the heap of
+//         C's slots, backend_r), whose dump.sha256
 //         is the one its pass.csv records and lists every file compared. The header's compare_dump_sha256
 //         is the SHA-256 of that record's dump.sha256 (none without --compare-dump): which trial's dump the
 //         pass compared with, as tools/m9_report.py and tools/m9_coco.py check it against the amendment's;
@@ -59,7 +61,16 @@
 //     the disk (the file, then its directory) just before the first image, once nothing can refuse the pass
 //     any more: a record that has it and no pass.csv is a pass that started and ended abnormally (the tool
 //     was killed, a backend died, the board reset), which §4 counts as an invalid pass; a record without
-//     it is of a run that did not start (tools/m9_report.py, tools/check_prereg_order.py).
+//     it is of a run that did not start (tools/m9_report.py, tools/check_prereg_order.py). If it cannot be
+//     written and flushed, it is removed again and the pass does not start. pass.csv is flushed to the
+//     disk too (the file, then its directory), and so is the directory that holds the record once the
+//     record's own directory is made; a pass.csv that cannot be flushed ends the tool with exit 1 and a
+//     message.
+//     A record holds one pass: the tool refuses a record that has a pass.csv or a pass_started.csv, or an
+//     --out that exists, so a pass that started and did not end keeps its mark, and its repetition is a
+//     record of its own (§4: "both are kept"). It also refuses, before anything is written, a pass one of
+//     whose frames' PNGs is not there (§4: the frames are on the board whole before the first pass
+//     starts), so that a wrong --inputs or --chunk does not count as a pass that started.
 //     What a pass of each run kind must be is core/run_rules.h's
 //     m9_pass_rule_problem: a check uses at most the manifest's first 50 frames; an m9 pass runs every
 //     frame of the manifest of 5,000 images as root with fixed clocks, freeze-m9's commit, --compare-dump,
@@ -537,23 +548,45 @@ void write_key_values(const std::string& path, const Header& header, const Heade
     close_table(f, path);
 }
 
-// §4: the mark of a pass that started, <record>/pass_started.csv (the header comment): a key,value file with the
-// pass's header, flushed to the disk with its directory before the first image is read, so that a record shows
-// that its pass began whatever ends it, a reset of the board too.
-void write_started(const std::string& record, const Header& header, const Header& rows) {
-    const std::string path = record + "/pass_started.csv";
+// Whether a directory's entries were flushed to the disk (fsync of the directory): a file or directory made in it
+// is then there after a reset of the board.
+bool sync_directory(const std::string& dir) {
+    const int fd = ::open(dir.empty() ? "." : dir.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    const bool flushed = fd >= 0 && fsync(fd) == 0;
+    if (fd >= 0)
+        close(fd);
+    return flushed;
+}
+
+// A key,value file as write_key_values writes it, flushed to the disk: the file, then the directory that holds it.
+// Throws when a step fails; the file may then be there, whole or in part.
+void write_key_values_synced(const std::string& path, const Header& header, const Header& rows, bool echo) {
     FILE* f = open_table(path, header, "key,value\n");
-    for (const auto& [k, v] : rows)
+    for (const auto& [k, v] : rows) {
         std::fprintf(f, "%s,%s\n", k.c_str(), csv_field(v).c_str());
-    const bool flushed = std::fflush(f) == 0 && fsync(fileno(f)) == 0;
+        if (echo)
+            std::printf("%s: %s\n", k.c_str(), v.c_str());
+    }
+    const bool flushed = !std::ferror(f) && std::fflush(f) == 0 && fsync(fileno(f)) == 0;
     if (std::fclose(f) != 0 || !flushed)
         throw std::runtime_error("writing " + path + " failed");
-    const int dir = ::open(record.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-    const bool dir_flushed = dir >= 0 && fsync(dir) == 0;
-    if (dir >= 0)
-        close(dir);
-    if (!dir_flushed)
-        throw std::runtime_error("flushing " + record + " to the disk failed");
+    if (!sync_directory(fs::path(path).parent_path().string()))
+        throw std::runtime_error("flushing the directory of " + path + " to the disk failed");
+}
+
+// §4: the mark of a pass that started, <record>/pass_started.csv (the header comment): a key,value file with the
+// pass's header, flushed to the disk with its directory before the first image is read, so that a record shows
+// that its pass began whatever ends it, a reset of the board too. If a step fails the mark is removed again before
+// the tool refuses the pass: a record must not say that a pass started which did not.
+void write_started(const std::string& record, const Header& header, const Header& rows) {
+    const std::string path = record + "/pass_started.csv";
+    try {
+        write_key_values_synced(path, header, rows, false);
+    } catch (const std::exception&) {
+        ::unlink(path.c_str());
+        sync_directory(record);
+        throw;
+    }
 }
 
 // detections.tsv's rows, as tools/m4_coco.py's detection_rows: floats as %.9g.
@@ -672,8 +705,9 @@ KeyValues read_key_values(const std::string& path) {
 // §1: a pass compares "with the dump of §8 step 3", its own trial. compare is that dump's directory, in the
 // record that holds its pass.csv and dump.sha256. Throws unless that record is a valid pass of run kind check
 // whose header has each of same's values (this pass's model, manifest file, arms, C's second run, heap, frame
-// descriptor and guard limit), whose dump.sha256 is the file its pass.csv records, and which dumped at least the
-// images this pass compares.
+// descriptor and guard limit, the runtime's version, and the three backends' descriptions as the header writes
+// them, the heap of C's slots among them), whose dump.sha256 is the file its pass.csv records, and which dumped
+// at least the images this pass compares.
 void require_trial(const std::string& compare, const Header& same, long compared) {
     const std::string path = compare + "/../pass.csv", list = compare + "/../dump.sha256";
     const KeyValues trial = read_key_values(path);
@@ -879,9 +913,20 @@ int run_pass(const Args& a) {
         refuse(e.what());
     }
     const long n = limit ? std::min<long>(limit, m.ids.size()) : static_cast<long>(m.ids.size());
-    if (fs::exists(record + "/pass.csv") || fs::exists(out))
-        refuse("the record already has a pass.csv, or " + out + " exists: a pass writes new ones");
+    // A record holds one pass: one that started there, whether or not it ended (pass_started.csv, §4), stays as
+    // it is, and its repetition goes to a record of its own ("both are kept").
+    if (fs::exists(record + "/pass.csv") || fs::exists(record + "/pass_started.csv") || fs::exists(out))
+        refuse("the record already has a pass.csv or a pass_started.csv, or " + out +
+               " exists: a pass writes new ones, in a record of its own");
     const std::string inputs = need(a, "inputs");
+    // §4: "the frames are on the board whole before the first pass starts". A pass one of whose frames is not
+    // there does not start, and leaves no mark of one that did.
+    for (long i = 0; i < n; i++) {
+        std::error_code ec;
+        if (const std::string png = input_path(inputs, chunk, i, m.ids[i]); !fs::is_regular_file(png, ec))
+            refuse("no frame " + png + ": every frame of the pass must be there before it starts (M9 §4; --inputs, "
+                   "--chunk)");
+    }
 
     pin_current_thread({4, 5, 6, 7});
     cv::setNumThreads(1);  // PROTOCOL §8
@@ -914,6 +959,19 @@ int run_pass(const Args& a) {
         // §5: the nine outputs of the zoo's YOLOv8 export with YOLOv8n's layout, or no pass with this model.
         yolov8_map_check_layout(B.npu.outputs);
         frame.open(heap);
+    } catch (const std::exception& e) {
+        refuse(e.what());
+    }
+    // Before the trial is compared: a backend's description is complete once it is initialized (C's says which
+    // heap its slots came from).
+    B.backend->init(B.npu, 1);
+    C.backend->init(C.npu, 3);
+    R.backend->init(R.npu, 1);
+    for (auto& arm : arms)
+        arm->tensor.resize(tensor_bytes);
+    const std::string backend_b = "{" + B.backend->describe() + "}", backend_c = "{" + C.backend->describe() + "}";
+    const std::string backend_r = "{" + R.backend->describe() + "}";
+    try {
         // §1: the dump compared with must be §8 step 3's, this pass's own trial, whole, as its record's
         // dump.sha256 lists it.
         if (!compare.empty()) {
@@ -925,7 +983,11 @@ int run_pass(const Args& a) {
                            {"c_twice", c_twice ? "yes" : "no"},
                            {"frame_heap", frame.heap()},
                            {"frame_descriptor", frame.describe()},
-                           {"guard_mae", guard_text}},
+                           {"guard_mae", guard_text},
+                           {"sdk_version", B.npu.sdk_version},
+                           {"backend_b", backend_b},
+                           {"backend_c", backend_c},
+                           {"backend_r", backend_r}},
                           std::min(n, dump));
             compare_sha = read_sha256_lines(compare + "/../dump.sha256");
             for (long i = 0; i < std::min(n, dump); i++)
@@ -939,6 +1001,10 @@ int run_pass(const Args& a) {
                     }
         }
         fs::create_directories(record + "/dump");
+        // The record's directory itself is on the disk, in the directory that holds it, before anything is
+        // written into it (pass_started.csv then flushes the record's own entries).
+        if (!sync_directory(fs::absolute(record + "/dump").lexically_normal().parent_path().parent_path().string()))
+            throw std::runtime_error("flushing the directory that holds " + record + " to the disk failed");
         for (const Lane& lane : lanes) {
             fs::create_directories(out + "/" + lane.label + "/map");
             fs::create_directories(out + "/" + lane.label + "/pipeline");
@@ -946,11 +1012,6 @@ int run_pass(const Args& a) {
     } catch (const std::exception& e) {
         refuse(e.what());
     }
-    B.backend->init(B.npu, 1);
-    C.backend->init(C.npu, 3);
-    R.backend->init(R.npu, 1);
-    for (auto& arm : arms)
-        arm->tensor.resize(tensor_bytes);
 
     const std::string map_rule = "yolov8_map: conf 0.001, first 30000, class-wise greedy NMS at IoU 0.7, max 300";
     const std::string pipe_rule = "yolov8_post, conf 0.25, NMS 0.45";
@@ -970,9 +1031,9 @@ int run_pass(const Args& a) {
         {"c_twice", c_twice ? "yes" : "no"},
         {"sdk_version", B.npu.sdk_version},
         {"npu", "each arm its own contexts, context 0 on NPU core 0, M1's output bindings"},
-        {"backend_b", "{" + B.backend->describe() + "}"},
-        {"backend_c", "{" + C.backend->describe() + "}"},
-        {"backend_r", "{" + R.backend->describe() + "}"},
+        {"backend_b", backend_b},
+        {"backend_c", backend_c},
+        {"backend_r", backend_r},
         {"frame_heap", frame.heap()},
         {"frame_descriptor", frame.describe()},
         {"guard_mae", guard_text},
@@ -1054,6 +1115,7 @@ int run_pass(const Args& a) {
                 const std::string file = image_name(id) + "_" + lane.label + "_out" + std::to_string(k) + ".i8";
                 std::ofstream f(record + "/dump/" + file, std::ios::binary);
                 f.write(reinterpret_cast<const char*>(ptrs[k]), arm.npu.outputs[k].size);
+                f.close();  // the last bytes are written here: a failure of the close is one of the write
                 if (!f)
                     throw std::runtime_error("writing " + record + "/dump/" + file + " failed");
                 const std::string sha = sha256_hex(reinterpret_cast<const uint8_t*>(ptrs[k]), arm.npu.outputs[k].size);
@@ -1193,6 +1255,7 @@ int run_pass(const Args& a) {
     {
         std::ofstream f(record + "/dump.sha256", std::ios::binary);  // §1: what the passes compare with
         f << dump_lines;
+        f.close();  // as for the dump's files: the close writes the last bytes
         if (!f && reason == "none")
             reason = "writing " + record + "/dump.sha256 failed";
     }
@@ -1242,7 +1305,12 @@ int run_pass(const Args& a) {
         {"reason", reason},
     };
     rows.insert(rows.end(), after.begin(), after.end());
-    write_key_values(record + "/pass.csv", header, rows, true);
+    try {  // on the disk before the tool ends: a reset just after a pass must not leave it looking abnormal
+        write_key_values_synced(record + "/pass.csv", header, rows, true);
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "m9_accuracy: %s: the pass's record is not safely on the disk\n", e.what());
+        return 1;
+    }
     return valid ? 0 : 1;
 }
 
