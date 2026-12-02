@@ -39,8 +39,10 @@
 //     With --c-twice (§5 (iii), after an RGA3 that is not the same from run to run), C's prepare, bind and
 //     rknn_run run twice on every image: the second run is the arm c2, with its own detections, dump and
 //     guard.
-//     <record>/pass.csv has the header, the counts, the files' SHA-256, and valid 1, or valid 0 with the
-//     reason (§4); any error once the first image has started makes it invalid. <record>/outputs.csv has
+//     <record>/pass.csv has the header, the counts, the files' SHA-256, the process's memory (VmHWM and VmRSS
+//     of /proc/self/status at the end) and the highest temperature of any thermal zone, read before the first
+//     image, after every 100th and at the end (§6), and valid 1, or valid 0 with the reason (§4); any error once
+//     the first image has started makes it invalid. <record>/outputs.csv has
 //     the outputs' attributes. What a pass of each run kind must be is core/run_rules.h's
 //     m9_pass_rule_problem: a check uses at most the manifest's first 50 frames; an m9 pass runs every
 //     frame as root with fixed clocks, freeze-m9's commit and --compare-dump, on YOLOv8n's model or M9's
@@ -463,10 +465,20 @@ void close_table(FILE* f, const std::string& path) {
         throw std::runtime_error("writing " + path + " failed");
 }
 
+// A value as a CSV field: quoted, with its quotes doubled, when it holds a comma, a quote or a line break.
+std::string csv_field(const std::string& v) {
+    if (v.find_first_of(",\"\r\n") == std::string::npos)
+        return v;
+    std::string out = "\"";
+    for (char c : v)
+        out += c == '"' ? std::string("\"\"") : std::string(1, c);
+    return out + "\"";
+}
+
 void write_key_values(const std::string& path, const Header& header, const Header& rows, bool echo) {
     FILE* f = open_table(path, header, "key,value\n");
     for (const auto& [k, v] : rows) {
-        std::fprintf(f, "%s,%s\n", k.c_str(), v.c_str());
+        std::fprintf(f, "%s,%s\n", k.c_str(), csv_field(v).c_str());
         if (echo)
             std::printf("%s: %s\n", k.c_str(), v.c_str());
     }
@@ -598,6 +610,35 @@ bool border_is_pad(const std::vector<uint8_t>& t, const Band& band, int model_w,
         }
     }
     return true;
+}
+
+// A "<key>:  <n> kB" line of /proc/self/status, as its number; -1 if it cannot be read.
+long status_kb(const char* key) {
+    std::ifstream f("/proc/self/status");
+    const std::string prefix = std::string(key) + ":";
+    for (std::string line; std::getline(f, line);)
+        if (line.rfind(prefix, 0) == 0)
+            return std::strtol(line.c_str() + prefix.size(), nullptr, 10);
+    return -1;
+}
+
+// The highest temperature of the board's thermal zones now, in m°C, with its zone's type; -1 if none can be read.
+long hottest_zone_mc(std::string* zone) {
+    long best = -1;
+    std::error_code ec;
+    for (const auto& entry : fs::directory_iterator("/sys/class/thermal", ec)) {
+        if (entry.path().filename().string().rfind("thermal_zone", 0) != 0)
+            continue;
+        std::ifstream temp(entry.path() / "temp"), type(entry.path() / "type");
+        long mc = -1;
+        std::string name;
+        if (temp >> mc && mc > best) {
+            best = mc;
+            std::getline(type, name);
+            *zone = name;
+        }
+    }
+    return best;
 }
 
 // One arm of a pass: its backend, its own contexts, and its tensor of the current image.
@@ -798,6 +839,16 @@ int run_pass(const Args& a) {
     }
 
     long done = 0;
+    std::string hottest = "none";
+    long temp_max_mc = hottest_zone_mc(&hottest);
+    const auto read_temperature = [&] {
+        std::string zone;
+        const long mc = hottest_zone_mc(&zone);
+        if (mc > temp_max_mc) {
+            temp_max_mc = mc;
+            hottest = zone;
+        }
+    };
     double t_decode = 0, t_arms = 0, t_post = 0;
     std::string reason = "none", dump_lines, listed_images;
     std::vector<uint8_t> nv12, again(tensor_bytes), c2(tensor_bytes), prev_b;
@@ -919,6 +970,7 @@ int run_pass(const Args& a) {
             prev_b = B.tensor;
             done++;
             if (done % 100 == 0) {
+                read_temperature();
                 std::printf("m9_accuracy: %ld of %ld images, %.0f s\n", done, n, seconds(started));
                 std::fflush(stdout);
             }
@@ -926,6 +978,8 @@ int run_pass(const Args& a) {
     } catch (const std::exception& e) {  // §4: an invalid pass, kept and repeated from the first frame
         reason = e.what();
     }
+    read_temperature();
+    const long vm_hwm_kb = status_kb("VmHWM"), vm_rss_kb = status_kb("VmRSS");  // before the contexts close
     for (Lane& lane : lanes) {
         const std::pair<FILE*, std::string> tables[] = {
             {lane.md, lane.map_dets}, {lane.mi, lane.map_images}, {lane.pd, lane.pipe_dets}, {lane.pi, lane.pipe_images}};
@@ -985,6 +1039,10 @@ int run_pass(const Args& a) {
         {"decode_s", fmt("%.1f", t_decode)},
         {"arms_s", fmt("%.1f", t_arms)},
         {"post_s", fmt("%.1f", t_post)},
+        {"vm_hwm_kb", std::to_string(vm_hwm_kb)},
+        {"vm_rss_end_kb", std::to_string(vm_rss_kb)},
+        {"temp_max_mc", std::to_string(temp_max_mc)},
+        {"temp_max_zone", hottest},
         {"out", out},
         {"sha256_tensors_tsv", file_sha256(tensors_path)},
         {"sha256_dump_sha256", file_sha256(record + "/dump.sha256")},

@@ -432,6 +432,9 @@ M9_ORDER = {1: ("B", "C"), 2: ("C", "B"), 3: ("B", "C")}  # M9 §4: B->C, C->B, 
 # The session's records must give this value (m9_p_cap_s). n_30 is not in the run rules (M9 §8 step 2): it is
 # computed from this value (m9_n30).
 M9_P_CAP_S = None
+# M9 §5: the amendment of §8 step 4 sets this to True when C's prepare could read the tool's buffer in none of the
+# heaps: m9_acc is then not run, and M9-H2's verdicts are indeterminate (no injection). tools/m9_report.py reads it.
+M9_NO_INJECTION = False
 P_CAP_S = "p_cap_s"  # results/calibration/<UTC>_p_cap_s: the session of tools/m9_calib.sh (M9 §8 step 3)
 P_CAP_S_SETTINGS = {"run_kind": "calibration", "idle_s": "600", "warmup_s": "20", "duration_s": "120"}  # its session.txt
 # M9 §5, §9: after a defect an amendment fixes, m9_s is rerun whole. The amendment names the sessions it
