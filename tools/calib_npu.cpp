@@ -22,7 +22,9 @@
 //                        prereg/M8.md §1, §8 step 2); a55 with run kind calibration or check only
 //   --run-kind KIND      calibration (default, M1-3's), check or m4 (M4 §4); results/<KIND>/ by default.
 //                        neon, v10 and the YOLOv10n model are M4's: run kind check or m4. What an m4
-//                        run may be is in core/run_rules.h (M4 §3.1).
+//                        run may be is in core/run_rules.h (M4 §3.1). M9's YOLOv8s model runs with run kind
+//                        calibration or check (P_cap,s, prereg/M9.md §8 steps 2 and 3): these two kinds do not
+//                        check the model.
 //   --freeze-m4-commit SHA  freeze-m4 commit, "none" before it (default none)
 //   --warmup S, --duration S, --model PATH, --out DIR, --repetition R, --freeze-commit SHA
 //                        as for bench_main
@@ -301,6 +303,7 @@ int main(int argc, char** argv) {
         {"prereg_m4_commit", kPreregM4Commit},
         {"freeze_m4_commit", a["freeze-m4-commit"]},
         {"prereg_m8_commit", kPreregM8Commit},
+        {"prereg_m9_commit", kPreregM9Commit},
         {"run_kind", kind},
         {"model_sha256", model_sha},
         {"decoder", "none (preloaded tensors)"},

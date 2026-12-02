@@ -51,7 +51,7 @@ struct M6Choice {
     bool stagger = false;
     int prep_threads = 2;
     std::string model_path, model_sha;
-    bool other_freeze = false;        // a commit given for freeze-m2, freeze-m4, freeze-m3, freeze-m7 or freeze-m8
+    bool other_freeze = false;        // a commit given for another stage's freeze (M2 to M9)
 };
 
 // The arm of M6 §1 that these options select: B, Bd, Rc, C, By, Cp, Cpf or Ct; empty for anything else.
@@ -83,7 +83,7 @@ struct M7Choice {
     bool stagger = false;
     int prep_threads = 2;
     std::string model_path, model_sha;
-    bool other_freeze = false;        // a commit given for freeze-m2, freeze-m4, freeze-m3, freeze-m6 or freeze-m8
+    bool other_freeze = false;        // a commit given for another stage's freeze (M2 to M9)
 };
 
 // The arm of M7 §1 that these options select: B, Bd, Rc, C (the four cells with the snapshots), Bk, Bdk,
@@ -120,7 +120,7 @@ struct M8Choice {
     int warmup_s = 0, duration_s = 0;
     int prep_threads = 2;
     std::string model_path, model_sha;
-    bool other_freeze = false;        // a commit given for freeze-m2, freeze-m4, freeze-m3, freeze-m6 or freeze-m7
+    bool other_freeze = false;        // a commit given for another stage's freeze (M2 to M9)
 };
 
 // The first rule c breaks, as a message for die(); empty when it breaks none.
@@ -131,3 +131,58 @@ struct M8Choice {
 //     window, K = 2, the YOLOv8n model at its default path, M1's post-processing, no snapshots, no counters, no
 //     timing of rknn_run, and no commit of freeze-m2, freeze-m4, freeze-m3, freeze-m6 or freeze-m7.
 std::string m8_rule_problem(const M8Choice& c);
+
+// M9's rules for bench_main (prereg/M9.md §1, §8 step 2), which it calls with what its command line gave.
+struct M9Choice {
+    std::string kind;                 // the run kind
+    std::string variant;              // --variant
+    PostKind post = PostKind::M1;     // --post
+    std::string cores = "a76";        // --cores
+    bool stagger = false;             // --stagger on
+    bool time_rknn = false;           // --time-rknn on
+    bool snapshot = false;            // --snapshot on
+    bool thread_counters = false;     // --thread-counters on
+    std::string freeze_m9 = "none";   // --freeze-m9-commit
+    // The point, and the options an m9 run leaves at their defaults.
+    int channels = 0;
+    std::string condition;            // main or aux
+    int warmup_s = 0, duration_s = 0;
+    int prep_threads = 2;
+    std::string model_sha;            // SHA-256 of the model file
+    bool other_freeze = false;        // a commit given for freeze-m2, freeze-m4, freeze-m3, freeze-m6, freeze-m7 or
+                                      // freeze-m8
+};
+
+// The first rule c breaks, as a message for die(); empty when it breaks none. yolov8s_sha256 is M9's YOLOv8s
+// model's fixed SHA-256, kYolov8sSha256 of core/report.h in the binaries; "" while it is not fixed.
+//   - freeze-m9's commit is none or a full commit SHA.
+//   - An m9 run names freeze-m9's commit and is B or C with the YOLOv8s model by its fixed SHA-256, on cpu4-7,
+//     unstaggered, at 8 channels at the main condition or at 1 to 5 channels at the auxiliary one, with every
+//     other option at its default: M1's post-processing, 20 s warm-up and a 120 s window, K = 2, no snapshots, no
+//     counters, no timing of rknn_run, and no commit of freeze-m2, freeze-m4, freeze-m3, freeze-m6, freeze-m7 or
+//     freeze-m8. While the model's SHA-256 is not fixed, every m9 run is refused. n_30 is not here: the session
+//     tool takes it from the amendment of M9 §8 step 4.
+std::string m9_rule_problem(const M9Choice& c, const std::string& yolov8s_sha256);
+
+// M9's rules for an accuracy pass (prereg/M9.md §1, §4, §8 step 2 and step 3), which tools/m9_accuracy calls.
+struct M9PassChoice {
+    std::string kind;                 // the run kind: check or m9
+    std::string model_sha;            // SHA-256 of the model file
+    std::string freeze_m9 = "none";   // --freeze-m9-commit
+    bool root = false;                // the tool runs as root
+    bool fixed_clocks = false;        // --fixed-clocks FILE was given
+    long limit = 0;                   // --limit N, the manifest's first N frames; 0 for every frame
+    bool compare_dump = false;        // --compare-dump DIR was given (§1's determinism check)
+    long dump = 0;                    // --dump N: the images whose outputs are dumped
+    bool objects = true;              // the compiled objects whose SHA-256 the header records are there
+};
+
+// The first rule c breaks, as a message; empty when it breaks none.
+//   - The run kind is check or m9, and freeze-m9's commit is none or a full commit SHA.
+//   - A pass of run kind check is for before freeze-m9: no freeze-m9 commit, and the manifest's first frames
+//     only, at most 50 of them (--limit 1..50, M9 §8 step 3).
+//   - A pass of run kind m9 has YOLOv8n's model or M9's YOLOv8s by SHA-256, freeze-m9's commit, runs as root with
+//     fixed clocks over every frame, with --compare-dump (the dump of §8 step 3's trial) and --dump of at least
+//     50, and from the repository's build. While the YOLOv8s model's SHA-256 is not fixed, only YOLOv8n's pass
+//     is accepted.
+std::string m9_pass_rule_problem(const M9PassChoice& c, const std::string& yolov8s_sha256);

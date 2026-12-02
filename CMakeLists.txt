@@ -167,6 +167,13 @@ target_link_libraries(m4_accuracy PRIVATE m4map core)
 target_compile_definitions(m4_accuracy PRIVATE
     CODE_COMMIT="${CODE_COMMIT}" LATEST_AMENDMENT="${LATEST_AMENDMENT}")
 
+# M9's accuracy tool (prereg/M9.md §1 "m9_acc", §8 step 2): the injected frame, the pipeline's backends B, C and
+# R, and M4's mAP rules.
+add_executable(m9_accuracy tools/m9_accuracy.cpp)
+target_link_libraries(m9_accuracy PRIVATE m4map core)
+target_compile_definitions(m9_accuracy PRIVATE
+    CODE_COMMIT="${CODE_COMMIT}" LATEST_AMENDMENT="${LATEST_AMENDMENT}")
+
 # M6's checks (prereg/M6.md §8 step 3). m6_arms_dump also builds against freeze-m3's code, without the new
 # arms: there CMake has no core_by, and M6_OLD_ARMS_ONLY leaves Rc out.
 add_executable(m6_arms_dump tools/m6_arms_dump.cpp)
@@ -200,4 +207,4 @@ add_executable(test_core tests/test_core.cpp)
 target_link_libraries(test_core PRIVATE m4map core)
 
 set_target_properties(bench_main spike_fd_chain compare_prepare rga_probe rga_kernel inputs_set_probe
-    equivalence_dump dump_tensor calib_npu demo_detect bdirect_check output_probe first_runs_probe post_probe m2_equivalence m4_probe m4_accuracy m6_arms_dump m6_by_check m7_idle_snapshot m7_cpu0_check m7_output_probe test_core PROPERTIES BUILD_RPATH ${FFMPEG_PREFIX}/lib)
+    equivalence_dump dump_tensor calib_npu demo_detect bdirect_check output_probe first_runs_probe post_probe m2_equivalence m4_probe m4_accuracy m9_accuracy m6_arms_dump m6_by_check m7_idle_snapshot m7_cpu0_check m7_output_probe test_core PROPERTIES BUILD_RPATH ${FFMPEG_PREFIX}/lib)

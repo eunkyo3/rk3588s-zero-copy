@@ -31,9 +31,17 @@ constexpr const char* kPreregM6Commit = "5a17d375d9aab77a302ec2295df886ee1257f3f
 constexpr const char* kPreregM7Commit = "c40d1a05eadb5b9bb5ed93c592e3d339ca1aa2fb";
 // Tag prereg-m8 (Release created_at 2026-11-30T00:58:47Z, docs/notes/env.md).
 constexpr const char* kPreregM8Commit = "c1d82c3405ebf4cf3dc59d2e729729035ec920d1";
+// Tag prereg-m9 (Release created_at 2026-12-02T05:48:40Z, docs/notes/env.md).
+constexpr const char* kPreregM9Commit = "8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d";
 // M4's two INT8 models (prereg/M4.md §1, models/README.md): every m4 run checks its model file.
 constexpr const char* kYolov8nSha256 = "04a76611a785802b08703192455994e07bbfe4531821ae7ed35faf78fe1ec1ee";
 constexpr const char* kYolov10nSha256 = "6a6442e1addbd1f08dbdb0772aeea1a992233b4f1db3bd451d20823522246f81";
+// M9's larger model, YOLOv8s INT8 (prereg/M9.md §1, models/README.md). The conversion is made once in stage 2
+// (M9 §8 step 2), and the commit that records it puts the file's SHA-256 here; the amendment of §8 step 4 fixes
+// it. It is empty until then, and while it is empty nothing of run kind m9 is accepted with YOLOv8s: bench_main
+// refuses every m9 run, and the accuracy tool every m9 pass that is not YOLOv8n's (core/run_rules.h).
+// tools/stream_session.py and tools/m9_calib.sh read this line.
+constexpr const char* kYolov8sSha256 = "";
 // The compiled objects of the pipeline's post-processings, relative to the repository: M1's and arm
 // Cp's (M2 §4), then yolov10_post and the shared choice (M4 §8). The check tools, bench_main and
 // calib_npu link the same ones from libcore.
