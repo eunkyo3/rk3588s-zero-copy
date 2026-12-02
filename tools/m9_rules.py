@@ -7,6 +7,7 @@ and tools/m9_report.py (the report, standard library only) both call these.
   - h2_unmet: which of the practical adoption's conditions do not hold, by name, for the report's note on what
     decided an indeterminate verdict.
   - audit_trigger: §5's check that results trigger: with YOLOv8n, AP_B below 15.0 or |AP_C − AP_B| above 5.
+  - points: a difference of two of COCOeval's values in percentage points, as the evaluation writes it.
 Differences are in percentage points, unrounded. A threshold met exactly counts as met (§2, A17's reading).
 Standard library only.
 """
@@ -16,6 +17,14 @@ MARGIN = -0.5  # §2: D and the difference at the pipeline's settings, in percen
 FOLD_LIMIT = -1.0  # §2: each fold's difference
 AUDIT_AP_B = Fraction(15)  # §5: AP_B below it, in percent
 AUDIT_D = Fraction(5)  # §5: |AP_C − AP_B| above it, in percentage points
+
+
+def points(x, y):
+    """§2, §3: x − y in percentage points, "each AP ... × 100, unrounded": (x − y) × 100 computed exactly on the two
+    values as COCOeval gives them (doubles, each an exact rational), then the nearest double. In floating point
+    (x − y) × 100 and x × 100 − y × 100 can differ in the last digit and fall on either side of a threshold (0.3
+    and 0.305: −0.5000000000000004 and −0.5); the exact difference has one value, and one rounding."""
+    return float((Fraction(float(x)) - Fraction(float(y))) * 100)
 
 
 def h2_unmet(d, d_pipeline, d_folds, name="C"):

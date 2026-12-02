@@ -1350,6 +1350,51 @@ def m9_pass_identity(header, model, root=None):
     return unset, wrong
 
 
+def m9_pass_code_problem(header, root=None, git=None):
+    """M9 §8 step 2 ("with freeze-m9's commit"), §9: why the code of a pass of m9_acc is not the frozen code, or
+    None. header: the pass's (pass.csv's, pass_started.csv's, or its detections', which carry it). Its code_commit,
+    the commit the board's tool was built at, must be a full commit, 40 hex digits (a build of a tree with local
+    changes says so, and is not one), and src/, tools/, tests/ and CMakeLists.txt at that commit must equal those
+    at the commit of the stage whose code M9's runs and passes use (M9_CODE_TAG: freeze-m9, or the amendment's
+    Release that it names; docs/notes/env.md): `git diff --quiet` between the two commits, in the repository root
+    (the working directory unless given), with pathspecs from the repository's top. The header's freeze_m9_commit
+    is only what the operator passed to the tool. What cannot be shown is a problem, with its reason, never a
+    pass: no row for the stage yet, a commit this repository does not have, no git. git(args) -> (exit code,
+    output) stands in for git in tests."""
+    root = Path(root or ".")
+    commit = header.get("code_commit") or ""
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        return (f"its code_commit is {commit!r}, not a full commit: the pass's code cannot be shown to be "
+                f"{M9_CODE_TAG}'s (M9 §9)")
+    try:
+        text = (root / ENV_MD).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as e:
+        return f"cannot read {ENV_MD}: {e!r}: the pass's code cannot be compared with {M9_CODE_TAG}'s (M9 §9)"
+    frozen = registration_rows(text).get(M9_CODE_TAG, ("none", None))[0]
+    if frozen == "none":
+        return f"{ENV_MD} has no row for {M9_CODE_TAG}, whose code a pass of run kind m9 uses (M9 §9)"
+
+    def run(args):
+        top = root.resolve().as_posix()
+        try:
+            r = subprocess.run(["git", "-C", top, "-c", f"safe.directory={top}", *args], capture_output=True,
+                               text=True)
+        except OSError as e:
+            return None, repr(e)
+        return r.returncode, (r.stdout + r.stderr).strip()
+
+    code, said = (git or run)(["diff", "--quiet", commit, frozen, "--", *(f":(top){p}" for p in M9_CODE_PATHS)])
+    if code == 0:
+        return None
+    paths = ", ".join(M9_CODE_PATHS)
+    if code == 1:
+        return (f"its code ({commit}) differs from {M9_CODE_TAG}'s ({frozen}) in {paths}: not a pass of the frozen "
+                "code (M9 §9)")
+    last = said.splitlines()[-1] if said else "no output"
+    return (f"git cannot compare its code ({commit}) with {M9_CODE_TAG}'s ({frozen}) in {paths} ({last}): the pass's "
+            "code cannot be shown to be the frozen code (M9 §9)")
+
+
 def p_cap_s_of(session):
     """M9 §3, §8 step 3: P_cap,s of a session of tools/m9_calib.sh, as (value, runs): the median inferences per
     second of its valid --with-post runs on 3 cores as a Fraction, or "missing" when none is valid (M9 §5); runs:

@@ -10,6 +10,9 @@ Usage: python3 tests/test_m9.py
 import datetime as dt
 import io
 import json
+import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import types
@@ -41,6 +44,17 @@ def report_h(root, sha):
                                 f'constexpr const char* kYolov8sSha256 = "{sha}";\n', encoding="utf-8")
 
 
+def calib_samples(run, loads, warmup=2, window=3):
+    """A run's samples.csv as tools/calib_npu writes it: the header's warmup_s and duration_s, and one row per second
+    with the three cores' loads, which are loads inside the window and 0 outside (rows warmup − 1 to warmup + window
+    − 1 are the window's, tools/m8_report.py's window_samples)."""
+    rows = [f"{t}.000," + ",".join(str(v if warmup - 1 <= t - 1 < warmup + window else 0) for v in loads)
+            for t in range(1, warmup + window + 3)]
+    (Path(run) / "samples.csv").write_text(f"# warmup_s: {warmup}\n# duration_s: {window}\n"
+                                           "t_s,npu_load0,npu_load1,npu_load2\n" + "\n".join(rows) + "\n",
+                                           encoding="utf-8")
+
+
 def p_cap_session(root, values, name=P_CAP_NAME, settings=None, repeats=()):
     """A session of tools/m9_calib.sh under root (results/calibration): values: per repetition, the inferences per
     second of its --with-post run as text, or None for a run invalid twice; repeats: the repetitions whose first
@@ -63,6 +77,7 @@ def p_cap_session(root, values, name=P_CAP_NAME, settings=None, repeats=()):
                 (d / run / "summary.csv").write_text(
                     f"# start_time_utc: 2026-12-05T00:{10 + rep}:00Z\n# run_kind: calibration\nkey,value\n"
                     f"inferences_per_s,{value}\n", encoding="utf-8")
+                calib_samples(d / run, (80, 81, 82))
         raw = f"npu_raw_s_1c_r{rep}"
         rows.append(dict(repetition=rep, measurement="npu_raw", cores=1, cpus="a76", attempt=1, dir=raw, exit=0,
                          gate_soc_mc=40000, start_utc=f"2026-12-05T00:{10 + rep}:40Z",
@@ -70,6 +85,7 @@ def p_cap_session(root, values, name=P_CAP_NAME, settings=None, repeats=()):
         (d / raw).mkdir()
         (d / raw / "summary.csv").write_text("# run_kind: calibration\nkey,value\ninferences_per_s,36.6000\n",
                                              encoding="utf-8")
+        calib_samples(d / raw, (94, 0, 0))
     write_tsv(d / "runs.tsv", rows, ("repetition", "measurement", "cores", "cpus", "attempt", "dir", "exit",
                                      "gate_soc_mc", "start_utc", "end_utc"))
     return d
@@ -308,6 +324,82 @@ class Fixed(unittest.TestCase):
                 self.assertEqual(ss.m9_pass_identity(good, "yolov8n", t), (["frame_heap", "c_twice"], []))
             report_h(t, "")
             self.assertEqual(ss.m9_pass_identity(good, "yolov8s", t)[0], ["model_sha256"])
+
+    def env_md(self, root, rows):
+        path = Path(root) / ss.ENV_MD
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("## Registration\n\n| Stage | Commit | created_at |\n|---|---|---|\n" + "".join(
+            f"| `{tag}` | `{commit}` | 2026-12-05T00:00:00Z |\n" for tag, commit in rows), encoding="utf-8")
+
+    def test_a_pass_s_code_is_the_frozen_code(self):
+        # §8 step 2, §9: the board's build, by its commit, against freeze-m9's code; what cannot be shown is refused
+        built, asked = "b" * 40, []
+
+        def git(code, said=""):
+            def run(args):
+                asked.append(args)
+                return code, said
+            return run
+
+        with tempfile.TemporaryDirectory() as t:
+            self.assertIn("cannot read docs/notes/env.md", ss.m9_pass_code_problem({"code_commit": built}, t, git(0)))
+            self.env_md(t, [("freeze-m8", "8" * 40)])
+            self.assertIn("has no row for freeze-m9", ss.m9_pass_code_problem({"code_commit": built}, t, git(0)))
+            self.assertEqual(asked, [])  # nothing to compare with yet
+            self.env_md(t, [("freeze-m9", F9), ("amend-A21", "a" * 40)])
+            self.assertIsNone(ss.m9_pass_code_problem({"code_commit": built}, t, git(0)))
+            self.assertEqual(asked, [["diff", "--quiet", built, F9, "--", ":(top)src", ":(top)tools", ":(top)tests",
+                                      ":(top)CMakeLists.txt"]])
+            self.assertIsNone(ss.m9_pass_code_problem({"code_commit": F9}, t, git(0)))  # the tag's own commit
+            problem = ss.m9_pass_code_problem({"code_commit": built}, t, git(1))
+            self.assertIn(f"its code ({built}) differs from freeze-m9's ({F9}) in src, tools, tests, CMakeLists.txt",
+                          problem)
+            for code, said in ((128, "fatal: bad object " + built), (None, "FileNotFoundError(2, 'git')"), (129, "")):
+                problem = ss.m9_pass_code_problem({"code_commit": built}, t, git(code, said))
+                self.assertIn("git cannot compare its code", problem, code)  # unknown commit, no git: never a pass
+                self.assertIn(said.splitlines()[-1] if said else "no output", problem)
+            asked.clear()
+            for commit in (built[:12], built + "-dirty", "unknown", "", None):
+                header = {} if commit is None else {"code_commit": commit}
+                self.assertIn("not a full commit", ss.m9_pass_code_problem(header, t, git(0)), commit)
+            self.assertEqual(asked, [])  # git is not asked about what is not a commit
+            with mock.patch.object(ss, "M9_CODE_TAG", "amend-A21"):  # after an amendment that changes the code
+                self.assertIsNone(ss.m9_pass_code_problem({"code_commit": built}, t, git(0)))
+                self.assertEqual(asked[-1][2:4], [built, "a" * 40])
+
+    @unittest.skipUnless(shutil.which("git"), "needs git")
+    def test_a_pass_s_code_by_git(self):
+        with tempfile.TemporaryDirectory() as t, tempfile.TemporaryDirectory() as elsewhere:
+            root = Path(t)
+
+            def git(*args):
+                return subprocess.run(["git", "-C", t, "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+                                      capture_output=True, text=True, check=True).stdout.strip()
+
+            def commit(rel, text):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(text, encoding="utf-8")
+                git("add", "-A")
+                git("commit", "-q", "-m", rel)
+                return git("rev-parse", "HEAD")
+
+            git("init", "-q")
+            for rel in ("tools/a.py", "tests/test_a.py", "CMakeLists.txt"):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text("x\n", encoding="utf-8")
+            frozen = commit("src/core/a.cpp", "int a;\n")
+            self.env_md(t, [("freeze-m9", frozen)])
+            later = commit(ss.ENV_MD, (root / ss.ENV_MD).read_text(encoding="utf-8") + "\nits row\n")  # the env row
+            changed = commit("src/core/a.cpp", "int b;\n")
+            cwd = Path.cwd()
+            os.chdir(elsewhere)  # whatever the working directory
+            try:
+                self.assertIsNone(ss.m9_pass_code_problem({"code_commit": frozen}, t))
+                self.assertIsNone(ss.m9_pass_code_problem({"code_commit": later}, t))  # the same code, a later commit
+                self.assertIn("differs from freeze-m9's", ss.m9_pass_code_problem({"code_commit": changed}, t))
+                self.assertIn("git cannot compare", ss.m9_pass_code_problem({"code_commit": "0" * 40}, t))
+            finally:
+                os.chdir(cwd)
 
     def test_a_pass_s_record_name(self):
         self.assertEqual(ss.m9_pass_model("20261207T010000Z_m9_pass_yolov8n"), "yolov8n")

@@ -15,7 +15,9 @@ the k-th smallest category id of instances_val2017.json).
 Evaluation: pycocotools' COCOeval, iouType bbox, default parameters, over all 5,000 images, and over each of the
 five folds (fold k holds the images whose index in the manifest, counted from 0, is k mod 5; params.imgIds).
 Writes <record>/m9_eval.csv: per arm, rule and subset the 12 stats of COCOeval, unrounded (%.17g), and the
-differences of every arm against b in percentage points, also unrounded: D of §2 is diff_c_map_all_ap.
+differences of every arm against b in percentage points, also unrounded: D of §2 is diff_c_map_all_ap. A
+difference is computed exactly from the two unrounded values and written as the nearest double
+(tools/m9_rules.py's points), the bootstrap's D and its resamples' too.
 
 With --bootstrap it computes §3's descriptive interval of D instead (map rule, c against b): a paired bootstrap
 over images, 2,000 resamples, each numpy.random.default_rng(20261202).integers(0, 5000, 5000) in order. The k-th
@@ -34,6 +36,10 @@ What it evaluates (§8 step 3: no detection from an M9 frame is evaluated agains
   - a model's detections (model_sha256 is a SHA-256) only in a run of kind m9, which tools/eval/pc_run.py starts
     only after freeze-m9 and from freeze-m9's code, and only a pass of kind m9
       - whose header and whose run's pc.json both give freeze-m9's commit as docs/notes/env.md has it,
+      - whose code is the frozen code: the commit its header names as the board's build's (code_commit) is a full
+        commit whose src/, tools/, tests/ and CMakeLists.txt equal those of freeze-m9's commit, by git in the
+        repository (stream_session.m9_pass_code_problem; the evaluation image has git, and tools/eval/pc_run.py
+        mounts the repository with its .git); what git cannot compare is refused,
       - whose record is named <UTC>_m9_pass_<model> and is not one an amendment superseded
         (stream_session.M9_PASS_SUPERSEDED), with that model's SHA-256 and with every value the
         amendment of §8 step 4 fixed (tools/m9_fixed.py: the manifest, the heap and the descriptor of the injected
@@ -186,6 +192,9 @@ def what_may_run(pc, det_header, arm, rule, ids, manifest, gt_ids, record, files
     if wrong:
         raise InputError(f"{name} is not the pass with {model} as the amendment of M9 §8 step 4 fixed it, a defect "
                          f"(M9 §5): {'; '.join(wrong)}")
+    code = ss.m9_pass_code_problem(det_header, repo or REPO)
+    if code:
+        raise InputError(f"{name} is not a pass of the frozen code (M9 §8 step 2, §9): {code}")
     if record.get("valid") != "1":
         raise InputError(f"the pass's record results/m9/{det_header.get('record')}/pass.csv does not say valid,1")
     keys = (f"sha256_{arm}_{rule}_detections_tsv", f"sha256_{arm}_{rule}_images_tsv")
@@ -318,7 +327,7 @@ def bootstrap(aps, cats_b, cats_c, rec_thrs, n_images, resamples=None, seed=None
     values = []
     for _ in range(resamples):
         idx = rng.integers(0, n_images, n_images)
-        values.append((resample_ap(cats_c, idx, rec_thrs) - resample_ap(cats_b, idx, rec_thrs)) * 100)
+        values.append(m9_rules.points(resample_ap(cats_c, idx, rec_thrs), resample_ap(cats_b, idx, rec_thrs)))
     return True, values
 
 
@@ -405,7 +414,7 @@ def main(argv):
                   file=sys.stderr)
             return 2
         lo, hi = np.percentile(np.array(values), [2.5, 97.5])
-        rows = [("images", len(ids)), ("ap_b", g17(ap_b)), ("ap_c", g17(ap_c)), ("d", g17((ap_c - ap_b) * 100)),
+        rows = [("images", len(ids)), ("ap_b", g17(ap_b)), ("ap_c", g17(ap_c)), ("d", g17(m9_rules.points(ap_c, ap_b))),
                 ("seed", SEED), ("resamples", RESAMPLES), ("identity_check", 1),
                 ("d_interval_low", g17(float(lo))), ("d_interval_high", g17(float(hi))),
                 ("d_resamples_mean", g17(float(np.mean(values)))),
@@ -431,7 +440,7 @@ def main(argv):
     for arm in arms[1:]:  # every arm against b, in percentage points (§3)
         for rule in RULES:
             for name, _ in named:
-                rows += [(f"diff_{arm}_{rule}_{name}_{k}", g17((x - y) * 100)) for k, x, y in
+                rows += [(f"diff_{arm}_{rule}_{name}_{k}", g17(m9_rules.points(x, y))) for k, x, y in
                          zip(mc.STATS, stats[arm, rule, name], stats["b", rule, name])]
     print(write_csv(record / "m9_eval.csv", header, rows), end="")
     return 0

@@ -262,9 +262,14 @@ class Report(unittest.TestCase):
         self.fixed = mock.patch.multiple(ss, M9_P_CAP_S=(P_CAP_NAME, "100.1000"), M9_NO_INJECTION=False,
                                          M9_NO_MODEL=None, **FIXED)  # whatever tools/m9_fixed.py holds by now
         self.fixed.start()
+        self.not_frozen = {}  # {code_commit: why a pass built at it is not of the frozen code}; any other one is
+        self.code = mock.patch.object(ss, "m9_pass_code_problem",
+                                      lambda header, root=None, git=None: self.not_frozen.get(header.get("code_commit")))
+        self.code.start()
         (self.root / "results/m9").mkdir(parents=True)
 
     def tearDown(self):
+        self.code.stop()
         self.fixed.stop()
         self.tmp.cleanup()
 
@@ -279,7 +284,7 @@ class Report(unittest.TestCase):
         d.mkdir(parents=True)
         stamp = name[:16]
         head = {"start_time_utc": f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]}T{stamp[9:11]}:{stamp[11:13]}:{stamp[13:15]}Z",
-                "run_kind": kind, "model": model, "c_twice": "yes" if c_twice else "no",
+                "run_kind": kind, "model": model, "c_twice": "yes" if c_twice else "no", "code_commit": COMMIT,
                 "model_sha256": ss.YOLOV8N_SHA256 if model == "yolov8n" else V8S, "manifest_sha256": MANIFEST,
                 "frame_heap": HEAP, "frame_descriptor": DESCRIPTOR, "compare_dump_sha256": DUMPS[model], **header}
         keyed(d / "outputs.csv", head, {})
@@ -331,6 +336,22 @@ class Report(unittest.TestCase):
         self.assertIn("P_cap,s = 100.1000 inferences per second", text)
         self.assertIn("n_30 = 2", text)
         self.assertIn("| `p_cap_s_3c_r1` | p_cap | 3 | 1 | 0 | 100.1000 |", text)
+        # the NPU's load from each run's samples.csv over its window, per core, and the mean for a run on 3 cores
+        self.assertIn("| `p_cap_s_3c_r1` | p_cap | 3 | 1 | 0 | 100.1000 | – | – | – | 80.0 / 81.0 / 82.0 (mean 81.00) |",
+                      text)
+        self.assertIn("| `npu_raw_s_1c_r1` | npu_raw | 1 | 1 | 0 | 36.6000 | – | – | – | 94.0 / 0.0 / 0.0 |", text)
+        self.assertNotIn("None", text)
+
+    def test_the_npu_s_load_of_a_calibration_run(self):
+        run = self.root / "results/calibration" / P_CAP_NAME / "p_cap_s_3c_r1"
+        self.assertEqual(m9r.calib_loads(run, "3"), "80.0 / 81.0 / 82.0 (mean 81.00)")
+        self.assertEqual(m9r.calib_loads(run, 1), "80.0 / 81.0 / 82.0")  # the mean only for a run on all three
+        (run / "samples.csv").unlink()
+        self.assertEqual(m9r.calib_loads(run, "3"), "")  # no samples: nothing, and no "None"
+        (run / "samples.csv").write_text("# warmup_s: 2\n# duration_s: 3\nt_s,npu_load0,npu_load1,npu_load2\n",
+                                         encoding="utf-8")
+        self.assertEqual(m9r.calib_loads(run, "3"), "")  # no sample in the window
+        self.assertIn("| `p_cap_s_3c_r1` | p_cap | 3 | 1 | 0 | 100.1000 | – | – | – |  |", self.report())
 
     def test_the_sweep_and_m9_h1(self):
         write_m9_session(self.root / "results/m9/20261206T040000Z_m9_s", plan_runs(Fraction("100.1")),
@@ -506,6 +527,52 @@ class Report(unittest.TestCase):
                               "defect, §5) | no verdict: not the registered pass (a defect, §5) |", text)
                 self.root = old
 
+    def test_a_pass_that_is_not_of_the_frozen_code_gives_no_verdict(self):
+        # §8 step 2, §9: the board's build must be freeze-m9's code, whatever commit the operator passed to the tool
+        other = "0d" * 20
+        why = f"its code ({other}) differs from freeze-m9's ({'f9' * 20}) in src, tools, tests, CMakeLists.txt"
+        self.not_frozen[other] = why
+        self.write_pass("yolov8n", PASS_N, code_commit=other)
+        self.write_eval("yolov8n", PASS_N, eval_rows())
+        a = m9r.acc_collect(self.root, "yolov8n")
+        self.assertEqual((a["status"], a["valid"]), ("not the registered pass", None))  # and not an invalid pass
+        self.assertEqual(a["attempts"][0]["role"], "not the registered pass: a defect (§5)")
+        self.assertEqual(a["blocked"]["text"], f"`{PASS_N}` is not a pass of the frozen code (§8 step 2, §9): {why}")
+        text = self.report()
+        self.assertIn("| M9-H2 | pass: not the registered pass | no verdict: not the registered pass (a defect, §5) | "
+                      "no verdict: not the registered pass (a defect, §5) |", text)
+        self.assertIn(why, text[text.index("## Every pass"):])  # the pass's row says why
+        # a later pass of the frozen code does not count until an amendment supersedes the first
+        later = "20261207T050000Z_m9_pass_yolov8n"
+        self.write_pass("yolov8n", later)
+        self.assertEqual(self.roles(), ("not the registered pass", [
+            "not the registered pass: a defect (§5)", "after the pass was not the registered pass: does not count"]))
+        with mock.patch.object(ss, "M9_PASS_SUPERSEDED", (PASS_N,)):
+            self.assertEqual(self.roles(), ("valid", ["superseded (§5, §9): does not count", "the valid pass"]))
+
+    def test_a_pass_with_another_value_and_other_code_names_both(self):
+        other = "0d" * 20
+        self.not_frozen[other] = "git cannot compare its code"
+        self.write_pass("yolov8n", PASS_N, code_commit=other, frame_heap="cma")
+        a = m9r.acc_collect(self.root, "yolov8n")
+        self.assertIn("its frame_heap is 'cma'", a["blocked"]["text"])
+        self.assertIn("is not a pass of the frozen code (§8 step 2, §9): git cannot compare its code",
+                      a["blocked"]["text"])
+
+    def test_the_code_is_asked_of_git_in_the_repository(self):
+        # the function itself (tests/test_m9.py has its cases): a fixture's commit is not one git knows, and the
+        # repository's env.md has no row here, so nothing shows the pass's code to be the frozen one
+        self.code.stop()
+        try:
+            self.write_pass("yolov8n", PASS_N)
+            a = m9r.acc_collect(self.root, "yolov8n")
+            self.assertEqual(a["status"], "not the registered pass")
+            self.assertIn("cannot read docs/notes/env.md", a["blocked"]["text"])
+            self.write_pass("yolov8n", "20261207T050000Z_m9_pass_yolov8n", kind="check")  # not asked of a check
+            self.assertIsNone(m9r.acc_collect(self.root, "yolov8n")["attempts"][1]["code"])
+        finally:
+            self.code.start()
+
     def test_a_pass_named_for_another_model(self):
         # the model is the one in the record's name: YOLOv8s's pass under YOLOv8n's name gives no verdict of M9-H2
         self.write_pass("yolov8n", PASS_N, model_sha256=V8S, compare_dump_sha256=DUMPS["yolov8s"])
@@ -533,6 +600,17 @@ class Report(unittest.TestCase):
                                ("0.2", "5.0", False), ("0.2", "-5.001", True), ("0.2", "5.0000000000000009", True),
                                ("0.1", "9", True)):
             self.assertEqual(m9_rules.audit_trigger(ap_b, d)[0], fired, (ap_b, d))
+        # what the evaluation can write at the boundary: it writes doubles with %.17g, and no double is 0.15. The
+        # nearest one is below it and is written 0.14999999999999999, which is below 15.0 and fires; the next one up
+        # is written 0.15000000000000002 and does not. The decimal "0.15" above is exact and unreachable.
+        self.assertEqual("%.17g" % 0.15, "0.14999999999999999")
+        self.assertLess(Fraction(0.15), Fraction(15, 100))
+        self.assertEqual(m9_rules.audit_trigger("%.17g" % 0.15, "0.1")[:2], (True, Fraction("14.999999999999999")))
+        self.assertEqual("%.17g" % 0.15000000000000002, "0.15000000000000002")
+        self.assertFalse(m9_rules.audit_trigger("%.17g" % 0.15000000000000002, "0.1")[0])
+        self.assertEqual("%.17g" % 5.000000000000001, "5.0000000000000009")  # the first double above 5
+        self.assertTrue(m9_rules.audit_trigger("0.2", "%.17g" % -5.000000000000001)[0])
+        self.assertFalse(m9_rules.audit_trigger("0.2", "%.17g" % 5.0)[0])
         self.assertEqual(m9_rules.audit_trigger("0.2", "-3.5")[1:], (Fraction(20), Fraction(7, 2)))
         self.write_pass("yolov8n", PASS_N)
         self.write_eval("yolov8n", PASS_N, {**eval_rows(d=-0.12), "b_map_all_ap": "0.14999", "c_map_all_ap": "0.14879"})

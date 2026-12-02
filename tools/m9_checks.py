@@ -24,7 +24,10 @@ Records, each the latest of its name (<UTC>_<name>) in results/check/ unless sai
   m9_frames            tools/m9_prep.py on the PC: the manifest and its 5,000 frames, every check passed.
   m9_frames_check      tools/m9_prep_check.py on the PC: (a), (b) and the fill of (c) on the first 50 images.
   m9_decode            the board's `m9_accuracy decode`: all 5,000 PNGs decode to the manifest's bytes.
-  m9_inject            the board's `m9_accuracy inject`: "The injection" on 10 decoded frames, judged as §5 says.
+  m9_inject            the board's `m9_accuracy inject`: "The injection" on 10 decoded frames, judged as §5 says,
+                       (i) and (ii) over the 10 frames as §5 (ii)'s means are. Its heap is system-uncached-dma32
+                       (§1), or one further down §5's order with, for each heap before it, an earlier m9_inject
+                       record in that heap that did not complete (RGA refused its buffer).
   m9_trial_yolov8n, m9_trial_yolov8s
                        "The tool's trial": one run of the pass tool on the first 50 frames with each model and all
                        three arms, valid, with the guard's limit of 10; its dump.sha256 is what the passes'
@@ -60,16 +63,26 @@ twice, and each trial's dump. "fixed_values_unset" lists those not set yet, and 
 every check passed and none is unset.
 No detection from an M9 frame is evaluated against labels before freeze-m9: a results/check record with an
 m9_eval.csv or m9_bootstrap.csv of a model's detections is a failure, and every run of the accuracy tool with a model
-is listed.
+is listed: a record with a pass.csv, and one with a pass_started.csv and none, a run that started and did not end.
 Every record must name prereg-m9 (prereg_m9_commit, prereg-m9's commit) and be of its run kind (check; calibration for
-P_cap,s). The board's records must come from one build, which means: each names the same commit, a full commit and
-not "-dirty", and at that commit src/, tools/, tests/ and CMakeLists.txt equal those of the checkout this tool runs
-in, as its files are now, with no untracked file among them, one file apart: tools/m9_fixed.py, which holds only
-the amendment's values (tests/test_m9.py checks that it holds nothing else). So the C++ objects, the session tool and
-every other tool are those of the records, and the judge can be run again, as it must be, after the amendment has
-put its values in that file. P_cap,s is measured with that build, last. The PC's records name their own commits,
-whose frame tools must equal the checkout's (for the tests in the evaluation image: all of tools/ and tests/, that
-one file apart). The order of §8 step 3 is checked on the records' start times.
+P_cap,s). The board's records must come from one build. The build is what the board compiled and ran: the sources of
+CMakeLists.txt's targets, the session tool with the modules it imports, and the checks' scripts. So each board record
+names the same commit, a full commit and not "-dirty", and at that commit src/, tools/, tests/ and CMakeLists.txt
+equal those of the checkout this tool runs in, as its files are now, with no untracked file among them, apart from
+the files that no board record runs: tools/m9_fixed.py, which holds only the amendment's values (tests/test_m9.py
+checks that it holds nothing else), and PC_ONLY below, the PC's tools (this judge, the report, the rule, the
+evaluation, the frame tools, the model check, the tests in the image, the order check, tools/eval/) and the Python
+tests; tests/test_m9_checks.py checks that nothing the board runs for M9 imports or calls one of them. A later fix to
+one of those changes no board record. M9 §9 has the measurements that a change affects redone, and §5 has P_cap,s
+measured once, and again only if a change affects it: a judge that asked for every board record again after a fix
+to itself would ask for what §5 rules out. The row pc_only_files_changed_since_the_records lists the files of PC_ONLY
+that differ between the records' commit and the checkout, for the amendment to name. So the C++ objects, the session
+tool and the checks' scripts are those of the records, and the judge can be run again, as it must be, after the
+amendment has put its values in tools/m9_fixed.py. P_cap,s is measured with that build, last. The PC's records name
+their own commits and must come from a clean tree (code_status clean: a run with tools/eval/pc_run.py's
+--allow-dirty is not one of the checks); their frame tools must equal the checkout's (for the tests in the
+evaluation image: all of tools/ and tests/, tools/m9_fixed.py apart). Git is asked in this file's repository,
+whatever the working directory. The order of §8 step 3 is checked on the records' start times.
 It runs where tools/m8_checks.py runs (numpy for the default path's comparison).
 
 Usage, from the repository: python3 tools/m9_checks.py [--results DIR] [--out FILE] [--run-tests]
@@ -90,6 +103,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import m2_checks  # noqa: E402  (the default path's comparison with M1's run)
 import m6_checks  # noqa: E402  (latest, keyed_csv, commit_problems)
 import m8_report as m8r  # noqa: E402  (M8's tables)
+import m9_report as m9r  # noqa: E402  (the NPU's load of a run of calib_npu, as the report prints it)
 import stream_session as ss  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -111,6 +125,13 @@ P_CAP_RUNS = 3
 SCHEDULE = (("B", 1), ("C", 1), ("C", 2), ("B", 2), ("B", 3), ("C", 3))  # M9 §4: B->C, C->B, B->C, as M9.md writes it
 PC_TOOLS = ("tools/m9_prep.py", "tools/m9_prep_check.py", "tools/m4_prep.py")  # what the frames' PC records ran
 PC_TEST_PATHS = ("tools", "tests")  # what the tests in the evaluation image ran
+# The files under the registered paths that no board record runs (the module's docstring, "one build"): the PC's
+# tools and the Python tests. Each is a file, a directory with everything under it, or a glob of one directory's
+# files. tests/test_m9_checks.py checks that nothing the board runs for M9 imports or calls one of them.
+PC_ONLY = ("tools/m9_checks.py", "tools/m9_report.py", "tools/m9_rules.py", "tools/m9_coco.py", "tools/m9_prep.py",
+           "tools/m9_prep_check.py", "tools/m9_model_check.py", "tools/m9_image_tests.py",
+           "tools/check_prereg_order.py", "tools/eval", "tests/*.py")
+HEAPS = ("system-uncached-dma32", "system-dma32", "cma")  # M9 §1, §5: the injected frame's heap, in §5's order
 TRIALS = ss.M9_MODELS
 GUARD_MAE = "10"  # §4: the guard's limit, as the accuracy tool's header writes it (%.17g)
 IMAGE_TEST_MODULES = ("test_m9_prep", "test_m9_coco", "test_m4_prep", "test_m4_coco")  # tools/m9_image_tests.py
@@ -136,6 +157,36 @@ def named(header, where, kind="check"):
     if header.get("run_kind") != kind:
         problems.append(f"{where} is of run kind {header.get('run_kind')!r}, not {kind}")
     return problems
+
+
+def pc_clean(header, where):
+    """Why a record of tools/eval/pc_run.py is not from a clean tree ([] if it is): its code_status must be clean. A
+    run with --allow-dirty, from tracked files that differ from the commit the record names or with untracked files
+    under tools/ or tests/, is for development and is not one of the checks."""
+    status = header.get("code_status")
+    return [] if status == "clean" else [f"{where}: the PC's code was {status!r}, not clean (a run from a tree that "
+                                         "differs from its commit is not one of the checks)"]
+
+
+def heap_problems(check_dir, record, heap):
+    """M9 §1, §5: why the injection check's heap is not the one §5 gives; [] if it is. It is system-uncached-dma32,
+    or one further down §5's order (HEAPS) when, for each heap before it, an m9_inject record earlier than this one
+    was made in that heap and did not complete (complete 0: the tool writes its record before the first prepare,
+    and RGA refusing the buffer ends it there)."""
+    if heap not in HEAPS:
+        return [f"the injected frame's heap is {heap!r}, not one of §5's ({', '.join(HEAPS)})"]
+    tried = {}
+    for d in sorted(Path(check_dir).glob("*_m9_inject")):
+        if d.is_dir() and re.fullmatch(ss.SESSION_NAME + "m9_inject", d.name) and d.name < Path(record).name:
+            try:
+                head, values = keyed_csv(d / "inject.csv")
+            except (Missing, OSError, ValueError, KeyError):
+                continue
+            if values.get("complete") == "0":
+                tried.setdefault(head.get("frame_heap"), d.name)
+    return [f"the injected frame's heap is {heap}, and no earlier m9_inject record shows that {h} did not work "
+            f"(complete 0): §1's heap is {HEAPS[0]} unless §5 moves it, in the order {', '.join(HEAPS)}"
+            for h in HEAPS[:HEAPS.index(heap)] if h not in tried]
 
 
 def unchanged_problems(objects, flags_m9, flags_ref, dump_m9, dump_ref, reference):
@@ -495,10 +546,13 @@ def p_cap_problems(session, rows):
             continue
         header, v = keyed_csv(summary)
         problems += named(header, f"{a['dir']}'s summary.csv", "calibration")
-        rows.append((f"p_cap_s_run_{a['dir']}", f"{v.get('inferences_per_s')} inferences per second, rknn_run "
-                                               f"{v.get('run_ms_mean')} ms, post {v.get('post_ms_mean')} ms, bind "
-                                               f"{v.get('bind_ms_mean')} ms, NPU load {v.get('npu_load_mean')}%"))
-        if a["measurement"] == "npu_raw":
+        times = [f"{label} {v[k]} ms" for label, k in (("rknn_run", "run_ms_mean"), ("post", "post_ms_mean"),
+                                                        ("bind", "bind_ms_mean")) if v.get(k)]  # a raw run has no post
+        loads = m9r.calib_loads(session / a["dir"], a["cores"])  # from samples.csv: summary.csv has no mean of three
+        rows.append((f"p_cap_s_run_{a['dir']}", ", ".join(
+            [f"{v.get('inferences_per_s', 'no rate')} inferences per second", *times,
+             f"NPU load of cores 0 / 1 / 2 {loads} %" if loads else "NPU load not sampled"])))
+        if a["measurement"] == "npu_raw" and a["cores"] == "1":  # the raw rate on 1 core (M9 §3)
             raw.append(Fraction(v["inferences_per_s"]))
     raw.sort()
     rows += [("P_cap_s", "missing" if value == "missing" else f"{float(value):.4f}"),
@@ -543,21 +597,38 @@ def evaluations(check_dir):
 
 
 def tool_runs(check_dir):
-    """Every run of the accuracy tool with a model in results/check: [(record, model, images, valid)]."""
+    """Every run of the accuracy tool with a model in results/check: [(record, model, images, valid, ended)]. A
+    record with a pass.csv is a run that ended: its images and whether it was valid. A record with a
+    pass_started.csv and no pass.csv is a run that started and did not end (the tool was killed, a backend died,
+    the board reset): images is then the number it planned, valid "0". M9 §8 step 3 has the amendment list every
+    such run."""
     out = []
-    for f in sorted(Path(check_dir).glob("*/pass.csv")):
-        head, values = keyed_csv(f)
+    for d in sorted(p for p in Path(check_dir).iterdir() if p.is_dir()):
+        if (d / "pass.csv").exists():
+            head, values = keyed_csv(d / "pass.csv")
+            run = (d.name, head.get("model", ""), values.get("images", ""), values.get("valid", ""), True)
+        elif (d / ss.M9_PASS_STARTED).exists():
+            head, _ = keyed_csv(d / ss.M9_PASS_STARTED)
+            run = (d.name, head.get("model", ""), head.get("images_planned", ""), "0", False)
+        else:
+            continue
         if head.get("prereg_m9_commit"):
-            out.append((f.parent.name, head.get("model", ""), values.get("images", ""), values.get("valid", "")))
+            out.append(run)
     return out
 
 
-def check(results, repo=REPO, m1_default=None, same_code=None, same_pc_tools=None, tests=None, same_pc_tests=None):
+def check(results, repo=REPO, m1_default=None, same_code=None, same_pc_tools=None, tests=None, same_pc_tests=None,
+          pc_only=None):
     """([(key, value)], passed) over the records under results (check/, calibration/, comparison/). same_code,
     same_pc_tools, same_pc_tests: whether a commit's code equals the checkout's (code_same, pc_tools_same,
-    pc_tests_same unless a test gives others); tests: run_tests, or None when the suite is not run here, which
-    fails."""
+    pc_tests_same in repo unless a test gives others); pc_only: the files of PC_ONLY that differ between a commit
+    and the checkout (pc_only_changed unless a test gives another); tests: run_tests, or None when the suite is not
+    run here, which fails."""
     results = Path(results)
+    same_code = same_code or (lambda commit: code_same(commit, repo))
+    same_pc_tools = same_pc_tools or (lambda commit: pc_tools_same(commit, repo))
+    same_pc_tests = same_pc_tests or (lambda commit: pc_tests_same(commit, repo))
+    pc_only = pc_only or (lambda commit: pc_only_changed(commit, repo))
     check_dir, calibration = results / "check", results / "calibration"
     rows, failed, commits, outcomes, starts = [], [], {}, [], {}
 
@@ -637,7 +708,8 @@ def check(results, repo=REPO, m1_default=None, same_code=None, same_pc_tools=Non
     d = need("m9_image_tests")
     problems, tests_head = image_tests_problems(d, rows)
     rows.append(("pc_code_commit_m9_image_tests", tests_head.get("code_commit", "")))
-    if not (same_pc_tests or pc_tests_same)(tests_head.get("code_commit", "")):
+    problems += pc_clean(tests_head, "m9_image_tests.csv")
+    if not same_pc_tests(tests_head.get("code_commit", "")):
         problems.append(f"the tests ran from tools/ and tests/ ({tests_head.get('code_commit')}) that differ from the "
                         "checkout's")
     judge("tests_in_the_evaluation_image", problems)
@@ -724,8 +796,9 @@ def check(results, repo=REPO, m1_default=None, same_code=None, same_pc_tools=Non
     judge("frames", problems)
     starts["m9_decode"] = header_start(decode_head)
     rows += [(f"pc_code_commit_{k}", v) for k, v in pc_commits.items()]
-    judge("pc_tools", [f"{k}'s frame tools ({v}) differ from the checkout's" for k, v in pc_commits.items()
-                       if not (same_pc_tools or pc_tools_same)(v)])
+    judge("pc_tools", pc_clean(frames_head, "m9_frames.csv") + pc_clean(check_head, "m9_frames_check.csv")
+          + [f"{k}'s frame tools ({v}) differ from the checkout's" for k, v in pc_commits.items()
+             if not same_pc_tools(v)])
 
     # ---- the injection, and the tool's trial ----
     d = need("m9_inject")
@@ -740,6 +813,7 @@ def check(results, repo=REPO, m1_default=None, same_code=None, same_pc_tools=Non
                         f"{inject_head.get('frame_descriptor')!r} against {injected.get('decoder_descriptor')!r}")
     if outcome:
         outcomes.append(outcome)
+    problems += heap_problems(check_dir, d, inject_head.get("frame_heap", ""))
     rows += [("frame_heap", inject_head.get("frame_heap", "")),
              ("frame_descriptor", inject_head.get("frame_descriptor", "")),
              ("decoder_descriptor", injected.get("decoder_descriptor", "")),
@@ -789,9 +863,12 @@ def check(results, repo=REPO, m1_default=None, same_code=None, same_pc_tools=Non
     judge("no_evaluation_before_the_freeze", [f"evaluated against labels before freeze-m9: {', '.join(before)}"]
           if before else [])
     runs = tool_runs(check_dir)
-    rows.append(("accuracy_tool_runs_with_a_model", "; ".join(f"{r} ({m}, {n} images, valid {v})" for r, m, n, v in runs)
+    rows.append(("accuracy_tool_runs_with_a_model",
+                 "; ".join(f"{r} ({m}, {n} images, valid {v})" if ended else
+                           f"{r} ({m}, started and did not end, {n} images planned)" for r, m, n, v, ended in runs)
                  or "none"))
-    judge("accuracy_tool_runs", [f"{r} ran {n} images, more than the first {FIRST}" for r, _, n, _ in runs
+    judge("accuracy_tool_runs", [f"{r} ran {n} images, more than the first {FIRST}" if ended else
+                                 f"{r} planned {n} images, more than the first {FIRST}" for r, _, n, _, ended in runs
                                  if not n.isdigit() or int(n) > FIRST])
 
     # ---- P_cap,s, last, and the dry run ----
@@ -840,9 +917,13 @@ def check(results, repo=REPO, m1_default=None, same_code=None, same_pc_tools=Non
     spans = [(g, min(t), max(t)) for g, t in spans if t]
     judge("order", [f"{' and '.join(b)} do not start after {' and '.join(a)}" for (a, _, last), (b, first, _)
                     in zip(spans, spans[1:]) if first <= last])
-    judge("one_build", m6_checks.commit_problems(commits, same_code or code_same))
-    rows.append(("one_build_compares", f"the records' commit against this checkout's files in "
-                                       f"{', '.join(ss.M9_CODE_PATHS)}, {ss.M9_FIXED_FILE} apart"))
+    judge("one_build", m6_checks.commit_problems(commits, same_code))
+    changed = pc_only(head_m9.get("code_commit", ""))
+    rows += [("one_build_compares", f"the board records' commit against this checkout's files in "
+                                    f"{', '.join(ss.M9_CODE_PATHS)}, apart from {ss.M9_FIXED_FILE} and the files no "
+                                    f"board record runs ({', '.join(PC_ONLY)})"),
+             ("pc_only_files_changed_since_the_records", "git cannot say" if changed is None else
+              " ".join(changed) or "none")]
 
     # ---- the amendment's values against the records ----
     problems, unset = fixed_values({"manifest": manifest_sha, "heap": inject_head.get("frame_heap"),
@@ -854,38 +935,71 @@ def check(results, repo=REPO, m1_default=None, same_code=None, same_pc_tools=Non
     return rows, not failed
 
 
-def git_same(commit, paths):
+def git(repo, *args):
+    """(exit code, output) of git in a repository, whatever the working directory; (None, the error) when git
+    cannot be run."""
+    top = Path(repo).resolve().as_posix()
+    try:
+        r = subprocess.run(["git", "-C", top, "-c", f"safe.directory={top}", *args], capture_output=True, text=True)
+    except OSError as e:
+        return None, repr(e)
+    return r.returncode, r.stdout
+
+
+def pathspecs(paths, apart=()):
+    """Git pathspecs for paths without those of apart, both from the repository's top, so that they mean the same
+    from any working directory; a path with a "*" is a glob of one directory's files."""
+    def spec(path, *magic):
+        return f":({','.join(magic + (('glob',) if '*' in path else ()))}){path}"
+    return [spec(p, "top") for p in paths] + [spec(p, "top", "exclude") for p in apart]
+
+
+def git_same(commit, paths, repo=REPO, apart=(ss.M9_FIXED_FILE,)):
     """Whether the files under paths at a commit equal the checkout's as they are now (the working tree), with no
-    untracked file among them, tools/m9_fixed.py apart (the module's docstring)."""
+    untracked file among them, those of apart left out: tools/m9_fixed.py (the module's docstring) unless given."""
     if not re.fullmatch(r"[0-9a-f]{40}", commit or ""):
         return False
-    git = ["git", "-c", f"safe.directory={Path.cwd()}"]
-    r = subprocess.run([*git, "diff", "--quiet", commit, "--", *paths, f":(exclude){ss.M9_FIXED_FILE}"],
-                       capture_output=True)
-    if r.returncode != 0:
+    specs = pathspecs(paths, apart)
+    code, _ = git(repo, "diff", "--quiet", commit, "--", *specs)
+    if code != 0:
         return False
-    u = subprocess.run([*git, "status", "--porcelain", "--untracked-files=all", "--", *paths], capture_output=True,
-                       text=True)
-    return u.returncode == 0 and not any(line.startswith("??") for line in u.stdout.splitlines())
+    code, status = git(repo, "status", "--porcelain", "--untracked-files=all", "--", *specs)
+    return code == 0 and not any(line.startswith("??") for line in status.splitlines())
 
 
-def code_same(commit):
-    """One build (the module's docstring): whether the registered code at the records' commit is the checkout's."""
-    return git_same(commit, ss.M9_CODE_PATHS)
+def code_same(commit, repo=REPO):
+    """One build (the module's docstring): whether the code the board compiled and ran at the records' commit is the
+    checkout's: the registered paths without tools/m9_fixed.py and without PC_ONLY."""
+    return git_same(commit, ss.M9_CODE_PATHS, repo, (ss.M9_FIXED_FILE, *PC_ONLY))
 
 
-def pc_tests_same(commit):
+def pc_only_changed(commit, repo=REPO):
+    """The files of PC_ONLY that differ between a commit and the checkout as its files are now, untracked ones among
+    them, sorted; None when git cannot say."""
+    if not re.fullmatch(r"[0-9a-f]{40}", commit or ""):
+        return None
+    specs = pathspecs(PC_ONLY)
+    code, changed = git(repo, "diff", "--name-only", commit, "--", *specs)
+    if code != 0:
+        return None
+    code, status = git(repo, "status", "--porcelain", "--untracked-files=all", "--", *specs)
+    if code != 0:
+        return None
+    untracked = [line[3:].strip().strip('"') for line in status.splitlines() if line.startswith("??")]
+    return sorted({line.strip() for line in changed.splitlines() if line.strip()} | set(untracked))
+
+
+def pc_tests_same(commit, repo=REPO):
     """Whether tools/ and tests/ at the commit of the tests' record in the evaluation image are the checkout's."""
-    return git_same(commit, PC_TEST_PATHS)
+    return git_same(commit, PC_TEST_PATHS, repo)
 
 
-def pc_tools_same(commit):
+def pc_tools_same(commit, repo=REPO):
     """Whether the frame tools at a PC record's commit equal the checkout's (git)."""
     if not re.fullmatch(r"[0-9a-f]{40}", commit or ""):
         return False
-    r = subprocess.run(["git", "-c", f"safe.directory={Path.cwd()}", "diff", "--quiet", commit, "HEAD", "--",
-                        *PC_TOOLS], capture_output=True)
-    return r.returncode == 0
+    code, _ = git(repo, "diff", "--quiet", commit, "HEAD", "--", *pathspecs(PC_TOOLS))
+    return code == 0
 
 
 def run_tests():

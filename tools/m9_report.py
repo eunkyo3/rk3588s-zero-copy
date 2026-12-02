@@ -31,9 +31,13 @@ stream_session.m9_p_cap_s's: the amendment's value (M9_P_CAP_S), which its sessi
     amendment names them), listed in a section of their own, and a pass of another run kind.
   - The registered pass (§1, §5, §8 step 4): an attempt's header must show its model's SHA-256 (the model is the
     one in the record's name) and every value the amendment fixed (stream_session.m9_fixed_values: the manifest's
-    SHA-256, the heap and descriptor of the injected frame, whether C runs twice, the trial's dump it compared with).
+    SHA-256, the heap and descriptor of the injected frame, whether C runs twice, the trial's dump it compared with),
+    and its code must be the frozen code (§8 step 2, §9; stream_session.m9_pass_code_problem): the commit the
+    board's tool was built at, a full commit, with src/, tools/, tests/ and CMakeLists.txt equal to those of
+    freeze-m9's commit, by git in this repository; a comparison git cannot make counts as a difference.
     An attempt that differs, or one made while a value is not fixed, is not the registered pass: a defect (§5),
-    reported as such, and the model's verdicts are "no verdict" until an amendment supersedes it.
+    reported as such, not counted as an invalid pass, and the model's verdicts are "no verdict" until an amendment
+    supersedes it.
   - §5's check that results trigger: with YOLOv8n, AP_B below 15.0 or |AP_C − AP_B| above 5 (tools/m9_rules.py);
     whether it fired is reported with the unrounded values, as triggered by results; it voids nothing.
   - §4's order overall: m9_s, then the YOLOv8n pass, then the YOLOv8s pass, shown with the times;
@@ -349,16 +353,17 @@ def utc_or_none(value):
 
 def pass_attempt(d, model, root):
     """One record results/m9/<UTC>_m9_pass_<model> (the module's docstring): {"dir", "started", "ended", "header",
-    "rows", "kind", "valid", "reason", "superseded", "unset", "wrong", "start", "end", "role"}. started: the record
-    shows that the pass began (pass_started.csv, or a pass.csv); ended: it has a pass.csv; unset and wrong:
-    stream_session.m9_pass_identity's, for a started pass of run kind m9; role: filled by acc_collect."""
+    "rows", "kind", "valid", "reason", "superseded", "unset", "wrong", "code", "start", "end", "role"}. started: the
+    record shows that the pass began (pass_started.csv, or a pass.csv); ended: it has a pass.csv; unset and wrong:
+    stream_session.m9_pass_identity's, and code: stream_session.m9_pass_code_problem's (why its code is not the
+    frozen code, or None), for a started pass of run kind m9; role: filled by acc_collect."""
     d = Path(d)
     ended, marked = (d / "pass.csv").exists(), (d / ss.M9_PASS_STARTED).exists()
     header, rows = keyed(d / "pass.csv") if ended else keyed(d / ss.M9_PASS_STARTED) if marked else ({}, {})
     a = {"dir": d, "started": ended or marked, "ended": ended, "header": header, "rows": rows if ended else {},
          "kind": header.get("run_kind", ""), "valid": ended and rows.get("valid") == "1",
          "reason": rows.get("reason", "") if ended else NOT_ENDED if marked else "the run did not start",
-         "superseded": d.name in ss.M9_PASS_SUPERSEDED, "unset": [], "wrong": [], "role": "",
+         "superseded": d.name in ss.M9_PASS_SUPERSEDED, "unset": [], "wrong": [], "code": None, "role": "",
          "start": utc_or_none(header.get("start_time_utc")), "end": None}
     try:
         if ended and a["start"] is not None:
@@ -367,6 +372,7 @@ def pass_attempt(d, model, root):
         pass
     if a["started"] and a["kind"] == KIND:
         a["unset"], a["wrong"] = ss.m9_pass_identity(header, model, root)
+        a["code"] = ss.m9_pass_code_problem(header, root)
     return a
 
 
@@ -409,13 +415,17 @@ def acc_collect(root, model):
             a["role"] = f"run kind {a['kind'] or 'unknown'}, not {KIND}: does not count"
         elif status in ("valid", "invalid ×2", NOT_REGISTERED):
             a["role"] = f"after the pass was {status}: does not count"
-        elif a["unset"] or a["wrong"]:
+        elif a["unset"] or a["wrong"] or a["code"]:
             status = NOT_REGISTERED
             a["role"] = f"{NOT_REGISTERED}: a defect (§5)"
-            if a["wrong"]:
-                blocked = {"label": f"no verdict: {NOT_REGISTERED} (a defect, §5)",
-                           "text": f"`{a['dir'].name}` is not the pass with {model} as the amendment of §8 step 4 "
-                                   f"fixed it: {'; '.join(a['wrong'])}"}
+            if a["wrong"] or a["code"]:
+                why = []
+                if a["wrong"]:
+                    why.append(f"`{a['dir'].name}` is not the pass with {model} as the amendment of §8 step 4 fixed "
+                               f"it: {'; '.join(a['wrong'])}")
+                if a["code"]:
+                    why.append(f"`{a['dir'].name}` is not a pass of the frozen code (§8 step 2, §9): {a['code']}")
+                blocked = {"label": f"no verdict: {NOT_REGISTERED} (a defect, §5)", "text": "; ".join(why)}
             else:
                 blocked = {"label": "no verdict: the values a pass must show are not fixed",
                            "text": f"`{a['dir'].name}` is a pass of run kind {KIND}, and these are not fixed yet in "
@@ -600,6 +610,21 @@ def point_section(s, root):
     return out[:-1]
 
 
+def calib_loads(run_dir, cores):
+    """The NPU's load in a run of tools/calib_npu, as text: "core 0 / core 1 / core 2" in percent, each the mean of
+    samples.csv's npu_load<c> over the window's one-second samples (tools/m8_report.py's npu_loads, as for a
+    bench_main run), and after it the mean of the three when the run used all three cores; "" without samples. A
+    run's summary.csv has only the per-core means, rounded (npu_load_mean_core<c>), and no mean of the three."""
+    try:
+        loads = m8r.npu_loads(run_dir)
+    except (OSError, KeyError, ValueError):
+        loads = {}
+    if not loads:
+        return ""
+    per_core = " / ".join(fmt(loads[f"npu_load_core{c}"], 1) for c in range(3))
+    return per_core + (f" (mean {fmt(loads['npu_load_mean'], 2)})" if str(cores) == "3" else "")
+
+
 def p_cap_section(root, p_cap, session):
     out = ["## P_cap,s (§3, §8 step 3)", ""]
     if session is None:
@@ -613,15 +638,17 @@ def p_cap_section(root, p_cap, session):
             + ". Next to it: YOLOv8n's P_cap 194.2083 and raw 70.7250 on 1 core (A7); the zoo's published "
             "single-core ratio YOLOv8s / YOLOv8n 38.0 / 73.5 = 0.517 (another party's numbers).", "",
             "| Run | Measurement | Cores | Attempt | Exit | Inferences per second | rknn_run (ms) | Post (ms) | Bind (ms) "
-            "| NPU load (%) |", "|---" * 10 + "|"]
+            "| NPU load, cores 0 / 1 / 2 (%) |", "|---" * 10 + "|"]
     with open(d / "runs.tsv", encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             summary = d / r["dir"] / "summary.csv"
             v = ss.summary_values(summary)[1] if summary.exists() else {}
             out.append(f"| `{r['dir']}` | {r['measurement']} | {r['cores']} | {r['attempt']} | {r['exit']} | "
                        + " | ".join(text(v.get(k, "")) for k in ("inferences_per_s", "run_ms_mean", "post_ms_mean",
-                                                                  "bind_ms_mean", "npu_load_mean")) + " |")
-    return out
+                                                                  "bind_ms_mean"))
+                       + f" | {calib_loads(d / r['dir'], r['cores'])} |")
+    return out + ["", "The loads are the means of each run's `samples.csv` over the window's one-second samples, per "
+                      "core, with the mean of the three for a run on 3 cores. A raw run has no post-processing."]
 
 
 def bootstrap_lines(a):
@@ -708,7 +735,8 @@ PASS_COLUMNS = ("Model", "Record", "Run kind", "Start (UTC)", "End (UTC)", "What
 
 def pass_row(model, a):
     rows, header = a["rows"], a["header"]
-    problems = "; ".join(a["wrong"] or ([f"not fixed: {', '.join(a['unset'])}"] if a["unset"] else []))
+    problems = "; ".join(a["wrong"] + ([a["code"]] if a["code"] else [])
+                         or ([f"not fixed: {', '.join(a['unset'])}"] if a["unset"] else []))
     differing = " / ".join(rows.get(f"dump_images_differing_{arm}", "–") for arm in ("b", "c", "r", "c2"))
     return (f"| {model} | `{a['dir'].name}` | {header.get('run_kind', '')} | {utc_text(a['start'])} | "
             f"{utc_text(a['end'])} | {text(a['role'] + (': ' + problems if problems else ''))} | "

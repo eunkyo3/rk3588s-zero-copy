@@ -17,6 +17,7 @@ import types
 import unittest
 import zipfile
 from contextlib import redirect_stderr, redirect_stdout
+from fractions import Fraction
 from pathlib import Path
 from unittest import mock
 
@@ -172,6 +173,24 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(m9c.h2_verdicts(-0.6, 0.0, self.OK, bad), ("rejected", "rejected"))
         self.assertEqual(m9c.h2_verdicts(-0.6, 0.0, self.OK, good), ("rejected", "indeterminate"))
 
+    def test_a_difference_in_points_is_exact(self):
+        # §2: "each AP ... × 100, unrounded". In floating point the two orders of the arithmetic give two values on
+        # either side of the margin for the doubles nearest 0.3 and 0.305; the exact difference of the two has one
+        self.assertEqual(((0.3 - 0.305) * 100, 0.3 * 100 - 0.305 * 100), (-0.5000000000000004, -0.5))
+        d = m9_rules.points(0.3, 0.305)
+        self.assertEqual(d, float((Fraction(0.3) - Fraction(0.305)) * 100))
+        self.assertLess(Fraction(0.3) - Fraction(0.305), Fraction(-1, 200))  # exactly: below −0.5 points
+        self.assertLess(d, -0.5)
+        self.assertEqual(m9c.h2_verdicts(d, 0.0, self.OK), ("rejected", "rejected"))
+        self.assertEqual(m9_rules.points(0.25, 0.255), float((Fraction(0.25) - Fraction(0.255)) * 100))
+        self.assertEqual(m9_rules.points(0.5, 0.25), 25.0)  # exact values stay exact
+        self.assertEqual(m9_rules.points(0.2, 0.2), 0.0)
+        self.assertEqual(m9_rules.points(np.float64(0.3), np.float64(0.305)), d)  # COCOeval's values are numpy's
+        for x, y in ((0.3712345678901234, 0.3698765432109876), (0.1, 0.3), (1.0, 0.0), (0.0, 1.0)):
+            got = m9_rules.points(x, y)
+            self.assertEqual(got, float((Fraction(x) - Fraction(y)) * 100), (x, y))
+            self.assertAlmostEqual(got, (x - y) * 100, places=12)
+
     def test_the_rule_has_one_home(self):
         # tools/m9_rules.py: the evaluation's name for it is that function, and the report calls it
         self.assertIs(m9c.h2_verdicts, m9_rules.h2_verdicts)
@@ -211,13 +230,19 @@ class WhatMayRun(unittest.TestCase):
         self.record = {"valid": "1", "sha256_c_map_detections_tsv": "a" * 64, "sha256_c_map_images_tsv": "b" * 64}
         self.head = {"model_sha256": ss.YOLOV8N_SHA256, "run_kind": "m9", "record": "20261207T000000Z_m9_pass_yolov8n",
                      "freeze_m9_commit": F9, "manifest_sha256": "a" * 64, "frame_heap": "system-uncached-dma32",
-                     "frame_descriptor": "a frame", "c_twice": "no", "compare_dump_sha256": "d" * 64}
+                     "frame_descriptor": "a frame", "c_twice": "no", "compare_dump_sha256": "d" * 64,
+                     "code_commit": "b" * 40}
         self.fixed = mock.patch.multiple(ss, **FIXED)
         self.fixed.start()
         self.freeze = mock.patch.object(m9c, "registered_freeze_m9", lambda repo=None: F9)
         self.freeze.start()
+        self.code_asked = []  # the pass's code is the frozen code (stream_session.m9_pass_code_problem), unless a test
+        self.code = mock.patch.object(ss, "m9_pass_code_problem",  # gives another answer
+                                      lambda header, root=None, git=None: self.code_asked.append((header, root)))
+        self.code.start()
 
     def tearDown(self):
+        self.code.stop()
         self.freeze.stop()
         self.fixed.stop()
 
@@ -267,6 +292,32 @@ class WhatMayRun(unittest.TestCase):
         # YOLOv8n's pass under YOLOv8s's name: the model is the one in the record's name
         with mock.patch.object(ss, "m9_model_sha256", lambda root=None: "5" * 64):
             self.refused("its model_sha256 is", head={**self.head, "record": "20261207T000000Z_m9_pass_yolov8s"})
+
+    def test_the_pass_s_code_is_the_frozen_code(self):
+        # §8 step 2, §9: a pass built from other code than freeze-m9's is not evaluated, whatever commit it was given
+        self.run_it()
+        self.assertEqual(self.code_asked, [(self.head, m9c.REPO)])  # asked of the pass's header, in the repository
+        problem = "its code (bbbb) differs from freeze-m9's (f9f9) in src, tools, tests, CMakeLists.txt"
+        with mock.patch.object(ss, "m9_pass_code_problem", lambda header, root=None, git=None: problem):
+            self.refused("is not a pass of the frozen code (M9 §8 step 2, §9): " + problem)
+        self.code.stop()  # the function itself: a commit that is not one, and env.md without freeze-m9's row
+        try:
+            self.refused("not a full commit", head={**self.head, "code_commit": "b" * 12})
+            self.refused("not a full commit", head={**self.head, "code_commit": "b" * 40 + "-dirty"})
+            self.refused("not a full commit", head={k: v for k, v in self.head.items() if k != "code_commit"})
+            with tempfile.TemporaryDirectory() as t:
+                (Path(t) / "src/core").mkdir(parents=True)
+                (Path(t) / "src/core/report.h").write_text('constexpr const char* kYolov8sSha256 = "";\n',
+                                                           encoding="utf-8")
+                env = Path(t) / ss.ENV_MD
+                env.parent.mkdir(parents=True)
+                env.write_text("## Registration\n\n| Stage | Commit | created_at |\n|---|---|---|\n", encoding="utf-8")
+                with self.assertRaises(m9c.InputError) as cm:
+                    m9c.what_may_run({"run_kind": "m9", "freeze_m9_commit": F9}, self.head, "c", "map", self.ids,
+                                     self.manifest, self.ids, self.record, self.sha, repo=t)
+                self.assertIn("has no row for freeze-m9", str(cm.exception))
+        finally:
+            self.code.start()
 
     def test_a_superseded_pass_is_not_evaluated(self):
         with mock.patch.object(ss, "M9_PASS_SUPERSEDED", (self.head["record"],)):
@@ -464,7 +515,7 @@ class Resample(unittest.TestCase):
         draws = np.random.default_rng(m9c.SEED)  # §3: one integers(0, n, n) per resample, in order
         for v in values:
             idx = draws.integers(0, 50, 50)
-            self.assertEqual(v, (accumulate_as_written(rec_c, idx) - accumulate_as_written(rec_b, idx)) * 100)
+            self.assertEqual(v, m9_rules.points(accumulate_as_written(rec_c, idx), accumulate_as_written(rec_b, idx)))
         # without the identity this way of computing is not §3's, and it makes no value
         self.assertEqual(m9c.bootstrap((aps[0] + 1e-9, aps[1]), cats_b, cats_c, REC_THRS, 50, resamples=3), (False, []))
         self.assertEqual((m9c.SEED, m9c.RESAMPLES), (20261202, 2000))
@@ -548,8 +599,10 @@ class WithCOCOeval(unittest.TestCase):
             for rule in m9c.RULES:
                 for subset in ("all", "fold0", "fold4"):
                     self.assertTrue(0.0 <= float(rows[f"{arm}_{rule}_{subset}_ap"]) <= 1.0)
-        d = float(rows["diff_c_map_all_ap"])
-        self.assertEqual(d, (float(rows["c_map_all_ap"]) - float(rows["b_map_all_ap"])) * 100)
+        d = float(rows["diff_c_map_all_ap"])  # exactly from the two unrounded APs, as the nearest double
+        self.assertEqual(d, m9_rules.points(float(rows["c_map_all_ap"]), float(rows["b_map_all_ap"])))
+        self.assertEqual(Fraction(d), Fraction(float((Fraction(float(rows["c_map_all_ap"]))
+                                                      - Fraction(float(rows["b_map_all_ap"]))) * 100)))
         self.assertIn("diff_r_pipeline_fold3_ar100", rows)
         self.assertNotIn("diff_b_map_all_ap", rows)
 
@@ -619,6 +672,7 @@ class WithCOCOeval(unittest.TestCase):
         rows = dict(l.split(",", 1) for l in (self.record / "m9_bootstrap.csv").read_text(encoding="utf-8").splitlines()
                     if not l.startswith("#"))
         self.assertEqual((rows["identity_check"], rows["seed"]), ("1", "20261202"))
+        self.assertEqual(float(rows["d"]), m9_rules.points(float(rows["ap_c"]), float(rows["ap_b"])))
         self.assertLessEqual(float(rows["d_interval_low"]), float(rows["d_interval_high"]))
         values = [l for l in (self.record / "m9_bootstrap_values.tsv").read_text(encoding="utf-8").splitlines()
                   if l[:1].isdigit()]

@@ -9,7 +9,10 @@ order, the one build and what it compares, and the dry run. Fixtures are written
 
 Usage: python3 tests/test_m9_checks.py
 """
+import ast
 import json
+import os
+import re
 import shutil
 import subprocess
 import sys
@@ -22,6 +25,9 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import m9_checks as chk  # noqa: E402
 import stream_session as ss  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_m9 import calib_samples  # noqa: E402  (a run's samples.csv, as tools/calib_npu writes it)
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMIT = "c9" * 20
@@ -155,19 +161,20 @@ class Records:
         self.write(f"{d}/runs.tsv", "\n".join(runs) + "\n")
         self.write(f"{d}/started.tsv", "\n".join(started) + "\n")
 
-    def frames(self, passed=1, check_passed=1, decoded=5000):
+    def frames(self, passed=1, check_passed=1, decoded=5000, status="clean", check_status="clean"):
         global MANIFEST_SHA
         d = "check/20261204T040000Z_m9_frames"
         manifest = self.write(f"{d}/manifest.tsv", "# start_time_utc: 2026-12-04T04:00:00Z\nimage_id\n139\n")
         MANIFEST_SHA = ss.file_sha256(manifest)
         pc = {"start_time_utc": "2026-12-04T04:00:00Z", "run_kind": "check", "prereg_m9_commit": ss.PREREG_M9_COMMIT,
-              "code_commit": PC_COMMIT}
+              "code_commit": PC_COMMIT, "code_status": status}
         self.write(f"{d}/m9_frames.csv", csv_text(pc, [("manifest_images", 5000), ("png_bytes_total", 5 * 10**9),
                                                        ("manifest_sha256", MANIFEST_SHA),
                                                        ("manifest_rows_sha256", "r" * 64), ("problems", "none"),
                                                        ("passed", passed)]))
         self.write("check/20261204T043000Z_m9_frames_check/m9_frames_check.csv", csv_text(
-            {**pc, "start_time_utc": "2026-12-04T04:30:00Z", "manifest_sha256": MANIFEST_SHA},
+            {**pc, "start_time_utc": "2026-12-04T04:30:00Z", "manifest_sha256": MANIFEST_SHA,
+             "code_status": check_status},
             [("manifest_problems", "none"), ("images_checked", 50), ("a_second_implementation_equal", 50),
              ("b_python_integer_loop_equal", 50 if check_passed else 49), ("c_mae_mean", "3.1"),
              ("c_largest_difference", 60), ("c_fill_within_1_images", 50), ("passed", check_passed)]))
@@ -242,7 +249,8 @@ class Records:
             [("images", images), ("images_above_guard_c", count), ("images_above_guard_c2", count if c_twice else "n/a"),
              ("valid", valid), ("reason", "none")]))
 
-    def image_tests(self, start="2026-12-04T05:50:00Z", skipped=0, failures=0, exit_code=0, missing=None, commit=None):
+    def image_tests(self, start="2026-12-04T05:50:00Z", skipped=0, failures=0, exit_code=0, missing=None, commit=None,
+                    status="clean"):
         d = f"check/{start.replace('-', '').replace(':', '')}_m9_image_tests"
         rows = []
         for module in chk.IMAGE_TEST_MODULES:
@@ -255,11 +263,11 @@ class Records:
         rows += [("problems", "none"), ("passed", int(not (skipped or failures or missing)))]
         self.write(f"{d}/m9_image_tests.csv", csv_text(
             {"start_time_utc": start, "run_kind": "check", "prereg_m9_commit": ss.PREREG_M9_COMMIT,
-             "code_commit": commit or PC_COMMIT}, rows))
+             "code_commit": commit or PC_COMMIT, **({} if status is None else {"code_status": status})}, rows))
         self.write(f"{d}/exit.txt", f"exit_code: {exit_code}\nend_time_utc: {start}\n")
 
     def p_cap(self, values=("100.1000", "99.9000", "100.5000"), model=V8S, name="20261204T060000Z_p_cap_s",
-              tensors=chk.TENSORS_SHA256):
+              tensors=chk.TENSORS_SHA256, samples=True):
         d = self.calibration / name
         d.mkdir(parents=True)
         (d / "session.txt").write_text("run_kind: calibration\nmodel: yolov8s\ncpus: a76\nidle_s: 600\nwarmup_s: 20\n"
@@ -274,12 +282,16 @@ class Records:
                 for attempt, code in attempts:
                     rows.append(f"{rep}\t{measurement}\t{cores}\ta76\t{attempt}\t{run}{'_repeat' if attempt == 2 else ''}"
                                 f"\t{code}\t40000\t2026-12-04T06:1{rep}:00Z\t2026-12-04T06:1{rep}:30Z")
-                if v is not None:
+                if v is not None:  # as tools/calib_npu writes a run: a raw run has no post, none a mean of three
+                    loads = (80, 81, 82) if cores == 3 else (94, 0, 0)
                     (d / run).mkdir()
                     (d / run / "summary.csv").write_text(csv_text(
                         head(f"2026-12-04T06:1{rep}:00Z", "calibration"),
-                        [("inferences_per_s", v), ("run_ms_mean", "29.9"), ("post_ms_mean", "1.7"),
-                         ("bind_ms_mean", "0.07"), ("npu_load_mean", "80.00")]), encoding="utf-8")
+                        [("inferences_per_s", v), ("bind_ms_mean", "0.07"), ("run_ms_mean", "29.9"),
+                         *([("post_ms_mean", "1.7")] if measurement == "p_cap" else []),
+                         *((f"npu_load_mean_core{c}", f"{x}.0") for c, x in enumerate(loads))]), encoding="utf-8")
+                    if samples:
+                        calib_samples(d / run, loads)
         (d / "runs.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
@@ -295,11 +307,13 @@ class Checks(unittest.TestCase):
         self.tmp.cleanup()
 
     def run_checks(self, records=None, tests=TESTS_PASS, same_code=lambda c: c == COMMIT,
-                   same_pc_tools=lambda c: c == PC_COMMIT, same_pc_tests=lambda c: c == PC_COMMIT):
+                   same_pc_tools=lambda c: c == PC_COMMIT, same_pc_tests=lambda c: c == PC_COMMIT,
+                   pc_only=lambda c: []):
         r = records or self.r
         with mock.patch.object(chk, "m8_tables_problems", lambda repo: []):
             rows, passed = chk.check(r.results, repo=r.root, m1_default=r.m1, same_code=same_code,
-                                     same_pc_tools=same_pc_tools, tests=tests, same_pc_tests=same_pc_tests)
+                                     same_pc_tools=same_pc_tools, tests=tests, same_pc_tests=same_pc_tests,
+                                     pc_only=pc_only)
         return dict(rows), passed
 
     def failed(self, rows):
@@ -328,6 +342,14 @@ class Checks(unittest.TestCase):
         self.assertEqual(rows["trial2_yolov8n_dump_images_differing"],
                          "b 0, c 0, r 0 of 50 (no pass or fail: §1's determinism count before the freeze)")
         self.assertEqual(rows["guard_exercise_images_through_the_guard_c"], "50 of 50")
+        self.assertEqual(rows["pc_only_files_changed_since_the_records"], "none")
+        # P_cap,s's runs as they are recorded: the loads from samples.csv, and nothing that is not there
+        self.assertEqual(rows["p_cap_s_run_p_cap_s_3c_r1"], "100.1000 inferences per second, rknn_run 29.9 ms, post "
+                         "1.7 ms, bind 0.07 ms, NPU load of cores 0 / 1 / 2 80.0 / 81.0 / 82.0 (mean 81.00) %")
+        self.assertEqual(rows["p_cap_s_run_npu_raw_s_1c_r1"], "36.6000 inferences per second, rknn_run 29.9 ms, bind "
+                         "0.07 ms, NPU load of cores 0 / 1 / 2 94.0 / 0.0 / 0.0 %")
+        self.assertEqual(rows["npu_raw_s_1c_median"], "36.6000")
+        self.assertFalse([k for k, v in rows.items() if "None" in str(v) and k not in ("M9_NO_MODEL", "M9_P_CAP_S")])
 
     def test_the_tests(self):
         rows, passed = self.run_checks(tests=lambda: (True, "900 passed, 23 skipped"))
@@ -351,7 +373,11 @@ class Checks(unittest.TestCase):
                          ({"failures": 1}, "test_m9_prep: 20 tests, 1 failures, 0 errors"),
                          ({"exit_code": 1}, "exit code is '1', not 0"),
                          ({"missing": "test_m9_coco"}, "test_m9_coco: 0 tests"),
-                         ({"commit": "d" * 40}, "that differ from the checkout's")):
+                         ({"commit": "d" * 40}, "that differ from the checkout's"),
+                         # tools/eval/pc_run.py --allow-dirty: the commit is the checkout's, and the files were not
+                         ({"status": "differs: M tests/test_m9_prep.py"},
+                          "the PC's code was 'differs: M tests/test_m9_prep.py', not clean"),
+                         ({"status": None}, "the PC's code was None, not clean")):
             self.r.image_tests(**kw)
             rows, passed = self.run_checks()
             self.assertFalse(passed, kw)
@@ -426,6 +452,18 @@ class Checks(unittest.TestCase):
         rows, passed = self.run_checks(same_pc_tools=lambda c: False)
         self.assertFalse(passed)
         self.assertEqual(self.failed(rows), ["pc_tools"])
+        # a PC record from a tree that differed from its commit (pc_run.py --allow-dirty) is not one of the checks
+        for kw, record in (({"status": "differs: M tools/m9_prep.py"}, "m9_frames.csv"),
+                           ({"check_status": "differs: ?? tools/new.py"}, "m9_frames_check.csv")):
+            self.r.frames(**kw)
+            rows, passed = self.run_checks()
+            self.assertFalse(passed, kw)
+            self.assertEqual(self.failed(rows), ["pc_tools"])
+            self.assertIn(f"{record}: the PC's code was 'differs: ", rows["pc_tools"])
+        self.r.frames()
+        self.assertTrue(self.run_checks()[1])
+        self.assertEqual(chk.pc_clean({"code_status": "clean"}, "x"), [])
+        self.assertEqual(len(chk.pc_clean({}, "x")), 1)
 
     def test_the_injection(self):
         # §5: it fails for B: a defect
@@ -565,6 +603,93 @@ class Checks(unittest.TestCase):
         self.assertFalse(passed)
         self.assertIn("ran 5000 images, more than the first 50", rows["accuracy_tool_runs"])
 
+    def test_a_run_that_started_and_did_not_end_is_listed(self):
+        # §8 step 3: "the amendment of step 4 lists every such run"; a run that crashed has no pass.csv
+        started = csv_text(head("2026-12-04T05:45:00Z", model="yolov8s", model_sha256=V8S, images_planned=50),
+                           [("started", 1), ("first_image", "000000000139"), ("images_planned", 50)])
+        self.r.write("check/20261204T054500Z_m9_dev_crash/pass_started.csv", started)
+        self.r.write("check/20261204T054600Z_not_a_run/notes.txt", "no pass here\n")
+        self.r.write("check/20261118T000000Z_m4_pass/pass_started.csv", csv_text({"run_kind": "check"}, []))  # not M9's
+        rows, passed = self.run_checks()
+        self.assertTrue(passed, self.failed(rows))
+        runs = rows["accuracy_tool_runs_with_a_model"]
+        self.assertIn("20261204T054500Z_m9_dev_crash (yolov8s, started and did not end, 50 images planned)", runs)
+        self.assertIn("20261204T051000Z_m9_trial_yolov8n (yolov8n, 50 images, valid 1)", runs)
+        self.assertNotIn("not_a_run", runs)
+        self.assertNotIn("m4_pass", runs)
+        self.assertEqual(runs.count("m9_dev_crash"), 1)
+        # with a pass.csv too, it is a run that ended, listed once
+        self.r.trial("yolov8s", V8S, "2026-12-04T05:45:00Z", name="m9_dev_crash", valid=0, images=30)
+        runs = self.run_checks()[0]["accuracy_tool_runs_with_a_model"]
+        self.assertIn("20261204T054500Z_m9_dev_crash (yolov8s, 30 images, valid 0)", runs)
+        self.assertEqual(runs.count("m9_dev_crash"), 1)
+        # one that planned more than the first 50 frames could not be a check
+        self.r.write("check/20261204T054700Z_m9_dev_long/pass_started.csv",
+                     csv_text(head("2026-12-04T05:47:00Z", model="yolov8n", images_planned=5000), [("started", 1)]))
+        rows, passed = self.run_checks()
+        self.assertFalse(passed)
+        self.assertIn("20261204T054700Z_m9_dev_long planned 5000 images, more than the first 50",
+                      rows["accuracy_tool_runs"])
+
+    def test_the_heap_of_the_injected_frame(self):
+        # §1: "the heap is system-uncached-dma32 ... unless §5 moves it", and §5's order when RGA refuses one
+        self.assertEqual(chk.HEAPS, ("system-uncached-dma32", "system-dma32", "cma"))
+        latest = self.r.check / "20261204T050000Z_m9_inject"
+
+        def refused(name, heap, complete=0):
+            self.r.write(f"check/{name}_m9_inject/inject.csv", csv_text(
+                head(name[:4] + "-" + name[4:6] + "-" + name[6:11] + ":" + name[11:13] + ":" + name[13:16],
+                     frame_heap=heap, frame_descriptor=FRAME_DESCRIPTOR),
+                [("frames", 0), ("complete", complete), ("reason", "RGA refused the buffer")]))
+
+        self.assertEqual(chk.heap_problems(self.r.check, latest, HEAP), [])
+        self.assertIn("not one of §5's", chk.heap_problems(self.r.check, latest, "system")[0])
+        self.assertEqual(len(chk.heap_problems(self.r.check, latest, "system-dma32")), 1)
+        self.assertEqual(len(chk.heap_problems(self.r.check, latest, "cma")), 2)
+        refused("20261204T045000Z", HEAP)
+        self.assertEqual(chk.heap_problems(self.r.check, latest, "system-dma32"), [])
+        problems = chk.heap_problems(self.r.check, latest, "cma")
+        self.assertEqual(len(problems), 1)
+        self.assertIn("no earlier m9_inject record shows that system-dma32 did not work", problems[0])
+        refused("20261204T045500Z", "system-dma32")
+        self.assertEqual(chk.heap_problems(self.r.check, latest, "cma"), [])
+        # a record of the first heap that completed, or one made after the check, shows no refusal
+        shutil.rmtree(self.r.check / "20261204T045000Z_m9_inject")
+        refused("20261204T045000Z", HEAP, complete=1)
+        self.assertEqual(len(chk.heap_problems(self.r.check, latest, "system-dma32")), 1)
+        shutil.rmtree(self.r.check / "20261204T045000Z_m9_inject")
+        shutil.rmtree(self.r.check / "20261204T045500Z_m9_inject")
+        self.assertEqual(len(chk.heap_problems(self.r.check, latest, "system-dma32")), 1)
+        # in the judge: the check made in another heap with nothing before it fails the injection
+        self.r.inject()
+        inject = latest / "inject.csv"
+        inject.write_text(inject.read_text(encoding="utf-8").replace(f"frame_heap: {HEAP}", "frame_heap: system-dma32"),
+                          encoding="utf-8")
+        rows, passed = self.run_checks()
+        self.assertFalse(passed)
+        self.assertIn("injection", self.failed(rows))
+        self.assertIn("no earlier m9_inject record shows that system-uncached-dma32 did not work", rows["injection"])
+        refused("20261204T045000Z", HEAP)  # with the first heap's refusal on record, the injection item passes
+        rows, passed = self.run_checks()
+        self.assertEqual(rows["injection"], "pass")
+        self.assertEqual(rows["frame_heap"], "system-dma32")
+
+    def test_p_cap_s_runs_without_samples(self):
+        name = "20261204T060000Z_p_cap_s"
+        shutil.rmtree(self.r.calibration / name)
+        self.r.p_cap(samples=False)
+        rows, passed = self.run_checks()
+        self.assertTrue(passed, self.failed(rows))
+        self.assertEqual(rows["p_cap_s_run_p_cap_s_3c_r1"], "100.1000 inferences per second, rknn_run 29.9 ms, post "
+                                                            "1.7 ms, bind 0.07 ms, NPU load not sampled")
+        # the raw rate is that of the runs on 1 core
+        with open(self.r.calibration / name / "runs.tsv", "a", encoding="utf-8") as f:
+            f.write("3\tnpu_raw\t2\ta76\t1\tnpu_raw_s_2c_r3\t0\t40000\t2026-12-04T06:14:00Z\t2026-12-04T06:14:30Z\n")
+        (self.r.calibration / name / "npu_raw_s_2c_r3").mkdir()
+        (self.r.calibration / name / "npu_raw_s_2c_r3/summary.csv").write_text(
+            csv_text(head("2026-12-04T06:14:00Z", "calibration"), [("inferences_per_s", "70.0000")]), encoding="utf-8")
+        self.assertEqual(self.run_checks()[0]["npu_raw_s_1c_median"], "36.6000")
+
     def test_p_cap_s(self):
         name = "20261204T060000Z_p_cap_s"
         shutil.rmtree(self.r.calibration / name)
@@ -610,8 +735,19 @@ class Checks(unittest.TestCase):
         rows, passed = self.run_checks(same_code=lambda c: False)
         self.assertFalse(passed)
         self.assertEqual(self.failed(rows), ["one_build"])
-        self.assertEqual(rows["one_build_compares"], "the records' commit against this checkout's files in src, tools, "
-                                                     "tests, CMakeLists.txt, tools/m9_fixed.py apart")
+        self.assertEqual(rows["one_build_compares"],
+                         "the board records' commit against this checkout's files in src, tools, tests, CMakeLists.txt, "
+                         "apart from tools/m9_fixed.py and the files no board record runs (tools/m9_checks.py, "
+                         "tools/m9_report.py, tools/m9_rules.py, tools/m9_coco.py, tools/m9_prep.py, "
+                         "tools/m9_prep_check.py, tools/m9_model_check.py, tools/m9_image_tests.py, "
+                         "tools/check_prereg_order.py, tools/eval, tests/*.py)")
+        # the files of the PC's tools that changed since the records, for the amendment: listed, and no failure
+        rows, passed = self.run_checks(pc_only=lambda c: ["tests/test_m9_checks.py", "tools/m9_checks.py"] if c == COMMIT
+                                       else None)
+        self.assertTrue(passed, self.failed(rows))
+        self.assertEqual(rows["pc_only_files_changed_since_the_records"], "tests/test_m9_checks.py tools/m9_checks.py")
+        self.assertEqual(self.run_checks(pc_only=lambda c: None)[0]["pc_only_files_changed_since_the_records"],
+                         "git cannot say")
         d = self.r.check / "20261204T044000Z_m9_decode/decode.csv"
         d.write_text(d.read_text(encoding="utf-8").replace(COMMIT, "d" * 40), encoding="utf-8")
         rows, passed = self.run_checks()
@@ -681,67 +817,213 @@ class Checks(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("git"), "needs git")
 class OneBuild(unittest.TestCase):
-    """What "one build" compares (the module's docstring): the records' commit against the checkout's files in the
-    registered paths, tools/m9_fixed.py apart, which holds only the amendment's values."""
+    """What "one build" compares (the module's docstring): the board records' commit against the checkout's files in
+    the registered paths, apart from tools/m9_fixed.py, which holds only the amendment's values, and from the files
+    that no board record runs (PC_ONLY); and that git is asked in the repository, whatever the working directory."""
+
+    BOARD = ("src/core/a.cpp", "tools/stream_session.py", "tools/m9_calib.sh", "tools/m9_accuracy.cpp",
+             "tools/m4_order.py", "tests/test_core.cpp", "CMakeLists.txt")
+    PC = ("tools/m9_checks.py", "tools/m9_report.py", "tools/m9_rules.py", "tools/m9_coco.py", "tools/m9_prep.py",
+          "tools/m9_prep_check.py", "tools/m9_model_check.py", "tools/m9_image_tests.py", "tools/check_prereg_order.py",
+          "tools/eval/pc_run.py", "tools/eval/image_id.txt", "tests/test_x.py")
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self.tmp.name)
-        for rel, text in (("src/core/a.cpp", "int a;\n"), ("tools/m9_fixed.py", "M9_P_CAP_S = None\n"),
-                          ("tools/stream_session.py", "X = 1\n"), ("tests/test_x.py", "pass\n"),
-                          ("CMakeLists.txt", "project(x)\n"), ("docs/a.md", "a\n")):
+        self.root = Path(self.tmp.name) / "repo"
+        self.elsewhere = Path(self.tmp.name) / "elsewhere"
+        self.elsewhere.mkdir()
+        for rel in (*self.BOARD, *self.PC, "tools/m9_fixed.py", "docs/a.md", "tests/data/fixture.py"):
             (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
-            (self.root / rel).write_text(text, encoding="utf-8")
+            (self.root / rel).write_text("x = 1\n", encoding="utf-8")
         self.git("init", "-q")
         self.git("add", "-A")
         self.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "x")
         self.commit = self.git("rev-parse", "HEAD").strip()
+        self.cwd = Path.cwd()
 
     def tearDown(self):
+        os.chdir(self.cwd)
         self.tmp.cleanup()
 
     def git(self, *args):
         return subprocess.run(["git", "-C", str(self.root), *args], capture_output=True, text=True, check=True).stdout
 
     def same(self):
-        cwd = Path.cwd()
-        import os
-
-        os.chdir(self.root)
-        try:
-            return chk.code_same(self.commit), chk.pc_tests_same(self.commit)
-        finally:
+        """(one build, the tests' record, the frame tools' records, the PC's files that changed) for the records'
+        commit, the same from the repository, from a directory inside it and from outside it."""
+        answers = []
+        for cwd in (self.root, self.root / "tools", self.elsewhere):
             os.chdir(cwd)
+            answers.append((chk.code_same(self.commit, self.root), chk.pc_tests_same(self.commit, self.root),
+                            chk.pc_tools_same(self.commit, self.root), chk.pc_only_changed(self.commit, self.root)))
+        os.chdir(self.cwd)
+        self.assertEqual(answers[1:], answers[:1] * 2)
+        return answers[0]
+
+    def change(self, rel):
+        before = (self.root / rel).read_text(encoding="utf-8")
+        (self.root / rel).write_text(before + "# changed\n", encoding="utf-8")
+        return before
 
     def test_the_checkout_at_the_records_commit(self):
-        self.assertEqual(self.same(), (True, True))
+        self.assertEqual(self.same(), (True, True, True, []))
 
     def test_the_amendment_s_values_do_not_make_another_build(self):
         (self.root / "tools/m9_fixed.py").write_text('M9_P_CAP_S = ("20261204T060000Z_p_cap_s", "100.1")\n',
                                                      encoding="utf-8")
         (self.root / "docs/a.md").write_text("an amendment\n", encoding="utf-8")  # not a registered path
-        self.assertEqual(self.same(), (True, True))  # as the files are now, committed or not
+        self.assertEqual(self.same(), (True, True, True, []))  # as the files are now, committed or not
         self.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-am", "the amendment")
-        self.assertEqual(self.same(), (True, True))
+        self.assertEqual(self.same(), (True, True, True, []))
 
-    def test_any_other_change_does(self):
-        for rel in ("src/core/a.cpp", "tools/stream_session.py", "tests/test_x.py", "CMakeLists.txt"):
-            before = (self.root / rel).read_text(encoding="utf-8")
-            (self.root / rel).write_text(before + "# changed\n", encoding="utf-8")
-            code, tests = self.same()
+    def test_a_change_to_what_the_board_runs_does(self):
+        for rel in self.BOARD:
+            before = self.change(rel)
+            code, tests, _, pc = self.same()
             self.assertFalse(code, rel)
-            self.assertEqual(tests, rel.startswith("src") or rel == "CMakeLists.txt", rel)  # tools/ and tests/ only
+            self.assertEqual(tests, not rel.startswith(("tools", "tests")), rel)  # the tests' record: tools/ and tests/
+            self.assertEqual(pc, [], rel)
             (self.root / rel).write_text(before, encoding="utf-8")
-        self.assertEqual(self.same(), (True, True))
+        self.assertEqual(self.same(), (True, True, True, []))
+        # a file under tests/ that is not a Python test of that directory is not one of the PC's
+        self.change("tests/data/fixture.py")
+        self.assertFalse(self.same()[0])
+
+    def test_a_change_to_a_pc_only_file_does_not(self):
+        # §5: P_cap,s is measured once; §9: what a change affects is redone. A fix to the judge affects no board record
+        for rel in self.PC:
+            before = self.change(rel)
+            code, tests, _, pc = self.same()
+            self.assertTrue(code, rel)
+            self.assertFalse(tests, rel)  # the tests in the evaluation image are run again from the new files
+            self.assertEqual(pc, [rel], rel)
+            (self.root / rel).write_text(before, encoding="utf-8")
+        for rel in ("tools/m9_checks.py", "tests/test_x.py"):
+            self.change(rel)
+        self.assertEqual(self.same(), (True, False, True, ["tests/test_x.py", "tools/m9_checks.py"]))
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-am", "a fix to the judge")
+        self.assertEqual(self.same(), (True, False, True, ["tests/test_x.py", "tools/m9_checks.py"]))  # committed or not
+        self.change("tools/m9_prep.py")  # a frame tool: its PC records are of other tools once it is committed
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-am", "a frame tool")
+        self.assertEqual(self.same()[:3], (True, False, False))
 
     def test_an_untracked_file_among_the_code(self):
         (self.root / "tools/new_tool.py").write_text("pass\n", encoding="utf-8")
-        self.assertEqual(self.same(), (False, False))
+        self.assertEqual(self.same(), (False, False, True, []))
+        (self.root / "tools/new_tool.py").unlink()
+        (self.root / "tests/test_new.py").write_text("pass\n", encoding="utf-8")  # a new Python test: the PC's
+        self.assertEqual(self.same(), (True, False, True, ["tests/test_new.py"]))
+        (self.root / "tests/test_new.py").unlink()
+        (self.root / "tools/eval/new.py").write_text("pass\n", encoding="utf-8")
+        self.assertEqual(self.same(), (True, False, True, ["tools/eval/new.py"]))
 
     def test_not_a_full_commit(self):
-        self.assertFalse(chk.code_same(self.commit[:12]))
-        self.assertFalse(chk.code_same(self.commit + "-dirty"))
-        self.assertFalse(chk.code_same(""))
+        for commit in (self.commit[:12], self.commit + "-dirty", "", None):
+            self.assertFalse(chk.code_same(commit, self.root))
+            self.assertFalse(chk.pc_tests_same(commit, self.root))
+            self.assertFalse(chk.pc_tools_same(commit, self.root))
+            self.assertIsNone(chk.pc_only_changed(commit, self.root))
+        self.assertFalse(chk.code_same("0" * 40, self.root))  # a commit the repository does not have
+        self.assertIsNone(chk.pc_only_changed("0" * 40, self.root))
+        self.assertFalse(chk.code_same(self.commit, self.elsewhere))  # not a repository
+
+    def test_the_pathspecs(self):
+        self.assertEqual(chk.pathspecs(("src", "CMakeLists.txt"), ("tools/m9_fixed.py", "tools/eval", "tests/*.py")),
+                         [":(top)src", ":(top)CMakeLists.txt", ":(top,exclude)tools/m9_fixed.py",
+                          ":(top,exclude)tools/eval", ":(top,exclude,glob)tests/*.py"])
+
+
+class PcOnly(unittest.TestCase):
+    """PC_ONLY (the module's docstring, "one build"): the files that no board record runs. Nothing the board runs for
+    M9 imports or calls one of them: the session tool with every module it imports, the scripts of the checks, and
+    CMakeLists.txt with the sources of its targets."""
+
+    def listed(self, rel):
+        """Whether a path from the repository's top is one of PC_ONLY's."""
+        rel = rel.replace("\\", "/").lstrip("./")
+        for entry in chk.PC_ONLY:
+            if "*" in entry:
+                if re.fullmatch(re.escape(entry).replace(r"\*", "[^/]*"), rel):
+                    return True
+            elif rel == entry or rel.startswith(entry + "/"):
+                return True
+        return False
+
+    def session_modules(self):
+        """tools/stream_session.py and every module of tools/ it imports, directly or not, as paths."""
+        seen, pending = {}, ["stream_session"]
+        while pending:
+            name = pending.pop()
+            path = ROOT / "tools" / f"{name}.py"
+            if name in seen or not path.exists():
+                continue
+            seen[name] = path
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if isinstance(node, ast.Import):
+                    pending += [alias.name.split(".")[0] for alias in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    pending.append(node.module.split(".")[0])
+        return seen
+
+    def test_the_list(self):
+        self.assertEqual(chk.PC_ONLY, ("tools/m9_checks.py", "tools/m9_report.py", "tools/m9_rules.py",
+                                       "tools/m9_coco.py", "tools/m9_prep.py", "tools/m9_prep_check.py",
+                                       "tools/m9_model_check.py", "tools/m9_image_tests.py",
+                                       "tools/check_prereg_order.py", "tools/eval", "tests/*.py"))
+        for entry in chk.PC_ONLY:  # each names something that is there
+            self.assertTrue(list(ROOT.glob(entry)), entry)
+        for rel in ("tools/m9_checks.py", "tools/eval/pc_run.py", "tools/eval/image_id.txt", "tests/test_m9.py"):
+            self.assertTrue(self.listed(rel), rel)
+        for rel in ("tools/stream_session.py", "tools/m9_fixed.py", "tools/m9_calib.sh", "tools/m9_unchanged.sh",
+                    "tools/m9_accuracy.cpp", "tools/m4_order.py", "tools/evaluate.py", "tests/test_core.cpp",
+                    "tests/data/x.py", "src/core/report.h", "CMakeLists.txt"):
+            self.assertFalse(self.listed(rel), rel)
+
+    def test_the_session_tool_imports_none_of_them(self):
+        modules = self.session_modules()
+        self.assertIn("m9_fixed", modules)  # the walk follows the imports
+        self.assertIn("m4_order", modules)
+        for name, path in modules.items():
+            self.assertFalse(self.listed(path.relative_to(ROOT).as_posix()), name)
+
+    def test_the_session_tool_calls_none_of_them(self):
+        # a call is a path in the code: a string that is one, alone or as an argument. Docstrings and messages name
+        # the PC's tools ("tools/m9_checks.py judges them"); those are sentences, with spaces
+        files = [e.rsplit("/", 1)[-1] for e in chk.PC_ONLY if e.endswith(".py") and "*" not in e]
+        names = files + [f[:-3] for f in files] + ["tools/eval", "pc_run"]  # as a file, as a module, the directory
+        for name, path in self.session_modules().items():
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if isinstance(node, ast.Constant) and isinstance(node.value, str) and not re.search(r"\s", node.value):
+                    value = node.value
+                    self.assertFalse(self.listed(value), (name, value))
+                    self.assertFalse(value.startswith("tests/") and value.endswith(".py"), (name, value))
+                    self.assertFalse([n for n in names if n in value], (name, value))
+
+    def test_the_checks_scripts_call_none_of_them(self):
+        # the lines that run something: comments, and the lines that only print, are left out
+        names = [e.rsplit("/", 1)[-1][:-3] for e in chk.PC_ONLY if e.endswith(".py") and "*" not in e]
+        names += ["tools/eval", "pc_run", "tests/"]
+        for script in ("tools/m9_calib.sh", "tools/m9_unchanged.sh", "tools/collect_env.sh", "tools/set_perf_mode.sh"):
+            ran = 0
+            for line in (ROOT / script).read_text(encoding="utf-8").splitlines():
+                code = re.sub(r"(^|\s)#.*", "", line).strip()
+                if not code or re.match(r"(echo|printf|fail)\b", code):
+                    continue
+                ran += 1
+                self.assertFalse([n for n in names if n in code], (script, line))
+            self.assertGreater(ran, 5, script)
+        # and they do run the session tool, which the first test covers
+        self.assertIn("python3 tools/stream_session.py", (ROOT / "tools/m9_calib.sh").read_text(encoding="utf-8"))
+
+    def test_cmake_builds_none_of_them(self):
+        text = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+        sources = re.findall(r"[\w./-]+\.(?:cpp|cc|c|h|hpp|py|sh|txt|cmake)\b",
+                             "\n".join(re.sub(r"#.*", "", line) for line in text.splitlines()))
+        self.assertIn("tests/test_core.cpp", sources)  # the one file of tests/ that the board builds
+        self.assertIn("tools/m9_accuracy.cpp", sources)
+        for rel in sources:
+            self.assertFalse(self.listed(rel), rel)
+            self.assertFalse(rel.endswith(".py"), rel)  # no Python among the build's inputs
 
 
 class DryRun(unittest.TestCase):
