@@ -40,7 +40,9 @@
 //         reported per arm; this does not invalidate the pass. The record that holds DIR must be this
 //         pass's trial, or the pass does not start: a valid pass of run kind check with the same model,
 //         manifest file, arms, C's second run, heap, frame descriptor and guard limit, whose dump.sha256
-//         is the one its pass.csv records and lists every file compared;
+//         is the one its pass.csv records and lists every file compared. The header's compare_dump_sha256
+//         is the SHA-256 of that record's dump.sha256 (none without --compare-dump): which trial's dump the
+//         pass compared with, as tools/m9_report.py and tools/m9_coco.py check it against the amendment's;
 //       - each arm's outputs are post-processed twice (§1): mAP's rule of M4 §2.3 (src/m4/map_rules,
 //         yolov8_map: conf 0.001, class-wise greedy NMS at IoU 0.7, at most 300) into
 //         <out>/<arm>/map/{detections,images}.tsv, and the pipeline's settings (yolov8_post, conf 0.25,
@@ -53,7 +55,12 @@
 //     of /proc/self/status at the end) and the highest temperature of any thermal zone, read before the first
 //     image, after every 100th and at the end (§6), and valid 1, or valid 0 with the reason (§4); any error once
 //     the first image has started makes it invalid. <record>/outputs.csv has
-//     the outputs' attributes. What a pass of each run kind must be is core/run_rules.h's
+//     the outputs' attributes. <record>/pass_started.csv, with the same header, is written and flushed to
+//     the disk (the file, then its directory) just before the first image, once nothing can refuse the pass
+//     any more: a record that has it and no pass.csv is a pass that started and ended abnormally (the tool
+//     was killed, a backend died, the board reset), which §4 counts as an invalid pass; a record without
+//     it is of a run that did not start (tools/m9_report.py, tools/check_prereg_order.py).
+//     What a pass of each run kind must be is core/run_rules.h's
 //     m9_pass_rule_problem: a check uses at most the manifest's first 50 frames; an m9 pass runs every
 //     frame of the manifest of 5,000 images as root with fixed clocks, freeze-m9's commit, --compare-dump,
 //     --heap and --c-twice, without --guard-mae, on YOLOv8n's model or M9's YOLOv8s. The model's outputs
@@ -97,7 +104,8 @@
 //
 // Run from the repository (the header records the compiled objects' SHA-256 by their build paths).
 // Exit: pass, decode and rgb 0 when valid, 1 when not, 2 when the run cannot start. A model the runtime
-// refuses, or a backend's own failure (RGA refusing the buffer), ends the run with exit 1 and no pass.csv.
+// refuses, or a backend's own failure (RGA refusing the buffer), ends the run with exit 1 and no pass.csv
+// (the former before pass_started.csv is written, the latter after it if a frame had been reached).
 #include <fcntl.h>
 #include <linux/dma-buf.h>
 #include <linux/dma-heap.h>
@@ -529,6 +537,25 @@ void write_key_values(const std::string& path, const Header& header, const Heade
     close_table(f, path);
 }
 
+// §4: the mark of a pass that started, <record>/pass_started.csv (the header comment): a key,value file with the
+// pass's header, flushed to the disk with its directory before the first image is read, so that a record shows
+// that its pass began whatever ends it, a reset of the board too.
+void write_started(const std::string& record, const Header& header, const Header& rows) {
+    const std::string path = record + "/pass_started.csv";
+    FILE* f = open_table(path, header, "key,value\n");
+    for (const auto& [k, v] : rows)
+        std::fprintf(f, "%s,%s\n", k.c_str(), csv_field(v).c_str());
+    const bool flushed = std::fflush(f) == 0 && fsync(fileno(f)) == 0;
+    if (std::fclose(f) != 0 || !flushed)
+        throw std::runtime_error("writing " + path + " failed");
+    const int dir = ::open(record.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    const bool dir_flushed = dir >= 0 && fsync(dir) == 0;
+    if (dir >= 0)
+        close(dir);
+    if (!dir_flushed)
+        throw std::runtime_error("flushing " + record + " to the disk failed");
+}
+
 // detections.tsv's rows, as tools/m4_coco.py's detection_rows: floats as %.9g.
 void write_detections(FILE* f, long id, const std::vector<Detection>& dets) {
     for (size_t n = 0; n < dets.size(); n++) {
@@ -949,6 +976,7 @@ int run_pass(const Args& a) {
         {"frame_heap", frame.heap()},
         {"frame_descriptor", frame.describe()},
         {"guard_mae", guard_text},
+        {"compare_dump_sha256", compare.empty() ? "none" : file_sha256(compare + "/../dump.sha256")},
         {"fixed_clocks", clocks},
         {"user", geteuid() == 0 ? "root" : "not root"},
         {"post_objects_sha256", post_objects_json()},
@@ -1076,6 +1104,15 @@ int run_pass(const Args& a) {
         listed_images += (listed_images.empty() ? "" : " ") + image_name(id) + (lane.label == "c2" ? "(c2)" : "");
         return "listed\t" + fmt("%.17g", mae_again) + "\t" + (has_previous ? fmt("%.17g", mae_previous) : "");
     };
+    try {  // §4: nothing refuses the pass from here on; the record now shows that it started (the header comment)
+        write_started(record, header,
+                      {{"started", "1"},
+                       {"started_utc", utc_now("%Y-%m-%dT%H:%M:%SZ")},
+                       {"first_image", n > 0 ? image_name(m.ids[0]) : "none"},
+                       {"images_planned", std::to_string(n)}});
+    } catch (const std::exception& e) {
+        refuse(e.what());
+    }
     try {
         for (long i = 0; i < n; i++) {
             const long id = m.ids[i];
