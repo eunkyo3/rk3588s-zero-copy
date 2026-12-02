@@ -1,0 +1,27 @@
+# start_time_utc: 2026-12-01T04:17:15Z
+# ntp_synchronized: yes
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m8_commit: c1d82c3405ebf4cf3dc59d2e729729035ec920d1
+# freeze_m8_commit: 0306f052a51ee313368a5064327d09e43c53c1af
+# run_kind: m8
+# model_sha256: 04a76611a785802b08703192455994e07bbfe4531821ae7ed35faf78fe1ec1ee
+# decoder: h264_rkmpp, ffmpeg 8b4385e9
+# code_commit: dd4052ff29feccba702d3d7f266453a91f2225dd
+# amendment: A19
+# session: 20261201T040703Z_m8_lat
+# cooling: heatsink + always-on mini fan (unbranded, AliExpress)
+# ambient_c: 29
+key,value
+sweep,m8_lat
+session_status,completed
+earlier_sessions,none
+repetitions_run_here,r1 r2 r3
+repetitions_left,none
+order_r1,B8 C8 C16 B16 B32 C32
+order_r2,C32 B32 B16 C16 C8 B8
+order_r3,B32 C32 C16 B16 B8 C8
+inventory_same_as_m1,no
+inventory_changed_lines,22
+invalid_x2_runs,none
+protocol_settings,yes

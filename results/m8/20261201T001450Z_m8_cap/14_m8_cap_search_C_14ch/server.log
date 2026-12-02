@@ -1,0 +1,160 @@
+2026/12/01 01:12:24 INF [RTSP] [conn 10.88.0.2:33366] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 10.88.0.2:33370] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 10.88.0.2:33398] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 10.88.0.2:33368] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 10.88.0.2:33402] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 10.88.0.2:33414] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 10.88.0.2:33416] opened
+2026/12/01 01:12:24 INF [path ch3] runOnDemand command started
+2026/12/01 01:12:24 INF [path ch2] runOnDemand command started
+2026/12/01 01:12:24 INF [path ch1] runOnDemand command started
+2026/12/01 01:12:24 INF [path ch9] runOnDemand command started
+2026/12/01 01:12:24 INF [RTSP] [conn 10.88.0.2:33426] opened
+2026/12/01 01:12:24 INF [path ch4] runOnDemand command started
+2026/12/01 01:12:24 INF [RTSP] [conn 10.88.0.2:33428] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 10.88.0.2:33444] opened
+2026/12/01 01:12:24 INF [path ch5] runOnDemand command started
+2026/12/01 01:12:24 INF [path ch12] runOnDemand command started
+2026/12/01 01:12:24 INF [RTSP] [conn 10.88.0.2:33436] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 10.88.0.2:33448] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 10.88.0.2:33458] opened
+2026/12/01 01:12:24 INF [path ch8] runOnDemand command started
+2026/12/01 01:12:24 INF [RTSP] [conn 10.88.0.2:33474] opened
+2026/12/01 01:12:24 INF [path ch14] runOnDemand command started
+2026/12/01 01:12:24 INF [path ch7] runOnDemand command started
+2026/12/01 01:12:24 INF [path ch6] runOnDemand command started
+2026/12/01 01:12:24 INF [path ch13] runOnDemand command started
+2026/12/01 01:12:24 INF [path ch11] runOnDemand command started
+2026/12/01 01:12:24 INF [path ch10] runOnDemand command started
+2026/12/01 01:12:24 INF [RTSP] [conn 127.0.0.1:44354] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 127.0.0.1:44370] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 127.0.0.1:44372] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 127.0.0.1:44388] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 127.0.0.1:44398] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 127.0.0.1:44402] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 127.0.0.1:44414] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 127.0.0.1:44416] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 127.0.0.1:44420] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 127.0.0.1:44428] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 127.0.0.1:44430] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 127.0.0.1:44436] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 127.0.0.1:44438] opened
+2026/12/01 01:12:24 INF [RTSP] [conn 127.0.0.1:44446] opened
+2026/12/01 01:12:24 INF [RTSP] [session 394bfd89] created by 127.0.0.1:44354
+2026/12/01 01:12:24 INF [path ch3] stream is available and online, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session 394bfd89] is publishing to path 'ch3'
+2026/12/01 01:12:24 INF [RTSP] [session 7094a4aa] created by 10.88.0.2:33366
+2026/12/01 01:12:24 INF [RTSP] [session 7094a4aa] is reading from path 'ch3', with TCP, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session 4b9e4ad6] created by 127.0.0.1:44370
+2026/12/01 01:12:24 INF [RTSP] [session 74aed8c8] created by 127.0.0.1:44388
+2026/12/01 01:12:24 INF [path ch5] stream is available and online, 1 track (H264)
+2026/12/01 01:12:24 INF [path ch4] stream is available and online, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session 74aed8c8] is publishing to path 'ch4'
+2026/12/01 01:12:24 INF [RTSP] [session 4b9e4ad6] is publishing to path 'ch5'
+2026/12/01 01:12:24 INF [RTSP] [session 1dcff3fe] created by 10.88.0.2:33398
+2026/12/01 01:12:24 INF [RTSP] [session d0e17264] created by 10.88.0.2:33416
+2026/12/01 01:12:24 INF [RTSP] [session cd3ddb60] created by 127.0.0.1:44372
+2026/12/01 01:12:24 INF [RTSP] [session d0e17264] is reading from path 'ch5', with TCP, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session 1dcff3fe] is reading from path 'ch4', with TCP, 1 track (H264)
+2026/12/01 01:12:24 INF [path ch1] stream is available and online, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session cd3ddb60] is publishing to path 'ch1'
+2026/12/01 01:12:24 INF [RTSP] [session e42c581c] created by 10.88.0.2:33368
+2026/12/01 01:12:24 INF [RTSP] [session e42c581c] is reading from path 'ch1', with TCP, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session cfa77396] created by 127.0.0.1:44398
+2026/12/01 01:12:24 INF [path ch8] stream is available and online, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session cfa77396] is publishing to path 'ch8'
+2026/12/01 01:12:24 INF [RTSP] [session b430459f] created by 127.0.0.1:44402
+2026/12/01 01:12:24 INF [RTSP] [session b58dfe46] created by 10.88.0.2:33414
+2026/12/01 01:12:24 INF [path ch12] stream is available and online, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session b430459f] is publishing to path 'ch12'
+2026/12/01 01:12:24 INF [RTSP] [session b58dfe46] is reading from path 'ch8', with TCP, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session 6304b6dd] created by 10.88.0.2:33426
+2026/12/01 01:12:24 INF [RTSP] [session 6304b6dd] is reading from path 'ch12', with TCP, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session 48da9bd7] created by 127.0.0.1:44414
+2026/12/01 01:12:24 INF [path ch2] stream is available and online, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session 48da9bd7] is publishing to path 'ch2'
+2026/12/01 01:12:24 INF [RTSP] [session 4d11663a] created by 10.88.0.2:33370
+2026/12/01 01:12:24 INF [RTSP] [session 4d11663a] is reading from path 'ch2', with TCP, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session 933527fd] created by 127.0.0.1:44416
+2026/12/01 01:12:24 INF [RTSP] [session ba92b84b] created by 127.0.0.1:44420
+2026/12/01 01:12:24 INF [path ch14] stream is available and online, 1 track (H264)
+2026/12/01 01:12:24 INF [path ch6] stream is available and online, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session 933527fd] is publishing to path 'ch14'
+2026/12/01 01:12:24 INF [RTSP] [session ba92b84b] is publishing to path 'ch6'
+2026/12/01 01:12:24 INF [RTSP] [session 5fdda092] created by 127.0.0.1:44430
+2026/12/01 01:12:24 INF [RTSP] [session 26cd120a] created by 10.88.0.2:33428
+2026/12/01 01:12:24 INF [RTSP] [session ced773d7] created by 127.0.0.1:44428
+2026/12/01 01:12:24 INF [RTSP] [session 5b155444] created by 10.88.0.2:33444
+2026/12/01 01:12:24 INF [RTSP] [session 53060e01] created by 127.0.0.1:44438
+2026/12/01 01:12:24 INF [RTSP] [session 5b155444] is reading from path 'ch14', with TCP, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session a151b975] created by 127.0.0.1:44436
+2026/12/01 01:12:24 INF [RTSP] [session 26cd120a] is reading from path 'ch6', with TCP, 1 track (H264)
+2026/12/01 01:12:24 INF [path ch7] stream is available and online, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session ced773d7] is publishing to path 'ch7'
+2026/12/01 01:12:24 INF [path ch10] stream is available and online, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session a151b975] is publishing to path 'ch10'
+2026/12/01 01:12:24 INF [path ch13] stream is available and online, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session 5fdda092] is publishing to path 'ch13'
+2026/12/01 01:12:24 INF [path ch11] stream is available and online, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session 53060e01] is publishing to path 'ch11'
+2026/12/01 01:12:24 INF [RTSP] [session 42cd9880] created by 10.88.0.2:33458
+2026/12/01 01:12:24 INF [RTSP] [session 625ae389] created by 10.88.0.2:33436
+2026/12/01 01:12:24 INF [RTSP] [session f13a1661] created by 127.0.0.1:44446
+2026/12/01 01:12:24 INF [RTSP] [session 625ae389] is reading from path 'ch11', with TCP, 1 track (H264)
+2026/12/01 01:12:24 INF [path ch9] stream is available and online, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session f13a1661] is publishing to path 'ch9'
+2026/12/01 01:12:24 INF [RTSP] [session 7a31db42] created by 10.88.0.2:33402
+2026/12/01 01:12:24 INF [RTSP] [session 42cd9880] is reading from path 'ch13', with TCP, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session 7a31db42] is reading from path 'ch9', with TCP, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session 37e5f4e1] created by 10.88.0.2:33448
+2026/12/01 01:12:24 INF [RTSP] [session 37e5f4e1] is reading from path 'ch7', with TCP, 1 track (H264)
+2026/12/01 01:12:24 INF [RTSP] [session 5e555ac3] created by 10.88.0.2:33474
+2026/12/01 01:12:24 INF [RTSP] [session 5e555ac3] is reading from path 'ch10', with TCP, 1 track (H264)
+2026/12/01 01:12:26 WAR [RTSP] [session 625ae389] reader is too slow, discarding 21 frames
+2026/12/01 01:12:27 WAR [RTSP] [session 5b155444] reader is too slow, discarding 14 frames
+2026/12/01 01:12:28 WAR [RTSP] [session 4d11663a] reader is too slow, discarding 19 frames
+2026/12/01 01:12:28 WAR [RTSP] [session 7a31db42] reader is too slow, discarding 61 frames
+2026/12/01 01:12:28 WAR [RTSP] [session 37e5f4e1] reader is too slow, discarding 45 frames
+2026/12/01 01:12:28 WAR [RTSP] [session 5e555ac3] reader is too slow, discarding 36 frames
+2026/12/01 01:14:46 INF [RTSP] [conn 10.88.0.2:33368] closed: read tcp 10.88.0.1:8554->10.88.0.2:33368: read: connection reset by peer
+2026/12/01 01:14:46 INF [RTSP] [session e42c581c] destroyed: not in use
+2026/12/01 01:14:46 INF [RTSP] [conn 10.88.0.2:33370] closed: read tcp 10.88.0.1:8554->10.88.0.2:33370: read: connection reset by peer
+2026/12/01 01:14:46 INF [RTSP] [session 4d11663a] destroyed: not in use
+2026/12/01 01:14:46 INF [RTSP] [conn 10.88.0.2:33366] closed: read tcp 10.88.0.1:8554->10.88.0.2:33366: read: connection reset by peer
+2026/12/01 01:14:46 INF [RTSP] [session 7094a4aa] destroyed: not in use
+2026/12/01 01:14:46 INF [RTSP] [conn 10.88.0.2:33398] closed: read tcp 10.88.0.1:8554->10.88.0.2:33398: read: connection reset by peer
+2026/12/01 01:14:46 INF [RTSP] [session 1dcff3fe] destroyed: not in use
+2026/12/01 01:14:46 INF [RTSP] [conn 10.88.0.2:33416] closed: read tcp 10.88.0.1:8554->10.88.0.2:33416: read: connection reset by peer
+2026/12/01 01:14:46 INF [RTSP] [session d0e17264] destroyed: not in use
+2026/12/01 01:14:46 INF [RTSP] [conn 10.88.0.2:33428] closed: read tcp 10.88.0.1:8554->10.88.0.2:33428: read: connection reset by peer
+2026/12/01 01:14:46 INF [RTSP] [session 26cd120a] destroyed: not in use
+2026/12/01 01:14:46 INF [RTSP] [conn 10.88.0.2:33448] closed: read tcp 10.88.0.1:8554->10.88.0.2:33448: read: connection reset by peer
+2026/12/01 01:14:46 INF [RTSP] [session 37e5f4e1] destroyed: not in use
+2026/12/01 01:14:46 INF [RTSP] [conn 10.88.0.2:33414] closed: read tcp 10.88.0.1:8554->10.88.0.2:33414: read: connection reset by peer
+2026/12/01 01:14:46 INF [RTSP] [session b58dfe46] destroyed: not in use
+2026/12/01 01:14:46 INF [RTSP] [conn 10.88.0.2:33402] closed: read tcp 10.88.0.1:8554->10.88.0.2:33402: read: connection reset by peer
+2026/12/01 01:14:46 INF [RTSP] [session 7a31db42] destroyed: not in use
+2026/12/01 01:14:46 INF [RTSP] [conn 10.88.0.2:33474] closed: read tcp 10.88.0.1:8554->10.88.0.2:33474: read: connection reset by peer
+2026/12/01 01:14:46 INF [RTSP] [session 5e555ac3] destroyed: not in use
+2026/12/01 01:14:46 INF [RTSP] [conn 10.88.0.2:33436] closed: read tcp 10.88.0.1:8554->10.88.0.2:33436: read: connection reset by peer
+2026/12/01 01:14:46 INF [RTSP] [session 625ae389] destroyed: not in use
+2026/12/01 01:14:46 INF [RTSP] [conn 10.88.0.2:33426] closed: read tcp 10.88.0.1:8554->10.88.0.2:33426: read: connection reset by peer
+2026/12/01 01:14:46 INF [RTSP] [session 6304b6dd] destroyed: not in use
+2026/12/01 01:14:46 INF [RTSP] [conn 10.88.0.2:33458] closed: read tcp 10.88.0.1:8554->10.88.0.2:33458: read: connection reset by peer
+2026/12/01 01:14:46 INF [RTSP] [session 42cd9880] destroyed: not in use
+2026/12/01 01:14:46 INF [RTSP] [conn 10.88.0.2:33444] closed: read tcp 10.88.0.1:8554->10.88.0.2:33444: read: connection reset by peer
+2026/12/01 01:14:46 INF [RTSP] [session 5b155444] destroyed: not in use
+2026/12/01 01:14:47 INF [path ch1] runOnDemand command stopped: not needed by anyone
+2026/12/01 01:14:47 INF [path ch2] runOnDemand command stopped: not needed by anyone
+2026/12/01 01:14:47 INF [path ch3] runOnDemand command stopped: not needed by anyone
+2026/12/01 01:14:47 INF [path ch4] runOnDemand command stopped: not needed by anyone
+2026/12/01 01:14:47 INF [path ch5] runOnDemand command stopped: not needed by anyone
+2026/12/01 01:14:47 INF [path ch6] runOnDemand command stopped: not needed by anyone
+2026/12/01 01:14:47 INF [path ch7] runOnDemand command stopped: not needed by anyone
+2026/12/01 01:14:47 INF [path ch8] runOnDemand command stopped: not needed by anyone
+2026/12/01 01:14:47 INF [path ch9] runOnDemand command stopped: not needed by anyone
+2026/12/01 01:14:47 INF [path ch10] runOnDemand command stopped: not needed by anyone
+2026/12/01 01:14:47 INF [path ch11] runOnDemand command stopped: not needed by anyone
+2026/12/01 01:14:47 INF [path ch12] runOnDemand command stopped: not needed by anyone
+2026/12/01 01:14:47 INF [path ch13] runOnDemand command stopped: not needed by anyone
+2026/12/01 01:14:47 INF [path ch14] runOnDemand command stopped: not needed by anyone

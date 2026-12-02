@@ -1,0 +1,44 @@
+2026-12-01T04:07:06Z the inventory differs from docs/notes/inventory_m1.txt in lines that M3 §4 does not pin: see inventory.diff
+2026-12-01T04:07:08Z starting the stream server
+2026-12-01T04:07:14Z stream server up, logs in /home/eunkyo/rk3588s-zero-copy/stream-server/logs/20261201T040710Z-616824, clock offset 0.3 ms
+2026-12-01T04:07:14Z idle for 600 s
+2026-12-01T04:17:14Z soc-thermal baseline 39722 m°C
+2026-12-01T04:17:14Z m8_lat: 0 of 3 repetitions complete in earlier sessions, 0 to redo, 3 to run
+2026-12-01T04:17:15Z 01_m8_lat_B_8ch_r1: B, 8 ch, main
+2026-12-01T04:19:38Z 01_m8_lat_B_8ch_r1: valid
+2026-12-01T04:20:38Z 02_m8_lat_C_8ch_r1: C, 8 ch, main
+2026-12-01T04:23:01Z 02_m8_lat_C_8ch_r1: valid
+2026-12-01T04:24:02Z 03_m8_lat_C_16ch_r1: C, 16 ch, main
+2026-12-01T04:26:25Z 03_m8_lat_C_16ch_r1: valid
+2026-12-01T04:27:25Z 04_m8_lat_B_16ch_r1: B, 16 ch, main
+2026-12-01T04:29:48Z 04_m8_lat_B_16ch_r1: valid
+2026-12-01T04:30:56Z 05_m8_lat_B_32ch_r1: B, 32 ch, main
+2026-12-01T04:33:19Z 05_m8_lat_B_32ch_r1: valid
+2026-12-01T04:35:04Z 06_m8_lat_C_32ch_r1: C, 32 ch, main
+2026-12-01T04:37:27Z 06_m8_lat_C_32ch_r1: valid
+2026-12-01T04:39:05Z 07_m8_lat_C_32ch_r2: C, 32 ch, main
+2026-12-01T04:41:29Z 07_m8_lat_C_32ch_r2: valid
+2026-12-01T04:42:59Z 08_m8_lat_B_32ch_r2: B, 32 ch, main
+2026-12-01T04:45:22Z 08_m8_lat_B_32ch_r2: valid
+2026-12-01T04:47:06Z 09_m8_lat_B_16ch_r2: B, 16 ch, main
+2026-12-01T04:49:29Z 09_m8_lat_B_16ch_r2: valid
+2026-12-01T04:50:31Z 10_m8_lat_C_16ch_r2: C, 16 ch, main
+2026-12-01T04:52:54Z 10_m8_lat_C_16ch_r2: valid
+2026-12-01T04:53:57Z 11_m8_lat_C_8ch_r2: C, 8 ch, main
+2026-12-01T04:56:19Z 11_m8_lat_C_8ch_r2: valid
+2026-12-01T04:57:20Z 12_m8_lat_B_8ch_r2: B, 8 ch, main
+2026-12-01T04:59:43Z 12_m8_lat_B_8ch_r2: valid
+2026-12-01T05:00:44Z 13_m8_lat_B_32ch_r3: B, 32 ch, main
+2026-12-01T05:03:07Z 13_m8_lat_B_32ch_r3: valid
+2026-12-01T05:05:22Z 14_m8_lat_C_32ch_r3: C, 32 ch, main
+2026-12-01T05:07:46Z 14_m8_lat_C_32ch_r3: valid
+2026-12-01T05:09:35Z 15_m8_lat_C_16ch_r3: C, 16 ch, main
+2026-12-01T05:11:58Z 15_m8_lat_C_16ch_r3: valid
+2026-12-01T05:12:59Z 16_m8_lat_B_16ch_r3: B, 16 ch, main
+2026-12-01T05:15:21Z 16_m8_lat_B_16ch_r3: valid
+2026-12-01T05:16:22Z 17_m8_lat_B_8ch_r3: B, 8 ch, main
+2026-12-01T05:18:45Z 17_m8_lat_B_8ch_r3: valid
+2026-12-01T05:19:45Z 18_m8_lat_C_8ch_r3: C, 8 ch, main
+2026-12-01T05:22:08Z 18_m8_lat_C_8ch_r3: valid
+2026-12-01T05:22:08Z stopping the stream server
+2026-12-01T05:22:14Z the session ends: writing session_done on the stream PC (M8 §4)

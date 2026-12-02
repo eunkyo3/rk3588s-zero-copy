@@ -1,0 +1,594 @@
+mpp[29889]: mpp_platform: client 18 driver is not ready!
+bench: C, 32 channels, warm-up 20 s, window 120 s -> results/m8/20261201T040703Z_m8_lat/14_m8_lat_C_32ch_r3
+[h264 @ 0x7ee4005110] reference picture missing during reorder
+[h264 @ 0x7ee4005110] reference picture missing during reorder
+[h264 @ 0x7ee4005110] reference picture missing during reorder
+[h264 @ 0x7ee4005110] reference picture missing during reorder
+[h264 @ 0x7ee4005110] Missing reference picture, default is 0
+[h264 @ 0x7ee4005110] decode_slice_header error
+[h264 @ 0x7f24005110] reference picture missing during reorder
+[h264 @ 0x7f24005110] reference picture missing during reorder
+[h264 @ 0x7f24005110] reference picture missing during reorder
+[h264 @ 0x7f24005110] reference picture missing during reorder
+[h264 @ 0x7f24005110] Missing reference picture, default is 0
+[h264 @ 0x7f24005110] decode_slice_header error
+[h264 @ 0x7edc005110] reference picture missing during reorder
+[h264 @ 0x7edc005110] reference picture missing during reorder
+[h264 @ 0x7edc005110] reference picture missing during reorder
+[h264 @ 0x7edc005110] reference picture missing during reorder
+[h264 @ 0x7edc005110] Missing reference picture, default is 0
+[h264 @ 0x7edc005110] decode_slice_header error
+[h264 @ 0x7f54005110] reference picture missing during reorder
+[h264 @ 0x7f54005110] reference picture missing during reorder
+[h264 @ 0x7f54005110] reference picture missing during reorder
+[h264 @ 0x7f54005110] reference picture missing during reorder
+[h264 @ 0x7f54005110] Missing reference picture, default is 0
+[h264 @ 0x7f54005110] decode_slice_header error
+[h264 @ 0x7f24005110] reference picture missing during reorder
+[h264 @ 0x7f24005110] reference picture missing during reorder
+[h264 @ 0x7f24005110] Missing reference picture, default is 0
+[h264 @ 0x7f24005110] Missing reference picture, default is 0
+[h264 @ 0x7ee4005110] reference picture missing during reorder
+[h264 @ 0x7ee4005110] reference picture missing during reorder
+[h264 @ 0x7ee4005110] Missing reference picture, default is 0
+[h264 @ 0x7ee4005110] Missing reference picture, default is 0
+[h264 @ 0x7f54005110] reference picture missing during reorder
+[h264 @ 0x7f54005110] reference picture missing during reorder
+[h264 @ 0x7f54005110] Missing reference picture, default is 0
+[h264 @ 0x7f54005110] Missing reference picture, default is 0
+[h264 @ 0x7f30005110] reference picture missing during reorder
+[h264 @ 0x7f30005110] Missing reference picture, default is 2
+[h264 @ 0x7edc005110] reference picture missing during reorder
+[h264 @ 0x7edc005110] reference picture missing during reorder
+[h264 @ 0x7edc005110] Missing reference picture, default is 0
+[h264 @ 0x7edc005110] Missing reference picture, default is 0
+[h264 @ 0x7f24005110] reference picture missing during reorder
+[h264 @ 0x7f24005110] Missing reference picture, default is 2
+[h264 @ 0x7ee4005110] reference picture missing during reorder
+[h264 @ 0x7ee4005110] Missing reference picture, default is 2
+[h264 @ 0x7f54005110] reference picture missing during reorder
+[h264 @ 0x7f54005110] Missing reference picture, default is 2
+[h264 @ 0x7edc005110] reference picture missing during reorder
+[h264 @ 0x7edc005110] Missing reference picture, default is 2
+mpp[29889]: mpp_info: mpp version: c1f1c12d author: Yandong Lin   2025-09-30 fix[h265d]: Fix rps data update issue
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[29889]: h264d_sei: seq_parameter_set_id 0 may be invalid
+window_s: 120
+warmup_start_utc: 2026-12-01T05:05:24.970Z
+window_start_utc: 2026-12-01T05:05:44.970Z
+window_end_utc: 2026-12-01T05:07:44.970Z
+process_cpu_s: 102.330
+process_cpu_a76_s: 102.140
+process_cpu_a55_s: 0.160
+process_cpu_unattributed_s: 0.030
+system_cpu0_s: 4.290
+system_cpu1_s: 15.820
+system_cpu2_s: 5.180
+system_cpu3_s: 2.810
+system_cpu4_s: 30.780
+system_cpu5_s: 29.500
+system_cpu6_s: 30.850
+system_cpu7_s: 30.100
+system_cpu0-3_s: 28.100
+system_cpu4-5_s: 60.280
+system_cpu6-7_s: 60.950
+system_cpu_total_s: 149.330
+schedstat_version: 15
+schedstat_cpu0_s: 3.351
+schedstat_cpu1_s: 1.865
+schedstat_cpu2_s: 1.095
+schedstat_cpu3_s: 1.384
+schedstat_cpu4_s: 25.819
+schedstat_cpu5_s: 25.498
+schedstat_cpu6_s: 25.597
+schedstat_cpu7_s: 25.574
+schedstat_cpu0-3_s: 7.695
+schedstat_cpu4-5_s: 51.317
+schedstat_cpu6-7_s: 51.171
+schedstat_cpu_total_s: 110.183
+decode_fps_min: 30.000
+decode_fps_max: 30.000
+drift_max_s: 0.033
+decoder_drops: 0
+input_ended_early: 0
+sampled_in_window: 19200
+q1_drops_in_window: 0
+drop_rate: 0.00000
+processed_in_window: 19200
+latency_p50_ms: 27.709
+latency_p99_ms: 42.534
+mpp_hold_p50_ms: 1.737
+mpp_hold_p99_ms: 2.015
+slot_wait_p99_ms: 0.001
+rss_window_start_kb: 742976
+rss_window_end_kb: 742976
+rss_window_max_kb: 742976
+rss_growth_pct: 0.00
+freq_min_policy0_khz: 1800000
+freq_max_policy0_khz: 1800000
+freq_min_policy4_khz: 2208000
+freq_max_policy4_khz: 2208000
+freq_min_policy6_khz: 2208000
+freq_max_policy6_khz: 2208000
+freq_min_dmc_hz: 2112000000
+freq_max_dmc_hz: 2112000000
+freq_min_npu_hz: 1000000000
+freq_max_npu_hz: 1000000000
+temp_max_mc: 62846
+results: results/m8/20261201T040703Z_m8_lat/14_m8_lat_C_32ch_r3

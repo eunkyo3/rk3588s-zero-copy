@@ -1,0 +1,100 @@
+2026-12-01T00:14:53Z the inventory differs from docs/notes/inventory_m1.txt in lines that M3 §4 does not pin: see inventory.diff
+2026-12-01T00:14:55Z starting the stream server
+2026-12-01T00:15:01Z stream server up, logs in /home/eunkyo/rk3588s-zero-copy/stream-server/logs/20261201T001457Z-601256, clock offset 0.2 ms
+2026-12-01T00:15:01Z idle for 600 s
+2026-12-01T00:25:01Z soc-thermal baseline 36892 m°C
+2026-12-01T00:25:01Z m8_cap: stop 32 (L_A55 32), 0 earlier sessions; next ('B', 'm8_cap_search', 8, 1)
+2026-12-01T00:25:02Z 01_m8_cap_search_B_8ch: B, 8 ch, main
+2026-12-01T00:27:25Z 01_m8_cap_search_B_8ch: valid, passed 1
+2026-12-01T00:28:26Z 02_m8_cap_search_C_8ch: C, 8 ch, main
+2026-12-01T00:30:49Z 02_m8_cap_search_C_8ch: valid, passed 1
+2026-12-01T00:31:50Z 03_m8_cap_search_C_9ch: C, 9 ch, main
+2026-12-01T00:34:13Z 03_m8_cap_search_C_9ch: valid, passed 1
+2026-12-01T00:35:14Z 04_m8_cap_search_B_9ch: B, 9 ch, main
+2026-12-01T00:37:37Z 04_m8_cap_search_B_9ch: valid, passed 1
+2026-12-01T00:38:38Z 05_m8_cap_search_B_10ch: B, 10 ch, main
+2026-12-01T00:41:02Z 05_m8_cap_search_B_10ch: valid, passed 1
+2026-12-01T00:42:02Z 06_m8_cap_search_C_10ch: C, 10 ch, main
+2026-12-01T00:44:26Z 06_m8_cap_search_C_10ch: valid, passed 1
+2026-12-01T00:45:35Z 07_m8_cap_search_C_11ch: C, 11 ch, main
+2026-12-01T00:47:59Z 07_m8_cap_search_C_11ch: valid, passed 1
+2026-12-01T00:49:07Z 08_m8_cap_search_B_11ch: B, 11 ch, main
+2026-12-01T00:51:31Z 08_m8_cap_search_B_11ch: valid, passed 1
+2026-12-01T00:53:05Z 09_m8_cap_search_B_12ch: B, 12 ch, main
+2026-12-01T00:55:28Z 09_m8_cap_search_B_12ch: valid, passed 1
+2026-12-01T00:57:12Z 10_m8_cap_search_C_12ch: C, 12 ch, main
+2026-12-01T00:59:36Z 10_m8_cap_search_C_12ch: valid, passed 1
+2026-12-01T01:00:45Z 11_m8_cap_search_C_13ch: C, 13 ch, main
+2026-12-01T01:03:10Z 11_m8_cap_search_C_13ch: valid, passed 1
+2026-12-01T01:04:18Z 12_m8_cap_search_B_13ch: B, 13 ch, main
+2026-12-01T01:06:42Z 12_m8_cap_search_B_13ch: valid, passed 1
+2026-12-01T01:08:25Z 13_m8_cap_search_B_14ch: B, 14 ch, main
+2026-12-01T01:10:49Z 13_m8_cap_search_B_14ch: valid, passed 1
+2026-12-01T01:12:23Z 14_m8_cap_search_C_14ch: C, 14 ch, main
+2026-12-01T01:14:48Z 14_m8_cap_search_C_14ch: valid, passed 1
+2026-12-01T01:16:15Z 15_m8_cap_search_C_15ch: C, 15 ch, main
+2026-12-01T01:18:39Z 15_m8_cap_search_C_15ch: valid, passed 1
+2026-12-01T01:19:55Z 16_m8_cap_search_B_15ch: B, 15 ch, main
+2026-12-01T01:22:19Z 16_m8_cap_search_B_15ch: valid, passed 1
+2026-12-01T01:23:59Z 17_m8_cap_search_B_16ch: B, 16 ch, main
+2026-12-01T01:26:24Z 17_m8_cap_search_B_16ch: valid, passed 1
+2026-12-01T01:27:57Z 18_m8_cap_search_C_16ch: C, 16 ch, main
+2026-12-01T01:30:21Z 18_m8_cap_search_C_16ch: valid, passed 1
+2026-12-01T01:31:26Z 19_m8_cap_search_C_17ch: C, 17 ch, main
+2026-12-01T01:33:51Z 19_m8_cap_search_C_17ch: valid, passed 1
+2026-12-01T01:34:59Z 20_m8_cap_search_B_17ch: B, 17 ch, main
+2026-12-01T01:37:24Z 20_m8_cap_search_B_17ch: valid, passed 1
+2026-12-01T01:39:07Z 21_m8_cap_search_B_18ch: B, 18 ch, main
+2026-12-01T01:41:32Z 21_m8_cap_search_B_18ch: valid, passed 0
+2026-12-01T01:43:07Z 22_m8_cap_search_C_18ch: C, 18 ch, main
+2026-12-01T01:45:32Z 22_m8_cap_search_C_18ch: valid, passed 1
+2026-12-01T01:46:54Z 23_m8_cap_search_C_19ch: C, 19 ch, main
+2026-12-01T01:49:24Z 23_m8_cap_search_C_19ch: valid, passed 1
+2026-12-01T01:50:48Z 24_m8_cap_search_C_20ch: C, 20 ch, main
+2026-12-01T01:53:14Z 24_m8_cap_search_C_20ch: valid, passed 1
+2026-12-01T01:54:52Z 25_m8_cap_search_C_21ch: C, 21 ch, main
+2026-12-01T01:57:18Z 25_m8_cap_search_C_21ch: valid, passed 1
+2026-12-01T01:58:46Z 26_m8_cap_search_C_22ch: C, 22 ch, main
+2026-12-01T02:01:12Z 26_m8_cap_search_C_22ch: valid, passed 1
+2026-12-01T02:02:54Z 27_m8_cap_search_C_23ch: C, 23 ch, main
+2026-12-01T02:05:20Z 27_m8_cap_search_C_23ch: valid, passed 1
+2026-12-01T02:07:04Z 28_m8_cap_search_C_24ch: C, 24 ch, main
+2026-12-01T02:09:31Z 28_m8_cap_search_C_24ch: valid, passed 1
+2026-12-01T02:11:28Z 29_m8_cap_search_C_25ch: C, 25 ch, main
+2026-12-01T02:13:54Z 29_m8_cap_search_C_25ch: valid, passed 1
+2026-12-01T02:16:02Z 30_m8_cap_search_C_26ch: C, 26 ch, main
+2026-12-01T02:18:29Z 30_m8_cap_search_C_26ch: valid, passed 1
+2026-12-01T02:20:41Z 31_m8_cap_search_C_27ch: C, 27 ch, main
+2026-12-01T02:23:08Z 31_m8_cap_search_C_27ch: valid, passed 0
+2026-12-01T02:25:14Z 32_m8_cap_confirm_B_17ch_r1: B, 17 ch, main
+2026-12-01T02:27:39Z 32_m8_cap_confirm_B_17ch_r1: valid, passed 1
+2026-12-01T02:29:33Z 33_m8_cap_confirm_B_17ch_r2: B, 17 ch, main
+2026-12-01T02:31:58Z 33_m8_cap_confirm_B_17ch_r2: valid, passed 1
+2026-12-01T02:34:07Z 34_m8_cap_confirm_B_17ch_r3: B, 17 ch, main
+2026-12-01T02:36:32Z 34_m8_cap_confirm_B_17ch_r3: valid, passed 1
+2026-12-01T02:38:18Z 35_m8_cap_confirm_B_18ch_r1: B, 18 ch, main
+2026-12-01T02:40:43Z 35_m8_cap_confirm_B_18ch_r1: valid, passed 0
+2026-12-01T02:42:32Z 36_m8_cap_confirm_B_18ch_r2: B, 18 ch, main
+2026-12-01T02:44:57Z 36_m8_cap_confirm_B_18ch_r2: valid, passed 0
+2026-12-01T02:46:32Z 37_m8_cap_confirm_B_18ch_r3: B, 18 ch, main
+2026-12-01T02:48:57Z 37_m8_cap_confirm_B_18ch_r3: valid, passed 0
+2026-12-01T02:50:58Z 38_m8_cap_confirm_C_26ch_r1: C, 26 ch, main
+2026-12-01T02:53:25Z 38_m8_cap_confirm_C_26ch_r1: valid, passed 1
+2026-12-01T02:55:43Z 39_m8_cap_confirm_C_26ch_r2: C, 26 ch, main
+2026-12-01T02:58:10Z 39_m8_cap_confirm_C_26ch_r2: valid, passed 1
+2026-12-01T03:00:41Z 40_m8_cap_confirm_C_26ch_r3: C, 26 ch, main
+2026-12-01T03:03:08Z 40_m8_cap_confirm_C_26ch_r3: valid, passed 1
+2026-12-01T03:05:13Z 41_m8_cap_confirm_C_27ch_r1: C, 27 ch, main
+2026-12-01T03:07:39Z 41_m8_cap_confirm_C_27ch_r1: valid, passed 1
+2026-12-01T03:09:50Z 42_m8_cap_confirm_C_27ch_r2: C, 27 ch, main
+2026-12-01T03:12:17Z 42_m8_cap_confirm_C_27ch_r2: valid, passed 1
+2026-12-01T03:14:47Z 43_m8_cap_confirm_C_27ch_r3: C, 27 ch, main
+2026-12-01T03:17:14Z 43_m8_cap_confirm_C_27ch_r3: valid, passed 1
+2026-12-01T03:20:07Z 44_m8_cap_confirm_C_28ch_r1: C, 28 ch, main
+2026-12-01T03:22:34Z 44_m8_cap_confirm_C_28ch_r1: valid, passed 0
+2026-12-01T03:25:25Z 45_m8_cap_confirm_C_28ch_r2: C, 28 ch, main
+2026-12-01T03:27:53Z 45_m8_cap_confirm_C_28ch_r2: valid, passed 0
+2026-12-01T03:31:39Z 46_m8_cap_confirm_C_28ch_r3: C, 28 ch, main
+2026-12-01T03:34:06Z 46_m8_cap_confirm_C_28ch_r3: valid, passed 0
+2026-12-01T03:34:06Z stopping the stream server
+2026-12-01T03:34:12Z the session ends: writing session_done on the stream PC (M8 §4)
