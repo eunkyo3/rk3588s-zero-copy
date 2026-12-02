@@ -2,7 +2,8 @@
 //
 //   m9_accuracy pass --model FILE --manifest FILE --inputs DIR --record DIR --out DIR
 //                    --run-kind check|m9 --freeze-m9-commit SHA|none [--fixed-clocks FILE] [--limit N]
-//                    [--dump N] [--chunk N] [--compare-dump DIR] [--heap NAME] [--c-twice] [--keep-inputs]
+//                    [--dump N] [--chunk N] [--compare-dump DIR] [--heap NAME] [--c-twice yes|no]
+//                    [--guard-mae X] [--keep-inputs]
 //     An accuracy pass over the manifest's frames in its order, with three arms on each frame: B
 //     (make_cpu_copy with A4's interpolation), C (make_zero_copy_rga) and R (B's code with plain
 //     INTER_LINEAR, A5's reference), the pipeline's backend classes, each with its own NpuContexts. For
@@ -19,34 +20,46 @@
 //         returns it, read after the NPU ran;
 //       - a border element of B's or C's tensor that is not 114 makes the pass invalid (§4); R's is
 //         recorded;
-//       - the MAE of C's and of R's tensor against B's over the band goes to <record>/tensors.tsv, and
-//         §4's per-image guard applies to C: above 10, C's prepare runs once more on the same buffer into
-//         another slot, after C's first tensor has run on the NPU. A second MAE of at most 10 means the
-//         first read was not of this frame: the pass is invalid. Above 10 too, C's first tensor is compared
-//         with B's tensor of the previous image: at most 10 means C read the previous frame, and the pass
-//         is invalid; otherwise the image is listed and the pass goes on;
+//       - the MAE of C's and of R's tensor against B's over the band goes to <record>/tensors.tsv,
+//         unrounded (%.17g), and §4's per-image guard applies to C, its decision being core/run_rules.h's
+//         m9_guard: above 10, C's prepare runs once more on the same buffer into another slot, after C's
+//         first tensor has run on the NPU. A second MAE of at most 10 means the first read was not of this
+//         frame: the pass is invalid. Above 10 too, C's first tensor is compared with B's tensor of the
+//         previous image: at most 10 means C read the previous frame, and the pass is invalid; otherwise
+//         the image is listed and the pass goes on. --guard-mae X, for run kind check only, puts X in the
+//         place of 10 in all three comparisons: with X = 0 every image whose C tensor differs from B's at
+//         all goes through the second prepare and the previous image's comparison and is listed, which
+//         runs the guard's code on the board before a registered pass can meet it (an MAE of exactly 0 in
+//         the second read or against the previous image would end such a check as a stale read does);
 //       - on every 100th image (the 1st, the 101st, ...) each arm's bound outputs must equal
 //         rknn_outputs_get of a separate context on that arm's tensor (§1, M4 §2.5); otherwise the pass is
 //         invalid and stops;
 //       - the first --dump images' outputs (default 50) of each arm are written raw to <record>/dump, and
 //         their SHA-256 to <record>/dump.sha256. With --compare-dump DIR (the dump of §8 step 3's trial)
 //         they are compared byte for byte with that dump (§1's determinism), and how many images differ is
-//         reported per arm; this does not invalidate the pass;
+//         reported per arm; this does not invalidate the pass. The record that holds DIR must be this
+//         pass's trial, or the pass does not start: a valid pass of run kind check with the same model,
+//         manifest file, arms, C's second run, heap, frame descriptor and guard limit, whose dump.sha256
+//         is the one its pass.csv records and lists every file compared;
 //       - each arm's outputs are post-processed twice (§1): mAP's rule of M4 §2.3 (src/m4/map_rules,
 //         yolov8_map: conf 0.001, class-wise greedy NMS at IoU 0.7, at most 300) into
 //         <out>/<arm>/map/{detections,images}.tsv, and the pipeline's settings (yolov8_post, conf 0.25,
 //         NMS 0.45) into <out>/<arm>/pipeline/, as tools/m9_coco.py reads them.
-//     With --c-twice (§5 (iii), after an RGA3 that is not the same from run to run), C's prepare, bind and
-//     rknn_run run twice on every image: the second run is the arm c2, with its own detections, dump and
-//     guard.
+//     With --c-twice yes (§5 (iii), after an RGA3 that is not the same from run to run), C's prepare, bind
+//     and rknn_run run twice on every image: the second run is the arm c2, with its own detections, dump
+//     and guard. A check's default is no. A pass of run kind m9 has no default for it or for --heap: both
+//     are what the amendment of §8 step 4 fixes, and both must be given.
 //     <record>/pass.csv has the header, the counts, the files' SHA-256, the process's memory (VmHWM and VmRSS
 //     of /proc/self/status at the end) and the highest temperature of any thermal zone, read before the first
 //     image, after every 100th and at the end (§6), and valid 1, or valid 0 with the reason (§4); any error once
 //     the first image has started makes it invalid. <record>/outputs.csv has
 //     the outputs' attributes. What a pass of each run kind must be is core/run_rules.h's
 //     m9_pass_rule_problem: a check uses at most the manifest's first 50 frames; an m9 pass runs every
-//     frame as root with fixed clocks, freeze-m9's commit and --compare-dump, on YOLOv8n's model or M9's
-//     YOLOv8s. The model's outputs must be the nine of the zoo's YOLOv8 export with YOLOv8n's layout (§5).
+//     frame of the manifest of 5,000 images as root with fixed clocks, freeze-m9's commit, --compare-dump,
+//     --heap and --c-twice, without --guard-mae, on YOLOv8n's model or M9's YOLOv8s. The model's outputs
+//     must be the nine of the zoo's YOLOv8 export with YOLOv8n's layout (§5). --fixed-clocks FILE is
+//     copied into the header and is not compared with the board's state, as in tools/m4_accuracy (§4: the
+//     outputs do not depend on the clocks).
 //     The inputs are never deleted (§4: the frames are kept through both passes); --keep-inputs says so
 //     and changes nothing.
 //   m9_accuracy decode --manifest FILE --inputs DIR --record DIR [--limit N] [--chunk N]
@@ -59,7 +72,9 @@
 //     to <record>/dump (with dump.sha256), mAP's rule into <record>/dets/map/ and the pipeline's settings
 //     into <record>/dets/pipeline/. <record>/pass.csv and outputs.csv as a pass's, so that
 //     tools/m9_model_check.py reads them as tools/m4_rules_check.py reads M4's. Run kind check; at most 50
-//     images.
+//     images. The model is YOLOv8n or M9's YOLOv8s by SHA-256. While the YOLOv8s model's SHA-256 is not
+//     fixed in core/report.h, another file runs too and its record says "unfixed" with its SHA-256; once
+//     it is fixed, another file is refused.
 //   m9_accuracy inject --model FILE --video FILE --record DIR [--frames N] [--step N] [--heap NAME]
 //     §8 step 3, "The injection": N (default 10) decoded frames of the video, every --step-th (default
 //     30) from the first. For each: B and C prepare the decoded frame, C twice (§5); the frame's 3,110,400
@@ -70,7 +85,10 @@
 //     same between its two runs on the decoded frame; <record>/inject.csv the counts, whether the decoded
 //     tensors of the frames differ from one another, the heap and both descriptors. tools/m9_checks.py
 //     judges them (§5). Run kind check. Exit 0 when B's and C's tensors are equal on every frame and the
-//     decoded tensors all differ, 1 otherwise.
+//     decoded tensors all differ, 1 otherwise. inject.csv is written before the first prepare, with the
+//     heap and the frame's descriptor in its header and complete 0, and written again at the end: a
+//     backend's own failure ends the process (RGA refusing the heap's buffer, §5), and the record then
+//     still says which heap was tried.
 //
 // Inputs (pass, decode, rgb): DIR/chunk_0000, chunk_0001, ... each hold the PNGs <image id, 12 digits>.png
 // of --chunk (default 500) consecutive images of the manifest.
@@ -90,6 +108,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -147,6 +166,10 @@ constexpr const char* kPrepObjects[kPrepObjectCount] = {
     "build/CMakeFiles/core.dir/src/preprocess/cpu_common.cpp.o",
     "build/CMakeFiles/core.dir/src/preprocess/cpu_copy.cpp.o",
     "build/CMakeFiles/core.dir/src/preprocess/zero_copy_rga.cpp.o"};
+// NpuContexts (the contexts, their core masks and the output bindings) and, for the injection check, the decoder:
+// "Not changed" too (§8 step 2).
+constexpr const char* kNpuObject = "build/CMakeFiles/core.dir/src/core/npu.cpp.o";
+constexpr const char* kVideoSourceObject = "build/CMakeFiles/core.dir/src/core/video_source.cpp.o";
 constexpr int kReferenceEvery = 100;  // §1, M4 §2.5
 constexpr long kDumpImages = 50;      // §1, §8 step 3: the dumped images
 constexpr long kRgbImages = 50;       // the rgb mode's most images
@@ -164,7 +187,6 @@ constexpr size_t kChromaOffset = size_t(kPitch) * kHstride;       // 2,088,960
 constexpr size_t kObjectBytes = size_t(kPitch) * kHstride * 2;    // 4,177,920, the decoder's object size
 constexpr int kPngH = kFrameH + kFrameH / 2;                      // 1620 rows
 constexpr uint8_t kPad = 114;
-constexpr double kGuardMae = 10.0;  // §4, the per-image guard's limit
 constexpr const char* kHeaps[] = {"system-uncached-dma32", "system-dma32", "cma"};  // §5's order
 
 [[noreturn]] void refuse(const std::string& why) {
@@ -282,6 +304,28 @@ long number(const Args& a, const std::string& key, long dflt, long min) {
     const long v = std::strtol(it->second.c_str(), &end, 10);
     if (it->second.empty() || *end || v < min)
         refuse("--" + key + " must be a whole number of at least " + std::to_string(min));
+    return v;
+}
+
+// --key yes|no; dflt when it is not given.
+bool yes_no(const Args& a, const std::string& key, bool dflt) {
+    auto it = a.find(key);
+    if (it == a.end())
+        return dflt;
+    if (it->second != "yes" && it->second != "no")
+        refuse("--" + key + " is yes or no");
+    return it->second == "yes";
+}
+
+// --guard-mae X: the limit of §4's guard in a check; §4's 10 when it is not given.
+double guard_option(const Args& a) {
+    auto it = a.find("guard-mae");
+    if (it == a.end())
+        return kM9GuardMae;
+    char* end = nullptr;
+    const double v = std::strtod(it->second.c_str(), &end);
+    if (it->second.empty() || *end || !std::isfinite(v) || v < 0.0)
+        refuse("--guard-mae must be a number of at least 0");
     return v;
 }
 
@@ -542,6 +586,91 @@ std::map<std::string, std::string> read_sha256_lines(const std::string& path) {
     return m;
 }
 
+// A key,value file of a record as write_key_values writes it: its "# key: value" header lines, and its rows
+// after the column line, a quoted value unquoted.
+struct KeyValues {
+    std::map<std::string, std::string> header, rows;
+};
+
+KeyValues read_key_values(const std::string& path) {
+    const std::string text = read_text(path);
+    KeyValues kv;
+    size_t pos = 0;
+    while (text.compare(pos, 2, "# ") == 0) {
+        const size_t end = std::min(text.find('\n', pos), text.size());
+        const std::string line = text.substr(pos + 2, end - pos - 2);
+        const size_t colon = line.find(": ");
+        if (colon == std::string::npos)
+            throw std::runtime_error(path + ": a header line without \": \"");
+        kv.header[line.substr(0, colon)] = line.substr(colon + 2);
+        pos = std::min(end + 1, text.size());
+    }
+    if (text.compare(pos, 10, "key,value\n") != 0)
+        throw std::runtime_error(path + ": no key,value rows");
+    pos += 10;
+    while (pos < text.size()) {
+        const size_t comma = text.find(',', pos);
+        if (comma == std::string::npos)
+            throw std::runtime_error(path + ": a row without a value");
+        const std::string key = text.substr(pos, comma - pos);
+        std::string value;
+        pos = comma + 1;
+        if (pos < text.size() && text[pos] == '"') {  // csv_field's quoting: quotes doubled
+            pos++;
+            for (;;) {
+                const size_t q = text.find('"', pos);
+                if (q == std::string::npos)
+                    throw std::runtime_error(path + ": an open quote");
+                value += text.substr(pos, q - pos);
+                pos = q + 1;
+                if (pos < text.size() && text[pos] == '"') {
+                    value += '"';
+                    pos++;
+                    continue;
+                }
+                break;
+            }
+            pos = std::min(text.find('\n', pos), text.size());
+        } else {
+            const size_t end = std::min(text.find('\n', pos), text.size());
+            value = text.substr(pos, end - pos);
+            pos = end;
+        }
+        kv.rows[key] = value;
+        pos = std::min(pos + 1, text.size());
+    }
+    return kv;
+}
+
+// §1: a pass compares "with the dump of §8 step 3", its own trial. compare is that dump's directory, in the
+// record that holds its pass.csv and dump.sha256. Throws unless that record is a valid pass of run kind check
+// whose header has each of same's values (this pass's model, manifest file, arms, C's second run, heap, frame
+// descriptor and guard limit), whose dump.sha256 is the file its pass.csv records, and which dumped at least the
+// images this pass compares.
+void require_trial(const std::string& compare, const Header& same, long compared) {
+    const std::string path = compare + "/../pass.csv", list = compare + "/../dump.sha256";
+    const KeyValues trial = read_key_values(path);
+    const auto get = [](const std::map<std::string, std::string>& m, const std::string& k) {
+        const auto it = m.find(k);
+        return it == m.end() ? std::string("(not there)") : it->second;
+    };
+    if (get(trial.header, "run_kind") != "check" || get(trial.rows, "valid") != "1")
+        throw std::runtime_error(path + " is not a valid pass of run kind check: the dump compared with is that of "
+                                        "§8 step 3's trial (M9 §1)");
+    for (const auto& [k, v] : same)
+        if (get(trial.header, k) != v)
+            throw std::runtime_error(path + ": its " + k + " is " + get(trial.header, k) + " and this pass's is " + v +
+                                     ": the dump compared with is not this pass's trial (M9 §1, §8 step 3)");
+    if (file_sha256(list).empty() || file_sha256(list) != get(trial.rows, "sha256_dump_sha256"))
+        throw std::runtime_error(list + " is not the file its pass.csv records (sha256_dump_sha256)");
+    const std::string dumped = get(trial.rows, "dumped_images");
+    char* end = nullptr;
+    const long n = std::strtol(dumped.c_str(), &end, 10);
+    if (dumped.empty() || *end || n < compared)
+        throw std::runtime_error(path + ": the trial dumped " + dumped + " images, and this pass compares " +
+                                 std::to_string(compared));
+}
+
 Header common_header(const std::string& kind, const std::string& freeze_m9, const std::string& record) {
     return {
         {"start_time_utc", utc_now("%Y-%m-%dT%H:%M:%SZ")},
@@ -669,14 +798,15 @@ struct Lane {
 
 int run_pass(const Args& a) {
     only(a, {"model", "manifest", "inputs", "record", "out", "run-kind", "freeze-m9-commit", "fixed-clocks", "limit",
-             "dump", "chunk", "compare-dump", "heap", "c-twice", "keep-inputs"});
+             "dump", "chunk", "compare-dump", "heap", "c-twice", "guard-mae", "keep-inputs"});
     const std::string model = need(a, "model"), record = need(a, "record"), out = need(a, "out");
     const std::string kind = need(a, "run-kind"), freeze_m9 = need(a, "freeze-m9-commit");
     const long limit = number(a, "limit", 0, 1), dump = number(a, "dump", kDumpImages, 0);
     const long chunk = number(a, "chunk", 500, 1);
     const std::string compare = a.count("compare-dump") ? a.at("compare-dump") : "";
     const std::string heap = heap_option(a);
-    const bool c_twice = a.count("c-twice");
+    const bool c_twice = yes_no(a, "c-twice", false);
+    const double guard_limit = guard_option(a);
     const std::string model_sha = file_sha256(model), name = model_name(model_sha);
     std::string objects_missing;
     for (const char* o : kPostObjects)
@@ -685,8 +815,15 @@ int run_pass(const Args& a) {
     for (const char* o : kPrepObjects)
         if (file_sha256(o).empty())
             objects_missing += std::string(" ") + o;
-    if (file_sha256(kMapRuleObject).empty())
-        objects_missing += std::string(" ") + kMapRuleObject;
+    for (const char* o : {kMapRuleObject, kNpuObject})
+        if (file_sha256(o).empty())
+            objects_missing += std::string(" ") + o;
+    Manifest m;
+    try {
+        m = read_manifest(need(a, "manifest"), "nv12_sha256");
+    } catch (const std::exception& e) {
+        refuse(e.what());
+    }
     M9PassChoice choice;
     choice.kind = kind;
     choice.model_sha = model_sha;
@@ -697,15 +834,17 @@ int run_pass(const Args& a) {
     choice.compare_dump = !compare.empty();
     choice.dump = dump;
     choice.objects = objects_missing.empty();
+    choice.manifest_images = static_cast<long>(m.ids.size());
+    choice.heap_given = a.count("heap");
+    choice.c_twice_given = a.count("c-twice");
+    choice.guard_mae_given = a.count("guard-mae");
     if (const std::string problem = m9_pass_rule_problem(choice, kYolov8sSha256); !problem.empty())
         refuse(problem + (objects_missing.empty() ? "" : "; no" + objects_missing) + " (model " + model + ", SHA-256 " +
                model_sha + ")");
     if (name.empty())
         refuse(model + " is neither YOLOv8n nor M9's YOLOv8s (§1): SHA-256 " + model_sha);
-    Manifest m;
     std::string model_bytes, clocks = "none";
     try {
-        m = read_manifest(need(a, "manifest"), "nv12_sha256");
         model_bytes = read_text(model);
         if (a.count("fixed-clocks"))
             clocks = fixed_clocks(a.at("fixed-clocks"));
@@ -742,12 +881,25 @@ int run_pass(const Args& a) {
         lanes.emplace_back(label);
     if (c_twice)
         lanes.emplace_back("c2");
+    const std::string arms_text = std::string("b c r") + (c_twice ? " c2" : "");
+    const std::string guard_text = fmt("%.17g", guard_limit);
     try {
         // §5: the nine outputs of the zoo's YOLOv8 export with YOLOv8n's layout, or no pass with this model.
         yolov8_map_check_layout(B.npu.outputs);
         frame.open(heap);
-        // §1: the dump compared with must be §8 step 3's whole, as its record's dump.sha256 lists it.
+        // §1: the dump compared with must be §8 step 3's, this pass's own trial, whole, as its record's
+        // dump.sha256 lists it.
         if (!compare.empty()) {
+            require_trial(compare,
+                          {{"model_sha256", model_sha},
+                           {"manifest_sha256", m.sha256},
+                           {"manifest_rows_sha256", m.rows_sha256},
+                           {"arms", arms_text},
+                           {"c_twice", c_twice ? "yes" : "no"},
+                           {"frame_heap", frame.heap()},
+                           {"frame_descriptor", frame.describe()},
+                           {"guard_mae", guard_text}},
+                          std::min(n, dump));
             compare_sha = read_sha256_lines(compare + "/../dump.sha256");
             for (long i = 0; i < std::min(n, dump); i++)
                 for (const Lane& lane : lanes)
@@ -787,7 +939,7 @@ int run_pass(const Args& a) {
         {"manifest_sha256", m.sha256},
         {"manifest_rows_sha256", m.rows_sha256},
         {"images_planned", std::to_string(n)},
-        {"arms", std::string("b c r") + (c_twice ? " c2" : "")},
+        {"arms", arms_text},
         {"c_twice", c_twice ? "yes" : "no"},
         {"sdk_version", B.npu.sdk_version},
         {"npu", "each arm its own contexts, context 0 on NPU core 0, M1's output bindings"},
@@ -796,12 +948,13 @@ int run_pass(const Args& a) {
         {"backend_r", "{" + R.backend->describe() + "}"},
         {"frame_heap", frame.heap()},
         {"frame_descriptor", frame.describe()},
-        {"guard_mae", fmt("%.0f", kGuardMae)},
+        {"guard_mae", guard_text},
         {"fixed_clocks", clocks},
         {"user", geteuid() == 0 ? "root" : "not root"},
         {"post_objects_sha256", post_objects_json()},
         {"map_rule_object_sha256", file_sha256(kMapRuleObject)},
         {"preprocess_objects_sha256", objects_json(kPrepObjects, kPrepObjectCount)},
+        {"npu_object_sha256", file_sha256(kNpuObject)},
     };
     header.insert(header.end(), pass_fields.begin(), pass_fields.end());
 
@@ -897,30 +1050,31 @@ int run_pass(const Args& a) {
         lane.pipe_n += static_cast<long>(p.size());
         lane.tied += r.tied;
     };
-    // §4's guard for one run of C: its tensor against B's. Returns the row's three fields.
+    // §4's guard for one run of C: its tensor against B's, after that tensor has run on the NPU. The decision is
+    // core/run_rules.h's m9_guard. Returns the row's three fields.
     const auto guard = [&](const std::vector<uint8_t>& c_tensor, int spare_slot, double mae, long i, long id,
                            Lane& lane) -> std::string {
-        if (mae <= kGuardMae)
+        if (!m9_guard_asks(mae, guard_limit))
             return "none\t\t";
         C.backend->prepare(frame.frame(), 0, spare_slot);  // once more, on the same buffer, into another slot
         C.backend->read_slot(spare_slot, again.data());
         const double mae_again = band_mae(again, B.tensor, band, mw);
-        if (mae_again <= kGuardMae)
-            throw std::runtime_error("image " + image_name(id) + ", arm " + lane.label + ": C's tensor has MAE " +
-                                     fmt("%.4f", mae) + " against B's and " + fmt("%.4f", mae_again) +
-                                     " when prepared once more: its first read was not of this frame (M9 §4)");
-        std::string prev = "";
-        if (i > 0) {
-            const double mae_prev = band_mae(c_tensor, prev_b, band, mw);
-            prev = fmt("%.6f", mae_prev);
-            if (mae_prev <= kGuardMae)
-                throw std::runtime_error("image " + image_name(id) + ", arm " + lane.label + ": C's tensor has MAE " +
-                                         fmt("%.4f", mae) + " against B's and " + fmt("%.4f", mae_prev) +
-                                         " against B's of the previous image: C read the previous frame (M9 §4)");
-        }
-        lane.listed++;
+        const bool has_previous = i > 0;  // the first image has none
+        const double mae_previous = has_previous ? band_mae(c_tensor, prev_b, band, mw) : 0.0;
+        const M9Guard outcome = m9_guard(mae, mae_again, has_previous, mae_previous, guard_limit);
+        const std::string what = "image " + image_name(id) + ", arm " + lane.label + ": C's tensor has MAE " +
+                                 fmt("%.17g", mae) + " against B's and " + fmt("%.17g", mae_again) +
+                                 " when prepared once more";
+        if (outcome == M9Guard::StaleThis)
+            throw std::runtime_error(what + ", the limit being " + guard_text +
+                                     ": its first read was not of this frame (M9 §4)");
+        if (outcome == M9Guard::StalePrevious)
+            throw std::runtime_error(what + ", and " + fmt("%.17g", mae_previous) +
+                                     " against B's of the previous image, the limit being " + guard_text +
+                                     ": C read the previous frame (M9 §4)");
+        lane.listed++;  // M9Guard::Listed: above the limit in both reads, and not the previous frame
         listed_images += (listed_images.empty() ? "" : " ") + image_name(id) + (lane.label == "c2" ? "(c2)" : "");
-        return "listed\t" + fmt("%.6f", mae_again) + "\t" + prev;
+        return "listed\t" + fmt("%.17g", mae_again) + "\t" + (has_previous ? fmt("%.17g", mae_previous) : "");
     };
     try {
         for (long i = 0; i < n; i++) {
@@ -950,7 +1104,7 @@ int run_pass(const Args& a) {
                 throw std::runtime_error("image " + image_name(id) + ": a border element of " +
                                          (border_b ? "C" : "B") + "'s tensor is not 114 (M9 §4)");
             const double mae_c = band_mae(C.tensor, B.tensor, band, mw), mae_r = band_mae(R.tensor, B.tensor, band, mw);
-            std::string row = std::to_string(id) + "\t" + fmt("%.6f", mae_c) + "\t" + fmt("%.6f", mae_r) + "\t" +
+            std::string row = std::to_string(id) + "\t" + fmt("%.17g", mae_c) + "\t" + fmt("%.17g", mae_r) + "\t" +
                               (border_b ? "1" : "0") + "\t" + (border_c ? "1" : "0") + "\t" + (border_r ? "1" : "0") +
                               "\t" + guard(C.tensor, 2, mae_c, i, id, lanes[1]);
             if (c_twice) {  // §5 (iii): C's prepare, bind and rknn_run once more, into C's second slot
@@ -963,7 +1117,7 @@ int run_pass(const Args& a) {
                     throw std::runtime_error("image " + image_name(id) +
                                              ": a border element of C's tensor (second run) is not 114 (M9 §4)");
                 const double mae_c2 = band_mae(c2, B.tensor, band, mw);
-                row += "\t" + fmt("%.6f", mae_c2) + "\t1\t" + guard(c2, 2, mae_c2, i, id, lanes[3]);
+                row += "\t" + fmt("%.17g", mae_c2) + "\t1\t" + guard(c2, 2, mae_c2, i, id, lanes[3]);
             } else {
                 row += "\t\t\t\t\t";
             }
@@ -1084,13 +1238,15 @@ int run_decode(const Args& a) {
             std::string got;
             try {
                 got = load_nv12(input_path(inputs, chunk, i, m.ids[i]), nv12);
-            } catch (const std::runtime_error& e) {
+            } catch (const std::exception& e) {  // cv::Exception too: a PNG that does not decode is one image's
                 got = e.what();
             }
             if (got != m.bytes_sha256[i]) {
                 wrong++;
                 if (first == "none")
-                    first = image_name(m.ids[i]) + ": " + (got.size() == 64 ? "other bytes" : got);
+                    first = image_name(m.ids[i]) + ": " + (got.size() == 64 && got.find(' ') == std::string::npos
+                                                               ? "other bytes"
+                                                               : got);
             }
             done++;
         }
@@ -1119,9 +1275,15 @@ int run_rgb(const Args& a) {
     const std::string model_sha = file_sha256(model);
     if (model_sha.empty())
         refuse("cannot read " + model);
+    // The model by its SHA-256. While the YOLOv8s model's SHA-256 is not fixed in core/report.h, a file that is
+    // not YOLOv8n's is not given a name: its record says "unfixed" and its SHA-256. Once it is fixed, another
+    // file is refused.
     std::string name = model_name(model_sha);
-    if (name.empty())
-        name = "yolov8s";  // before its SHA-256 is fixed: the model this check is for (§8 step 3)
+    if (name.empty()) {
+        if (kYolov8sSha256[0] != '\0')
+            refuse(model + " is neither YOLOv8n nor M9's YOLOv8s by its fixed SHA-256 (§1): SHA-256 " + model_sha);
+        name = "unfixed";
+    }
     Manifest m;
     std::string model_bytes;
     try {
@@ -1155,7 +1317,7 @@ int run_rgb(const Args& a) {
     const std::string pipe_rule = "yolov8_post, conf 0.25, NMS 0.45";
     Header header = common_header("check", "none", record);
     const Header fields = {
-        {"model", name},
+        {"model", name == "unfixed" ? "unfixed (SHA-256 " + model_sha + ")" : name},
         {"model_file", fs::path(model).filename().string()},
         {"model_sha256", model_sha},
         {"precision", "int8"},
@@ -1169,6 +1331,7 @@ int run_rgb(const Args& a) {
         {"npu", "context 0, NPU core 0; input bound as B binds its slots (CpuSlots), M1's output bindings"},
         {"post_objects_sha256", post_objects_json()},
         {"map_rule_object_sha256", file_sha256(kMapRuleObject)},
+        {"npu_object_sha256", file_sha256(kNpuObject)},
     };
     header.insert(header.end(), fields.begin(), fields.end());
     Header map_header = header, pipe_header = header;
@@ -1274,20 +1437,29 @@ int run_rgb(const Args& a) {
 std::vector<uint8_t> decoded_bytes(const AVFrame* f, std::string* descriptor) {
     const auto* desc = reinterpret_cast<const AVDRMFrameDescriptor*>(f->data[0]);
     const AVDRMLayerDescriptor& layer = desc->layers[0];
-    CHECK(desc->nb_objects == 1 && desc->nb_layers == 1 && layer.format == DRM_FORMAT_NV12 && layer.nb_planes == 2 &&
-              desc->objects[0].format_modifier == DRM_FORMAT_MOD_LINEAR && f->width == kFrameW && f->height == kFrameH,
-          "the decoded frame is not a 1920x1080 NV12 frame in one linear object");
+    if (!(desc->nb_objects == 1 && desc->nb_layers == 1 && layer.format == DRM_FORMAT_NV12 && layer.nb_planes == 2 &&
+          desc->objects[0].format_modifier == DRM_FORMAT_MOD_LINEAR && f->width == kFrameW && f->height == kFrameH))
+        throw std::runtime_error("the decoded frame is not a 1920x1080 NV12 frame in one linear object");
     *descriptor = descriptor_text(*desc, f->width, f->height);
     const int fd = desc->objects[0].fd;
     const size_t size = desc->objects[0].size;
     const size_t pitch0 = static_cast<size_t>(layer.planes[0].pitch), pitch1 = static_cast<size_t>(layer.planes[1].pitch);
     const size_t off0 = static_cast<size_t>(layer.planes[0].offset), off1 = static_cast<size_t>(layer.planes[1].offset);
-    CHECK(pitch0 >= size_t(kFrameW) && pitch1 >= size_t(kFrameW) && off0 + pitch0 * (kFrameH - 1) + kFrameW <= size &&
-              off1 + pitch1 * (kFrameH / 2 - 1) + kFrameW <= size,
-          "the decoded frame's planes do not fit its object");
-    void* p = mmap(nullptr, size, PROT_READ, MAP_SHARED, fd, 0);
-    CHECK(p != MAP_FAILED, "mmap of a decoder buffer failed");
-    const auto* base = static_cast<const uint8_t*>(p);
+    if (!(pitch0 >= size_t(kFrameW) && pitch1 >= size_t(kFrameW) && off0 + pitch0 * (kFrameH - 1) + kFrameW <= size &&
+          off1 + pitch1 * (kFrameH / 2 - 1) + kFrameW <= size))
+        throw std::runtime_error("the decoded frame's planes do not fit its object");
+    // The mapping is released on every path out of here, a failed sync's too.
+    struct Mapping {
+        void* p;
+        size_t size;
+        ~Mapping() {
+            if (p != MAP_FAILED)
+                munmap(p, size);
+        }
+    } map{mmap(nullptr, size, PROT_READ, MAP_SHARED, fd, 0), size};
+    if (map.p == MAP_FAILED)
+        throw std::runtime_error("mmap of a decoder buffer failed");
+    const auto* base = static_cast<const uint8_t*>(map.p);
     std::vector<uint8_t> out(kFrameBytes);
     dmabuf_sync(fd, DMA_BUF_SYNC_START | DMA_BUF_SYNC_READ);
     for (int r = 0; r < kFrameH; r++)
@@ -1295,7 +1467,6 @@ std::vector<uint8_t> decoded_bytes(const AVFrame* f, std::string* descriptor) {
     for (int r = 0; r < kFrameH / 2; r++)
         std::memcpy(out.data() + kLumaBytes + size_t(r) * kFrameW, base + off1 + pitch1 * r, kFrameW);
     dmabuf_sync(fd, DMA_BUF_SYNC_END | DMA_BUF_SYNC_READ);
-    munmap(p, size);
     return out;
 }
 
@@ -1342,6 +1513,8 @@ int run_inject(const Args& a) {
         {"backend_b", "{" + B.backend->describe() + "}"},
         {"backend_c", "{" + C.backend->describe() + "}"},
         {"preprocess_objects_sha256", objects_json(kPrepObjects, kPrepObjectCount)},
+        {"npu_object_sha256", file_sha256(kNpuObject)},
+        {"video_source_object_sha256", file_sha256(kVideoSourceObject)},
     };
     header.insert(header.end(), fields.begin(), fields.end());
     const std::string table_path = record + "/inject_frames.csv";
@@ -1350,6 +1523,19 @@ int run_inject(const Args& a) {
         table = open_table(table_path, header,
                            "frame,video_frame,pts,arm,equal,mae_injected_vs_decoded,sha256_decoded,sha256_injected,"
                            "c_two_runs_equal,mae_c_two_runs,sha256_decoded_second_run,png_sha256\n");
+        if (std::fflush(table) != 0)
+            throw std::runtime_error("writing " + table_path + " failed");
+        // Before any prepare: the record says which heap and descriptor were tried, whatever follows. A backend's
+        // own failure ends the process (zero_copy_rga's CHECK when RGA refuses the buffer, §5's reason to try the
+        // next heap), and this file then stays as it is. The end of the run writes it again.
+        const Header started = {
+            {"frames", "0"},
+            {"frames_planned", std::to_string(want)},
+            {"complete", "0"},
+            {"reason", "the run ended before its record was written: a backend's own failure on the frame's buffer of "
+                       "heap " + frame.heap() + " (RGA refusing it, M9 §5), or the tool's exit; see its output"},
+        };
+        write_key_values(record + "/inject.csv", header, started, false);
     } catch (const std::exception& e) {
         refuse(e.what());
     }
@@ -1392,10 +1578,10 @@ int run_inject(const Args& a) {
                     const double mae_self = band_mae(c_dec, c_dec2, band, mw);
                     const std::string sha_b = sha256_hex(b_dec.data(), b_dec.size()), sha_c = sha256_hex(c_dec.data(), c_dec.size());
                     const std::string png_sha = file_sha256(png);
-                    std::fprintf(table, "%ld,%ld,%lld,b,%d,%.6f,%s,%s,,,,%s\n", frames, seen, static_cast<long long>(f->pts),
+                    std::fprintf(table, "%ld,%ld,%lld,b,%d,%.17g,%s,%s,,,,%s\n", frames, seen, static_cast<long long>(f->pts),
                                  int(eq_b), mae_b, sha_b.c_str(), sha256_hex(b_inj.data(), b_inj.size()).c_str(),
                                  png_sha.c_str());
-                    std::fprintf(table, "%ld,%ld,%lld,c,%d,%.6f,%s,%s,%d,%.6f,%s,%s\n", frames, seen,
+                    std::fprintf(table, "%ld,%ld,%lld,c,%d,%.17g,%s,%s,%d,%.17g,%s,%s\n", frames, seen,
                                  static_cast<long long>(f->pts), int(eq_c), mae_c, sha_c.c_str(),
                                  sha256_hex(c_inj.data(), c_inj.size()).c_str(), int(eq_self), mae_self,
                                  sha256_hex(c_dec2.data(), c_dec2.size()).c_str(), png_sha.c_str());
@@ -1438,9 +1624,9 @@ int run_inject(const Args& a) {
         {"b_equal_frames", std::to_string(b_equal)},
         {"c_equal_frames", std::to_string(c_equal)},
         {"c_two_runs_equal_frames", std::to_string(c_self_equal)},
-        {"mean_mae_b_injected_vs_decoded", fmt("%.6f", mae_b_sum / d)},
-        {"mean_mae_c_injected_vs_decoded", fmt("%.6f", mae_c_sum / d)},
-        {"mean_mae_c_two_runs", fmt("%.6f", mae_c_self_sum / d)},
+        {"mean_mae_b_injected_vs_decoded", fmt("%.17g", mae_b_sum / d)},
+        {"mean_mae_c_injected_vs_decoded", fmt("%.17g", mae_c_sum / d)},
+        {"mean_mae_c_two_runs", fmt("%.17g", mae_c_self_sum / d)},
         {"distinct_decoded_tensors_b", std::to_string(distinct_b.size())},
         {"distinct_decoded_tensors_c", std::to_string(distinct_c.size())},
         {"decoded_tensors_all_differ", distinct && frames > 1 ? "1" : "0"},
@@ -1459,7 +1645,7 @@ int main(int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     try {
         if (mode == "pass")
-            return run_pass(parse_args(argc, argv, 2, {"keep-inputs", "c-twice"}));
+            return run_pass(parse_args(argc, argv, 2, {"keep-inputs"}));
         if (mode == "decode")
             return run_decode(parse_args(argc, argv, 2, {"keep-inputs"}));
         if (mode == "rgb")

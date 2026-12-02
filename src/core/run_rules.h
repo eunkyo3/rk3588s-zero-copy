@@ -3,6 +3,7 @@
 // covers. The other run kinds keep their own checks in the binaries.
 #pragma once
 
+#include <map>
 #include <string>
 
 #include "core/pipeline_post.h"
@@ -148,6 +149,7 @@ struct M9Choice {
     std::string condition;            // main or aux
     int warmup_s = 0, duration_s = 0;
     int prep_threads = 2;
+    std::string model_path;           // --model
     std::string model_sha;            // SHA-256 of the model file
     bool other_freeze = false;        // a commit given for freeze-m2, freeze-m4, freeze-m3, freeze-m6, freeze-m7 or
                                       // freeze-m8
@@ -156,7 +158,8 @@ struct M9Choice {
 // The first rule c breaks, as a message for die(); empty when it breaks none. yolov8s_sha256 is M9's YOLOv8s
 // model's fixed SHA-256, kYolov8sSha256 of core/report.h in the binaries; "" while it is not fixed.
 //   - freeze-m9's commit is none or a full commit SHA.
-//   - An m9 run names freeze-m9's commit and is B or C with the YOLOv8s model by its fixed SHA-256, on cpu4-7,
+//   - An m9 run names freeze-m9's commit and is B or C with the YOLOv8s model, at the path §1 gives its arms
+//     (models/yolov8s_i8.rknn, as M6 to M8 held YOLOv8n to its path) and by its fixed SHA-256, on cpu4-7,
 //     unstaggered, at 8 channels at the main condition or at 1 to 5 channels at the auxiliary one, with every
 //     other option at its default: M1's post-processing, 20 s warm-up and a 120 s window, K = 2, no snapshots, no
 //     counters, no timing of rknn_run, and no commit of freeze-m2, freeze-m4, freeze-m3, freeze-m6, freeze-m7 or
@@ -175,14 +178,52 @@ struct M9PassChoice {
     bool compare_dump = false;        // --compare-dump DIR was given (§1's determinism check)
     long dump = 0;                    // --dump N: the images whose outputs are dumped
     bool objects = true;              // the compiled objects whose SHA-256 the header records are there
+    long manifest_images = 0;         // the images the manifest lists
+    bool heap_given = false;          // --heap NAME was given
+    bool c_twice_given = false;       // --c-twice yes|no was given
+    bool guard_mae_given = false;     // --guard-mae X was given
 };
+
+// The images of M9's manifest: all of COCO val2017 (§1).
+constexpr long kM9Images = 5000;
 
 // The first rule c breaks, as a message; empty when it breaks none.
 //   - The run kind is check or m9, and freeze-m9's commit is none or a full commit SHA.
 //   - A pass of run kind check is for before freeze-m9: no freeze-m9 commit, and the manifest's first frames
-//     only, at most 50 of them (--limit 1..50, M9 §8 step 3).
+//     only, at most 50 of them (--limit 1..50, M9 §8 step 3). It may lower the guard's limit (--guard-mae), and
+//     its heap and C's second run have defaults.
 //   - A pass of run kind m9 has YOLOv8n's model or M9's YOLOv8s by SHA-256, freeze-m9's commit, runs as root with
-//     fixed clocks over every frame, with --compare-dump (the dump of §8 step 3's trial) and --dump of at least
-//     50, and from the repository's build. While the YOLOv8s model's SHA-256 is not fixed, only YOLOv8n's pass
-//     is accepted.
+//     fixed clocks over every frame of a manifest of 5,000 images, with --compare-dump (the dump of §8 step 3's
+//     trial) and --dump of at least 50, and from the repository's build. It names what the amendment of §8 step
+//     4 fixes, with no default: the injected frame's heap (--heap NAME) and whether C runs twice per image
+//     (--c-twice yes|no, §5 (iii)). It keeps §4's guard limit: no --guard-mae. While the YOLOv8s model's SHA-256
+//     is not fixed, only YOLOv8n's pass is accepted.
 std::string m9_pass_rule_problem(const M9PassChoice& c, const std::string& yolov8s_sha256);
+
+// M9 §4's per-image guard, for one run of C on one image. Every MAE is over the band, unrounded.
+constexpr double kM9GuardMae = 10.0;  // §4's limit
+enum class M9Guard {
+    None,           // C's MAE against B is at most the limit: nothing more is done
+    Listed,         // above the limit in both of C's reads, and not the previous frame: a result; the image is listed
+    StaleThis,      // above the limit, and at most the limit when prepared once more: the first read was not of
+                    // this frame, and the pass is invalid
+    StalePrevious,  // above the limit in both reads, and at most the limit against B's tensor of the previous
+                    // image: C read the previous frame, and the pass is invalid
+};
+// Whether the guard asks for C's prepare once more on the same buffer: mae, the MAE of C's first tensor against
+// B's, is above the limit.
+bool m9_guard_asks(double mae, double limit);
+// The guard's outcome, in §4's order. mae: C's first tensor against B's; mae_again: C's tensor when prepared once
+// more, against B's; has_previous: whether the manifest has an image before this one (the first has none);
+// mae_previous: C's first tensor against B's tensor of that image, not looked at without one. "Above" is >, "at
+// most" is <=, and all three comparisons use the same limit: §4's 10 in every m9 pass, or a check's --guard-mae.
+// With a limit of 0 the stale outcomes need an MAE of exactly 0, so a check at 0 takes every image whose C tensor
+// differs from B's at all through the second prepare and the previous image's comparison, and lists it.
+M9Guard m9_guard(double mae, double mae_again, bool has_previous, double mae_previous, double limit);
+
+// Whether a command line gives a commit for another stage's freeze than `own`: one of bench_main's options
+// freeze-m2-commit, freeze-m4-commit, freeze-m3-commit, freeze-m6-commit, freeze-m7-commit, freeze-m8-commit and
+// freeze-m9-commit other than own, with a value that is not "none" (freeze-m1's --freeze-commit is not one of
+// them). args: option names without "--" to their values; an option that is not there counts as none. It is the
+// other_freeze of the M6, M7, M8 and M9 choices above.
+bool other_freeze_given(const std::map<std::string, std::string>& args, const std::string& own);

@@ -205,9 +205,7 @@ int main(int argc, char** argv) {
     m6.prep_threads = cfg.preprocess_threads;
     m6.model_path = a["model"];
     m6.model_sha = model_sha;
-    m6.other_freeze = a["freeze-m2-commit"] != "none" || a["freeze-m4-commit"] != "none" ||
-                      a["freeze-m3-commit"] != "none" || a["freeze-m7-commit"] != "none" ||
-                      a["freeze-m8-commit"] != "none" || a["freeze-m9-commit"] != "none";
+    m6.other_freeze = other_freeze_given(a, "freeze-m6-commit");
     if (const std::string problem = m6_rule_problem(m6); !problem.empty())
         die("%s", problem.c_str());
     M7Choice m7;  // M7's rules, as M6's
@@ -227,9 +225,7 @@ int main(int argc, char** argv) {
     m7.prep_threads = cfg.preprocess_threads;
     m7.model_path = a["model"];
     m7.model_sha = model_sha;
-    m7.other_freeze = a["freeze-m2-commit"] != "none" || a["freeze-m4-commit"] != "none" ||
-                      a["freeze-m3-commit"] != "none" || a["freeze-m6-commit"] != "none" ||
-                      a["freeze-m8-commit"] != "none" || a["freeze-m9-commit"] != "none";
+    m7.other_freeze = other_freeze_given(a, "freeze-m7-commit");
     if (const std::string problem = m7_rule_problem(m7); !problem.empty())
         die("%s", problem.c_str());
     M8Choice m8;  // M8's rules, as M7's
@@ -249,9 +245,7 @@ int main(int argc, char** argv) {
     m8.prep_threads = cfg.preprocess_threads;
     m8.model_path = a["model"];
     m8.model_sha = model_sha;
-    m8.other_freeze = a["freeze-m2-commit"] != "none" || a["freeze-m4-commit"] != "none" ||
-                      a["freeze-m3-commit"] != "none" || a["freeze-m6-commit"] != "none" ||
-                      a["freeze-m7-commit"] != "none" || a["freeze-m9-commit"] != "none";
+    m8.other_freeze = other_freeze_given(a, "freeze-m8-commit");
     if (const std::string problem = m8_rule_problem(m8); !problem.empty())
         die("%s", problem.c_str());
     M9Choice m9;  // M9's rules, as M8's
@@ -269,10 +263,9 @@ int main(int argc, char** argv) {
     m9.warmup_s = cfg.warmup_s;
     m9.duration_s = cfg.duration_s;
     m9.prep_threads = cfg.preprocess_threads;
+    m9.model_path = a["model"];
     m9.model_sha = model_sha;
-    m9.other_freeze = a["freeze-m2-commit"] != "none" || a["freeze-m4-commit"] != "none" ||
-                      a["freeze-m3-commit"] != "none" || a["freeze-m6-commit"] != "none" ||
-                      a["freeze-m7-commit"] != "none" || a["freeze-m8-commit"] != "none";
+    m9.other_freeze = other_freeze_given(a, "freeze-m9-commit");
     if (const std::string problem = m9_rule_problem(m9, kYolov8sSha256); !problem.empty())
         die("%s (model %s)", problem.c_str(), a["model"].c_str());
     const std::string out = a.count("out") ? a["out"]
