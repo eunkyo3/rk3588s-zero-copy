@@ -660,6 +660,7 @@ void run_arm(Arm& a, const AVFrame* frame, int channel, int slot, std::vector<ui
 
 // The tables and counts of one arm's detections in a pass (c2 is C's second run, §5 (iii)).
 struct Lane {
+    explicit Lane(std::string l) : label(std::move(l)) {}
     std::string label;
     FILE *md = nullptr, *mi = nullptr, *pd = nullptr, *pi = nullptr;
     std::string map_dets, map_images, pipe_dets, pipe_images;
@@ -738,9 +739,9 @@ int run_pass(const Args& a) {
     std::map<std::string, std::string> compare_sha;
     std::vector<Lane> lanes;
     for (const char* label : {"b", "c", "r"})
-        lanes.push_back(Lane{label});
+        lanes.emplace_back(label);
     if (c_twice)
-        lanes.push_back(Lane{"c2"});
+        lanes.emplace_back("c2");
     try {
         // §5: the nine outputs of the zoo's YOLOv8 export with YOLOv8n's layout, or no pass with this model.
         yolov8_map_check_layout(B.npu.outputs);

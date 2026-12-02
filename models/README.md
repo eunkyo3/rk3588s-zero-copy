@@ -57,3 +57,21 @@ MSYS_NO_PATHCONV=1 ROOT="$(pwd -W)" tools/model/convert_yolov10n.sh
 | `yolov10n_i8.rknn` | `6a6442e1addbd1f08dbdb0772aeea1a992233b4f1db3bd451d20823522246f81` |
 
 YOLOv10 is published by THU-MIG under AGPL-3.0.
+
+## YOLOv8s (M9)
+
+M9 measures B against C with a larger model of the same family and export ([prereg/M9.md](../prereg/M9.md) §1). Its conversion uses the same pinned image:
+
+```sh
+tools/model/convert_yolov8s.sh
+# Windows (Git Bash + Docker Desktop):
+MSYS_NO_PATHCONV=1 ROOT="$(pwd -W)" tools/model/convert_yolov8s.sh
+```
+
+- **Source and conversion:** the YOLOv8s ONNX export that rknn_model_zoo `v2.3.2` distributes for `examples/yolov8`, from the same location as `yolov8n.onnx`, and `examples/yolov8/python/convert.py` of that tag, target `rk3588`, INT8, with the same 20 calibration images.
+- **Checks before converting:** the host is x86_64; the image's `pip freeze` equals `tools/model/constraints.txt`; the calibration images match [coco_subset_20.sha256](coco_subset_20.sha256); and the ONNX file has the SHA-256 that its first download pinned in `models/yolov8s.onnx.sha256`. The first download writes that file; every later one is checked against it.
+- **One conversion decides (M9 §1):** the conversion is not bit-reproducible, so the first one that completes gives M9's file, and the script refuses to run once `models/yolov8s_i8.rknn` exists. If the ONNX file is not at the zoo's location, or the conversion fails, no other file is taken in its place (M9 §5).
+- **Output:** `models/yolov8s.onnx`, `models/yolov8s_i8.rknn` and `models/yolov8s.sha256`. The `.rknn` file's SHA-256 is then put in `src/core/report.h` (`kYolov8sSha256`), and the amendment of M9 §8 step 4 fixes it; until then nothing of run kind `m9` runs with this model.
+- **Not converted yet:** this section describes the procedure. The files' SHA-256 are added here with the conversion's record.
+
+YOLOv8 is published by Ultralytics under AGPL-3.0.

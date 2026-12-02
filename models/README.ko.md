@@ -57,3 +57,21 @@ MSYS_NO_PATHCONV=1 ROOT="$(pwd -W)" tools/model/convert_yolov10n.sh
 | `yolov10n_i8.rknn` | `6a6442e1addbd1f08dbdb0772aeea1a992233b4f1db3bd451d20823522246f81` |
 
 YOLOv10은 THU-MIG가 AGPL-3.0으로 배포한다.
+
+## YOLOv8s (M9)
+
+M9는 같은 계열, 같은 내보내기 방식의 더 큰 모델로 B와 C를 잰다([prereg/M9.md](../prereg/M9.ko.md) §1). 변환은 같은 고정 이미지에서 한다.
+
+```sh
+tools/model/convert_yolov8s.sh
+# Windows (Git Bash + Docker Desktop):
+MSYS_NO_PATHCONV=1 ROOT="$(pwd -W)" tools/model/convert_yolov8s.sh
+```
+
+- **출처와 변환:** rknn_model_zoo `v2.3.2`가 `examples/yolov8`용으로 배포하는 YOLOv8s ONNX를 `yolov8n.onnx`와 같은 위치에서 받아, 같은 태그의 `examples/yolov8/python/convert.py`로 변환한다. 대상은 `rk3588`, INT8이고, 보정 이미지는 같은 20장이다.
+- **변환 전 확인:** 호스트가 x86_64인지, 이미지의 `pip freeze`가 `tools/model/constraints.txt`와 같은지, 보정 이미지가 [coco_subset_20.sha256](coco_subset_20.sha256)과 맞는지, ONNX 파일의 SHA-256이 첫 다운로드 때 `models/yolov8s.onnx.sha256`에 고정한 값인지 본다. 첫 다운로드가 그 파일을 쓰고, 이후의 다운로드는 그 값과 대조한다.
+- **변환은 한 번으로 정한다(M9 §1):** 변환은 비트 단위로 재현되지 않으므로 처음 끝난 변환의 파일이 M9의 파일이고, `models/yolov8s_i8.rknn`이 있으면 스크립트는 돌지 않는다. ONNX 파일이 zoo의 위치에 없거나 변환이 실패하면 다른 파일로 대신하지 않는다(M9 §5).
+- **출력:** `models/yolov8s.onnx`, `models/yolov8s_i8.rknn`, `models/yolov8s.sha256`. 그다음 `.rknn` 파일의 SHA-256을 `src/core/report.h`(`kYolov8sSha256`)에 넣고, M9 §8 4단계의 수정 조항이 그 값을 고정한다. 그 전에는 실행 종류 `m9`의 어떤 실행도 이 모델로 돌지 않는다.
+- **아직 변환하지 않았다:** 이 절은 절차를 적은 것이다. 파일의 SHA-256은 변환 기록과 함께 여기에 더한다.
+
+YOLOv8은 Ultralytics가 AGPL-3.0으로 배포한다.

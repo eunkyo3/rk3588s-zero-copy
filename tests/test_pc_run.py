@@ -221,6 +221,29 @@ class Main(unittest.TestCase):
                 code, err, checks = self.main(argv)
             self.assertEqual((code, checks.call_count), (2, 1))
 
+    def test_kind_m9_waits_for_freeze_m9(self):
+        with tempfile.TemporaryDirectory() as data:
+            argv = ["--kind", "m9", "--name", "x", "--data", data, "--", "tools/m9_coco.py"]
+            fields = {"run_kind": "m9", "freeze_m4_commit": "f4" * 20, "freeze_m9_commit": "none"}
+            with mock.patch.object(pr, "stage_fields", return_value=fields):
+                code, err, checks = self.main(argv)
+            self.assertEqual(code, 2)
+            self.assertIn("run kind m9 comes after freeze-m9", err)  # no evaluation against labels before it (M9 §8)
+            checks.assert_not_called()
+            with mock.patch.object(pr, "stage_fields", return_value={**fields, "freeze_m9_commit": "f9" * 20}):
+                code, err, checks = self.main(argv)
+            self.assertEqual((code, checks.call_count), (2, 1))
+            code, err, checks = self.main(["--kind", "m9", "--name", "x", "--data", data, "--allow-dirty", "--",
+                                           "tools/m9_coco.py"])
+            self.assertEqual(code, 2)
+            self.assertIn("never a run of kind m9", err)
+
+    def test_m9_s_evaluation_gets_the_large_memory(self):
+        self.assertEqual(pr.large_memory_gb("tools/m9_coco.py"), 6)
+        self.assertEqual(pr.memory("tools/m9_coco.py")[1], "6g, no swap")
+        self.assertIsNone(pr.large_memory_gb("tools/m9_prep.py"))
+        self.assertEqual(pr.KINDS, ("check", "m4", "m9"))
+
     def test_the_record_and_the_container(self):
         pc = {"code_commit": "c" * 40, "code_status": "clean", "eval_image": pr.IMAGE, "eval_image_id": IMAGE_ID,
               "host": {"ntp_offset_s": "+0.1", "ntp_samples": "3 answered, 0 did not"},
@@ -282,6 +305,9 @@ class Main(unittest.TestCase):
                          ("check", pr.ss.PREREG_M4_COMMIT, pr.ss.FREEZE_M1_COMMIT))
         self.assertRegex(f["amendment"], r"^A[0-9]+$")
         self.assertIn(f["freeze_m4_commit"], ("none",) + tuple(pr.ss.registration_commits(
+            (pr.REPO / pr.ss.ENV_MD).read_text(encoding="utf-8")).values()))
+        self.assertEqual(f["prereg_m9_commit"], pr.ss.PREREG_M9_COMMIT)  # M9 §8: its tools' headers carry both
+        self.assertIn(f["freeze_m9_commit"], ("none",) + tuple(pr.ss.registration_commits(
             (pr.REPO / pr.ss.ENV_MD).read_text(encoding="utf-8")).values()))
 
 
