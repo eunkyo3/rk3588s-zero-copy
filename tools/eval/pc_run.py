@@ -5,7 +5,10 @@ prereg/M9.md §1 takes over for M9's frame preparation and evaluation (run kinds
 Before the container starts, on the host (Windows):
   - the code: the repository's HEAD commit. The tool must be tracked by git; a tracked file that differs
     from HEAD, or an untracked file under tools/ or tests/ (which the tool could import), refuses the run.
-    --allow-dirty lets a check run from such a tree (development only; recorded), never a run of kind m4;
+    --allow-dirty lets a check run from such a tree (development only; recorded), never a run of kind m4
+    or m9. A run of kind m9 (the evaluation of M9's passes) also needs HEAD's src/, tools/, tests/ and
+    CMakeLists.txt to equal those of freeze-m9's commit in docs/notes/env.md (or of the amendment's Release that
+    tools/stream_session.py's M9_CODE_TAG names): the evaluation is frozen code like the board's (M9 §9);
   - the evaluation image: its ID must be tools/eval/image_id.txt's, and the container runs by that ID;
   - the CPU model (Win32_Processor's Name);
   - the host clock's offset from NTP: `w32tm /stripchart /computer:time.windows.com /samples:3 /dataonly`.
@@ -199,6 +202,22 @@ def stage_fields(kind):
             "amendment": amendments[-1] if amendments else "none"}
 
 
+def m9_code_problem():
+    """M9 §9: why HEAD's code is not that of the stage whose code M9's runs and passes use (stream_session.M9_CODE_TAG:
+    freeze-m9, or an amendment's Release), or None: its commit from docs/notes/env.md, and HEAD's src/, tools/, tests/
+    and CMakeLists.txt equal to that commit's. With code_state, which refuses a tree that differs from HEAD, a run of
+    kind m9 then evaluates with the frozen tools."""
+    env = (REPO / ss.ENV_MD).read_text(encoding="utf-8")
+    commit = ss.registration_rows(env).get(ss.M9_CODE_TAG, ("none", None))[0]
+    if commit == "none":
+        return f"{ss.ENV_MD} has no row for {ss.M9_CODE_TAG}, whose code a run of kind m9 uses (M9 §9)"
+    code, _ = run(["git", "-C", str(REPO), "diff", "--quiet", commit, "HEAD", "--", *ss.M9_CODE_PATHS])
+    if code:
+        return (f"HEAD's {', '.join(ss.M9_CODE_PATHS)} differ from {ss.M9_CODE_TAG}'s ({commit}), or git cannot "
+                "compare them: a run of kind m9 uses the frozen code (M9 §9)")
+    return None
+
+
 def code_state(tool, allow_dirty):
     """(HEAD, its status): refuses an untracked tool, a tracked file that differs, or an untracked file
     under tools/ or tests/, unless allow_dirty."""
@@ -305,6 +324,10 @@ def main(argv):
             raise Refused("run kind m4 comes after freeze-m4, which has no row in docs/notes/env.md yet (M4 §4)")
         if a.kind == "m9" and stage["freeze_m9_commit"] == "none":
             raise Refused("run kind m9 comes after freeze-m9, which has no row in docs/notes/env.md yet (M9 §8)")
+        if a.kind == "m9":
+            problem = m9_code_problem()
+            if problem:
+                raise Refused(problem)
         pc = checks(a.image, tool[0] if tool else None, a.allow_dirty)
     except (Refused, OSError, ss.Stop) as e:
         print(f"pc_run: not starting: {e}", file=sys.stderr)

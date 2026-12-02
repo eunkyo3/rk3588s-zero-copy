@@ -127,17 +127,20 @@ Subcommands:
                (--model models/yolov8s_i8.rknn) on cpu4-7, unstaggered, in two blocks, H1's point first (8 channels
                main), then the 30 fps point (n_30 channels aux), each 3 repetitions in the arm order B->C, C->B, B->C.
                n_30 = min(5, floor(0.8 x P_cap,s / 30)); without it (0, or P_cap,s missing) the 30 fps point is not
-               run. P_cap,s comes from the amendment of M9 §8 step 4, which puts its session and value in M9_P_CAP_S;
-               the session's own records must give that value (m9_p_cap_s), and no session starts before it is
-               fixed. As M8's sweeps: each run passes freeze-m9's commit, a session starts only once freeze-m9 has its
-               row in docs/notes/env.md and the checkout's code equals it, built at the checkout's commit, it stands
+               run. P_cap,s comes from the amendment of M9 §8 step 4, which puts its session and value in M9_P_CAP_S
+               (tools/m9_fixed.py, the file of the amendment's values); the session's own records must give that
+               value (m9_p_cap_s), and no session starts before it is fixed, nor when the amendment says that
+               there is no YOLOv8s model (M9_NO_MODEL, M9 §5). As M8's sweeps: each run passes freeze-m9's commit, a
+               session starts only once freeze-m9 has its row in docs/notes/env.md and the checkout's code equals
+               it, built at the checkout's commit, it stands
                outside the others' order, its inventory check stops only for M3 §4's keys, and it ends with sshd.txt
                and session_done (M9 §4). The model file must have the SHA-256 that src/core/report.h fixes
                (kYolov8sSha256). A repetition is its two runs at a point and is never split across sessions.
   m9-check     the check runs of prereg/M9.md §8 step 3, run kind check, before freeze-m9, with windows of 10 s, in
                two parts (--part): default, C with every option at its default at 2 channels (the unchanged arms'
-               run, which comes first); arms, one run of B and one of C with the YOLOv8s model at 8 channels main.
-               Its runs pass no freeze-m9 commit. tools/m9_checks.py judges them.
+               run, which comes first); arms, one run of B and one of C with the YOLOv8s model at 8 channels main
+               (not made when M9_NO_MODEL says that there is no model). Its runs pass no freeze-m9 commit.
+               tools/m9_checks.py judges them.
   h3           the H3 search and confirmation of §10 for B and C (M1-6), run kind comparison, with the
                method of docs/notes/comparison.md. Like a sweep, it spans as many sessions as it needs:
                each session replays the earlier sessions' runs through the same schedule and goes on.
@@ -269,6 +272,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import m4_order  # noqa: E402  (M4 §8 steps 3 and 5: the accuracy passes and the wiring check)
+import m9_fixed  # noqa: E402  (the values the amendment of M9 §8 step 4 fixes, and nothing else)
 
 SERVER, BOARD_IP, RTSP_PORT = "10.88.0.1", "10.88.0.2", 8554
 SSH = ["ssh", "-i", "/home/pi/.ssh/bench_stream", "-o", "UserKnownHostsFile=/home/pi/.ssh/known_hosts",
@@ -426,21 +430,31 @@ M9_MODEL_NAME = "kYolov8sSha256"  # src/core/report.h: the constant that fixes t
 M9_H1_POINT = (8, "main")  # M9 §1: H1's point
 M9_AUX_MAX = 5  # M9 §1: n_30 is at most 5, M1's and M7's auxiliary point
 M9_ORDER = {1: ("B", "C"), 2: ("C", "B"), 3: ("B", "C")}  # M9 §4: B->C, C->B, B->C in each block (PROTOCOL §9.1)
-# The amendment of M9 §8 step 4 puts P_cap,s here, with the session it comes from: (the session's name in
-# results/calibration/, its value in inferences per second as a decimal string), or (the session's name,
-# "missing") when no run of that session was valid (M9 §5). None before it is fixed: no m9_s session starts then.
-# The session's records must give this value (m9_p_cap_s). n_30 is not in the run rules (M9 §8 step 2): it is
-# computed from this value (m9_n30).
-M9_P_CAP_S = None
-# M9 §5: the amendment of §8 step 4 sets this to True when C's prepare could read the tool's buffer in none of the
-# heaps: m9_acc is then not run, and M9-H2's verdicts are indeterminate (no injection). tools/m9_report.py reads it.
-M9_NO_INJECTION = False
+# The values the amendment of M9 §8 step 4 fixes are tools/m9_fixed.py's, which holds nothing else; every tool reads
+# them here, under the same names. That file says what each is.
+M9_FIXED_FILE = "tools/m9_fixed.py"
+M9_P_CAP_S = m9_fixed.M9_P_CAP_S  # (P_cap,s's session, its value or "missing"); None before it is fixed (m9_p_cap_s)
+M9_NO_INJECTION = m9_fixed.M9_NO_INJECTION  # M9 §5: True when m9_acc is not run for want of a heap C can read
+M9_NO_MODEL = m9_fixed.M9_NO_MODEL  # M9 §5: why there is no YOLOv8s model, or None when there is one
+M9_MANIFEST_SHA256 = m9_fixed.M9_MANIFEST_SHA256  # what a pass of m9_acc must show in its header (m9_fixed_values)
+M9_FRAME_HEAP = m9_fixed.M9_FRAME_HEAP
+M9_FRAME_DESCRIPTOR = m9_fixed.M9_FRAME_DESCRIPTOR
+M9_C_TWICE = m9_fixed.M9_C_TWICE
+M9_DUMP_SHA256 = m9_fixed.M9_DUMP_SHA256
+M9_MODELS = ("yolov8n", "yolov8s")  # M9 §1: m9_acc's passes, in their order
+M9_PASS_NAME = r"m9_pass_(yolov8n|yolov8s)"  # results/m9/<UTC>_m9_pass_<model>: a pass's record
+M9_PASS_STARTED = "pass_started.csv"  # tools/m9_accuracy.cpp writes it just before a pass's first image (M9 §4)
 P_CAP_S = "p_cap_s"  # results/calibration/<UTC>_p_cap_s: the session of tools/m9_calib.sh (M9 §8 step 3)
 P_CAP_S_SETTINGS = {"run_kind": "calibration", "idle_s": "600", "warmup_s": "20", "duration_s": "120"}  # its session.txt
 # M9 §5, §9: after a defect an amendment fixes, m9_s is rerun whole. The amendment names the sessions it
 # supersedes here (results/m9/<name>). They stay where they are and are reported, and neither the session tool nor
 # the report counts their runs.
 M9_SUPERSEDED = ()
+# The same for the accuracy passes (M9 §4, §5, §9): the records (results/m9/<UTC>_m9_pass_<model>) that an amendment
+# supersedes after a defect, among them an invalid pass whose cause was a departure of the tool from §1 or §4, which
+# does not count toward ×2. They stay where they are and are reported in a section of their own; no pass named here
+# counts as the valid pass or as an invalid one.
+M9_PASS_SUPERSEDED = ()
 # The stage in docs/notes/env.md whose commit an m9 session's code must equal, as M8_CODE_TAG: freeze-m9, or the
 # Release of an amendment that changes the code (amend-A<n>), which the amendment puts here.
 M9_CODE_TAG = "freeze-m9"
@@ -1296,6 +1310,44 @@ def m9_model_sha256(root=None):
     if not m or not re.fullmatch(r"(?:[0-9a-f]{64})?", m.group(1)):
         raise Stop(f"{path}: no line that fixes {M9_MODEL_NAME} as a SHA-256 or as empty")
     return m.group(1) or None
+
+
+def m9_models_sha256(root=None):
+    """M9 §1: {model: SHA-256} of the two models of m9_acc's passes: YOLOv8n's (M1's model, 04a76611...), and
+    YOLOv8s's as src/core/report.h fixes it (None while it is empty there)."""
+    return {"yolov8n": YOLOV8N_SHA256, "yolov8s": m9_model_sha256(root)}
+
+
+def m9_pass_model(record):
+    """The model of a pass's record by its name, results/m9/<UTC>_m9_pass_<model>, or None for another name."""
+    m = re.fullmatch(SESSION_NAME + M9_PASS_NAME, str(record))
+    return m.group(1) if m else None
+
+
+def m9_fixed_values(model, root=None):
+    """M9 §1, §8 step 4: what the header of a pass of m9_acc with this model must show, as {header field: value}:
+    the model's SHA-256, and what the amendment fixed (tools/m9_fixed.py): the manifest's SHA-256, the heap and the
+    descriptor of the injected frame, whether C runs twice per image, and the SHA-256 of the dump.sha256 of §8 step
+    3's trial with this model, which the pass's determinism check compares with. A value is None while it is not
+    fixed."""
+    return {"model_sha256": m9_models_sha256(root)[model],
+            "manifest_sha256": M9_MANIFEST_SHA256,
+            "frame_heap": M9_FRAME_HEAP,
+            "frame_descriptor": M9_FRAME_DESCRIPTOR,
+            "c_twice": None if M9_C_TWICE is None else "yes" if M9_C_TWICE else "no",
+            "compare_dump_sha256": M9_DUMP_SHA256.get(model)}
+
+
+def m9_pass_identity(header, model, root=None):
+    """M9 §5: (the fixed values that are not fixed yet, why a pass's header is not that of the pass with this model
+    as the amendment fixed it); ([], []) when every value is fixed and the header has each. A pass whose header
+    differs is not the registered pass: "a frame or file whose SHA-256 differs from the values fixed" is a defect,
+    and so is a heap, a descriptor or a number of C's runs other than the amendment's."""
+    fixed = m9_fixed_values(model, root)
+    unset = [k for k, v in fixed.items() if v is None]
+    wrong = [f"its {k} is {header.get(k)!r}, and the fixed one is {v!r}" for k, v in fixed.items()
+             if v is not None and header.get(k) != v]
+    return unset, wrong
 
 
 def p_cap_s_of(session):
@@ -2736,8 +2788,11 @@ def m9_code_problem(freeze, git=None):
 
 
 def m9_model_problem(root=None):
-    """M9 §1: why the YOLOv8s model cannot run now, or None: its SHA-256 is fixed in src/core/report.h, and the file
-    models/yolov8s_i8.rknn has it."""
+    """M9 §1, §5: why the YOLOv8s model cannot run now, or None: there is one (M9_NO_MODEL is None), its SHA-256 is
+    fixed in src/core/report.h, and the file models/yolov8s_i8.rknn has it."""
+    if M9_NO_MODEL is not None:
+        return (f"there is no YOLOv8s model (M9 §5; M9_NO_MODEL of {M9_FIXED_FILE}: {M9_NO_MODEL}): m9_s and the arms' "
+                "check runs are not made")
     fixed = m9_model_sha256(root)
     if fixed is None:
         return (f"the YOLOv8s model's SHA-256 is not fixed in src/core/report.h ({M9_MODEL_NAME} is empty): the "
@@ -2758,10 +2813,12 @@ def m9_order_problem(name):
     problem = frozen_order_problem_before_progress("m9", M9_CODE_TAG, m9_code_problem)
     if problem is not None:
         return problem
+    if M9_NO_MODEL is not None:  # M9 §5: m9_s is not run, whatever else is fixed
+        return m9_model_problem()
     value, _ = m9_p_cap_s()
     if value is None:
         return ("P_cap,s is not fixed: the amendment of M9 §8 step 4 puts its session and value in M9_P_CAP_S "
-                "(tools/stream_session.py), a value or missing")
+                f"({M9_FIXED_FILE}), a value or missing")
     problem = m9_model_problem()
     if problem is not None:
         return problem

@@ -13,6 +13,7 @@ import io
 import json
 import math
 import random
+import re
 import sys
 import tempfile
 import unittest
@@ -148,6 +149,52 @@ class Conversion(unittest.TestCase):
         self.assertEqual(c.second_frame(canvas), data)  # (a): the second implementation
         self.assertEqual(c.loop_frame(canvas), data)  # (b): the per-pixel loop in Python integers
 
+    def test_the_loop_s_integers_come_from_the_decimals_of_section_1(self):
+        # (b) evaluates "§1 step 4's formulas": the check's coefficients are the decimals the registered text writes,
+        # read here from prereg/M9.md itself
+        text = (Path(__file__).resolve().parent.parent / "prereg" / "M9.md").read_text(encoding="utf-8")
+        number = r"([−+]?\s*[0-9.]+)"
+        found = {}
+        for name, offset in (("Y", 16), ("Cb", 128), ("Cr", 128)):
+            m = re.search(rf"`{name} = {offset} \+ \({number} R {number} G {number} B\) / 255`", text)
+            self.assertIsNotNone(m, name)
+            found[name] = (offset, *(Fraction(g.replace("−", "-").replace("+", "").replace(" ", "")) for g in m.groups()))
+        self.assertEqual((found["Y"], found["Cb"], found["Cr"]), (c.Y_FORMULA, c.CB_FORMULA, c.CR_FORMULA))
+        # derived from them, the integers are those §1 gives in thousandths: 4,080,000 over 255,000 per pixel, and
+        # 130,560,000 over 1,020,000 per block
+        self.assertEqual(c.integer_form(c.Y_FORMULA, 1), (4_080_000, (65481, 128553, 24966), 255_000))
+        self.assertEqual(c.integer_form(c.CB_FORMULA, 4), (130_560_000, (-37797, -74203, 112000), 1_020_000))
+        # Cr's decimals have the common denominator 500, so its integers are half of §1's: the same fractions
+        c0, k, d = c.integer_form(c.CR_FORMULA, 4)
+        self.assertEqual((c0, k, d), (65_280_000, (56000, -46893, -9107), 510_000))
+        self.assertEqual([Fraction(x, d) for x in (c0, *k)],
+                         [Fraction(x, 1_020_000) for x in (130_560_000, 112000, -93786, -18214)])
+        # and exact for other decimals too: a value n / d, rounded half up, against the rational form
+        rng = random.Random(7)
+        for _ in range(2000):
+            coefficients = (rng.randint(0, 200), *(Fraction(rng.randint(-200000, 200000), 10 ** rng.randint(0, 4))
+                                                   for _ in range(3)))
+            pixels = rng.choice((1, 4))
+            sums = [rng.randint(0, 255 * pixels) for _ in range(3)]
+            c0, k, d = c.integer_form(coefficients, pixels)
+            exact = coefficients[0] + sum(x * s for x, s in zip(coefficients[1:], sums)) / 255 / pixels
+            self.assertEqual(Fraction(c0 + sum(x * s for x, s in zip(k, sums)), d), exact)
+            self.assertEqual((2 * (c0 + sum(x * s for x, s in zip(k, sums))) + d) // (2 * d), half_up(exact))
+
+    def test_the_loop_does_not_share_the_implementations_constants(self):
+        # a wrong translation of a decimal into thousandths in both implementations would not pass (b): the loop
+        # with another decimal gives other bytes
+        canvas = np.random.default_rng(3).integers(0, 256, (1080, 1920, 3), dtype=np.uint8)
+        frame = p.nv12_from_canvas(canvas).tobytes()
+        self.assertEqual(c.loop_frame(canvas), frame)
+        wrong = (16, Fraction("65.418"), *c.Y_FORMULA[2:])  # two digits exchanged
+        original = c.Y_FORMULA
+        c.Y_FORMULA = wrong
+        try:
+            self.assertNotEqual(c.loop_frame(canvas), frame)
+        finally:
+            c.Y_FORMULA = original
+
     def test_the_layout_of_the_chroma_plane(self):
         canvas = np.full((1080, 1920, 3), 114, np.uint8)
         canvas[2:4, 6:8] = (255, 0, 0)  # one block of red: Cb 90, Cr 240
@@ -187,6 +234,38 @@ class Manifest(unittest.TestCase):
     def test_a_good_manifest(self):
         rows = manifest_rows({139: (640, 426), 285: (586, 640), 632: (640, 483)})
         self.assertEqual(c.manifest_problems(rows, expected=3), [])
+
+    def test_the_manifest_against_the_annotations(self):
+        sizes = {139: (640, 426), 285: (586, 640), 632: (640, 483)}
+        rows = manifest_rows(sizes)
+        annotated = {i: (f"{i:012d}.jpg", w, h) for i, (w, h) in sizes.items()}
+        self.assertEqual(c.annotation_problems(rows, annotated), [])
+        self.assertIn("1 images of the annotations are not in the manifest (first 724)",
+                      c.annotation_problems(rows, {**annotated, 724: ("000000000724.jpg", 375, 500)})[0])
+        self.assertIn("1 images of the manifest are not in the annotations (first 285)",
+                      c.annotation_problems(rows, {k: v for k, v in annotated.items() if k != 285})[0])
+        for bad in (("000000000139.jpg", 640, 427), ("000000000139.jpg", 426, 640), ("139.jpg", 640, 426)):
+            problems = c.annotation_problems(rows, {**annotated, 139: bad})
+            self.assertEqual(len(problems), 1)
+            self.assertIn("1 images whose file name or size is not the annotations' (first 139", problems[0])
+
+    def test_the_annotations_images(self):
+        images = [{"id": 139, "file_name": "000000000139.jpg", "width": 640, "height": 426, "license": 1}]
+        data = json.dumps({"images": images, "annotations": [{"id": 1, "image_id": 139}], "categories": []})
+        with tempfile.TemporaryDirectory() as t:
+            coco = Path(t)
+            with zipfile.ZipFile(coco / "annotations_trainval2017.zip", "w") as zf:
+                zf.writestr("annotations/instances_val2017.json", data)
+            self.assertEqual(c.annotated_images(coco), {139: ("000000000139.jpg", 640, 426)})
+            (coco / "annotations").mkdir()
+            (coco / "annotations/instances_val2017.json").write_text(
+                data.replace('"width": 640', '"width": 320'), encoding="utf-8")
+            self.assertEqual(c.annotated_images(coco)[139][1], 320)  # the file, when it is there
+            with self.assertRaises(c.Unusable):
+                c.annotated_images(coco / "nothing")
+            (coco / "annotations/instances_val2017.json").write_text("{}", encoding="utf-8")
+            with self.assertRaises(c.Unusable):
+                c.annotated_images(coco)
 
     def test_its_problems(self):
         rows = manifest_rows({139: (640, 426), 285: (586, 640), 632: (640, 483)})
@@ -255,6 +334,7 @@ class Frames(unittest.TestCase):
             header, manifest = c.read_manifest(record / "manifest.tsv")
             self.assertEqual([int(r["image_id"]) for r in manifest], sorted(self.SIZES))
             self.assertEqual(c.manifest_problems(manifest, expected=4), [])
+            self.assertEqual(c.annotation_problems(manifest, c.annotated_images(coco)), [])  # the images are COCO's
             self.assertEqual(rows["manifest_sha256"], hashlib.sha256((record / "manifest.tsv").read_bytes()).hexdigest())
             for index, row in enumerate(manifest):
                 png = cv2.imread(str(c.frame_path(out, index, int(row["image_id"]))), cv2.IMREAD_UNCHANGED)

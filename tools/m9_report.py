@@ -12,23 +12,44 @@ stream_session.m9_p_cap_s's: the amendment's value (M9_P_CAP_S), which its sessi
     except indeterminate if some channel's inference rate is below 4.75 fps in a run that counts of either arm, and
     indeterminate (saturated) if 40 > 0.8 × P_cap,s or P_cap,s is missing, the latter label when both apply. Fewer
     than 3 runs that count of an arm: the spec-literal verdict uses those that exist and is flagged, and the practical
-    one is indeterminate; none at all: both are indeterminate (HYPOTHESES.md's "Verdicts"). No YOLOv8s model (§5):
-    both are indeterminate (no model). Mixed: B − C has the opposite sign on system CPU with the idle baseline
-    subtracted, from /proc/stat or from /proc/schedstat.
+    one is indeterminate; none at all: both are indeterminate (HYPOTHESES.md's "Verdicts"). No YOLOv8s model (§5,
+    stream_session.M9_NO_MODEL, which the amendment sets with the reason): both are indeterminate (no model). Mixed:
+    B − C has the opposite sign on system CPU with the idle baseline subtracted, from /proc/stat or from
+    /proc/schedstat. The report names the rule that decided each verdict that is neither adopted nor rejected.
   - M9-H2 (§2), from the YOLOv8n pass, and the same rules on the YOLOv8s pass as secondary verdicts: D and the other
-    differences are tools/m9_coco.py's, in percentage points, unrounded (tools/m9_coco.h2_verdicts). The pass
-    invalid ×2: both verdicts indeterminate; no injection (§5, stream_session.M9_NO_INJECTION): indeterminate (no
-    injection); for YOLOv8s, no model: indeterminate (no model).
+    differences are tools/m9_coco.py's, in percentage points, unrounded, and the rule is tools/m9_rules.py's, the
+    one the evaluation calls. The pass invalid ×2: both verdicts indeterminate; no injection (§5,
+    stream_session.M9_NO_INJECTION): indeterminate (no injection); for YOLOv8s, no model: indeterminate (no model).
+  - The passes (§4): every record results/m9/<UTC>_m9_pass_<model> in which a pass started is an attempt, in the
+    order of their names. A pass started when its record has pass_started.csv, which the board's tool writes and
+    flushes to the disk just before the first image (or a pass.csv); a record without either is of a run that could
+    not start and is no attempt. An attempt without pass.csv ended abnormally (the tool was killed, a backend died,
+    the board reset): it is invalid. The first valid attempt is the valid pass; two invalid attempts before one is
+    valid make the pass invalid ×2, which is missing; what comes after either does not count. Not counted at all:
+    a record that stream_session.M9_PASS_SUPERSEDED names (a pass superseded after a defect, or an invalid pass
+    whose cause was a departure of the tool from §1 or §4, which is a defect and does not count toward ×2; the
+    amendment names them), listed in a section of their own, and a pass of another run kind.
+  - The registered pass (§1, §5, §8 step 4): an attempt's header must show its model's SHA-256 (the model is the
+    one in the record's name) and every value the amendment fixed (stream_session.m9_fixed_values: the manifest's
+    SHA-256, the heap and descriptor of the injected frame, whether C runs twice, the trial's dump it compared with).
+    An attempt that differs, or one made while a value is not fixed, is not the registered pass: a defect (§5),
+    reported as such, and the model's verdicts are "no verdict" until an amendment supersedes it.
+  - §5's check that results trigger: with YOLOv8n, AP_B below 15.0 or |AP_C − AP_B| above 5 (tools/m9_rules.py);
+    whether it fired is reported with the unrounded values, as triggered by results; it voids nothing.
+  - §4's order overall: m9_s, then the YOLOv8n pass, then the YOLOv8s pass, shown with the times;
+    tools/check_prereg_order.py checks it.
   - §6's tables: m9_s per point and arm with §3's values; the paired differences C − B (a descriptive 95% t interval,
     df = pairs − 1, none below 2 pairs); next to them, across sessions and labelled so, M1's, M6's and M7's B and C with
-    YOLOv8n at the same points (M7's at 5 channels × 30 fps only if n_30 = 5); P_cap,s and every run of its session;
-    m9_acc's tables per model, arm and rule, with the folds, the differences, the bootstrap interval, the tensors'
+    YOLOv8n at the same points (M7's at 5 channels × 30 fps only if n_30 = 5; M1's at every n_30); P_cap,s and every
+    run of its session; m9_acc's tables per model, arm and rule, with the folds, the differences, the detections
+    kept per image, the bootstrap interval (or that it is not computed, with the reason and the log), the tensors'
     MAE and the images above the guard's limit; next to them, labelled as obtained under other inputs, M4's INT8
     values; every run and pass, valid or not; the connections of §4 from each session's sshd.txt and the operator's
     notes of the reads on the stream PC (--pc-reads).
 Records, under results/: m9/<UTC>_m9_s (the sweep's sessions); calibration/<UTC>_p_cap_s; m9/<UTC>_m9_pass_<model>
-(a pass's record: pass.csv, tensors.tsv, outputs.csv), m9/<UTC>_m9_eval_<model> (tools/m9_coco.py's m9_eval.csv) and
-m9/<UTC>_m9_bootstrap_<model> (its m9_bootstrap.csv), <model> being yolov8n or yolov8s.
+(a pass's record: pass_started.csv, pass.csv, tensors.tsv, outputs.csv), m9/<UTC>_m9_eval_<model> (tools/m9_coco.py's
+m9_eval.csv) and m9/<UTC>_m9_bootstrap_<model> (its m9_bootstrap.csv; without one, tools/eval/pc_run.py's pc.json,
+exit.txt and log say how the tool failed), <model> being yolov8n or yolov8s.
 Standard library only, so that it also runs on the board.
 Usage, from the repository:
   python3 tools/m9_report.py [--pc-reads FILE] [--out FILE]
@@ -37,6 +58,9 @@ Exit 0, or 2 when a session, or a run or pass that counts, cannot be read.
 """
 import argparse
 import csv
+import datetime as dt
+import decimal
+import json
 import re
 import statistics
 import sys
@@ -48,6 +72,7 @@ import m3_report as m3r  # noqa: E402  (counting_runs)
 import m6_report as m6r  # noqa: E402  (run values, paired, the tables' helpers)
 import m7_report as m7r  # noqa: E402  (the arrival phases at a condition's period, the earlier sweeps' values)
 import m8_report as m8r  # noqa: E402  (the NPU's load, the connections)
+import m9_rules  # noqa: E402  (M9-H2's rule and §5's results-triggered check, which tools/m9_coco.py calls too)
 import stream_session as ss  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,7 +82,7 @@ THRESHOLD = Fraction(1, 4)  # M9-H1: (B − C) / B ≥ 0.25
 MIN_FPS = Fraction(475, 100)  # H1's rule (PROTOCOL §7.4)
 H1_RATE = 40  # 8 channels × 5 inferences per second (§2)
 CV_LIMIT = Fraction(1, 10)  # PROTOCOL §9.3's CV flag, on process CPU of B and of C at each point (§4)
-MODELS = ("yolov8n", "yolov8s")
+MODELS = ss.M9_MODELS
 ARM_NAMES = {"b": "B", "c": "C", "r": "R", "c2": "C, second run"}
 RULE_NAMES = {"map": "M4 §2.3's rule", "pipeline": "the pipeline's settings"}
 STATS = (("ap", "AP@[.5:.95]"), ("ap50", "AP50"), ("ap75", "AP75"), ("ap_small", "AP small"),
@@ -65,11 +90,14 @@ STATS = (("ap", "AP@[.5:.95]"), ("ap50", "AP50"), ("ap75", "AP75"), ("ap_small",
 FOLDS = 5
 M4_INT8 = {"ap": "36.8", "ap50": "51.9", "pipeline_ap": "30.6"}  # docs/report/M4.md: YOLOv8n INT8, PC-prepared inputs
 A5_MAE = {"c": "2.41", "r": "4.54"}  # A5: the tensors' MAE against B's on 1,000 frames of video ①
-REFERENCES = (  # §6, across sessions, YOLOv8n: (label, results/<kind>/<session glob>, phase, channels, condition)
+# §6, across sessions, YOLOv8n: (label, results/<kind>/<session glob>, phase, channels, condition). channels None:
+# at whatever count the point has (M1's auxiliary sweep ran 1 to 5 channels, so it has every n_30); M7's auxiliary
+# sweep ran 5 channels only (§6: "M7's at 5 channels × 30 fps only if n_30 = 5").
+REFERENCES = (
     ("M1", "comparison/20261103T073439Z_main", "main", 8, "main"),
     ("M6", "m6/*_m6", "m6", 8, "main"),
     ("M7", "m7/*_m7_main", "m7_main", 8, "main"),
-    ("M1", "comparison/20261103T101109Z_aux", "aux", 5, "aux"),
+    ("M1", "comparison/20261103T101109Z_aux", "aux", None, "aux"),
     ("M7", "m7/*_m7_aux", "m7_aux", 5, "aux"),
 )
 POINT_ROWS = (  # (key, label, digits): §3, m9_s per point and arm
@@ -88,6 +116,8 @@ PAIRED_METRICS = (("process_cpu_s", "Process CPU", "s"), ("p50_exact", "Latency 
                   ("system_total_s", "/proc/stat less idle", "s"))
 LATENCY_NOTE = ("Latency in an unstaggered run depends on the channels' arrival phases, which are not controlled "
                 "(M1.1).")
+NOT_ENDED = "ended without pass.csv: the tool exited abnormally or the board reset (§4)"
+NOT_REGISTERED = "not the registered pass"
 fmt, text, cell = m6r.fmt, m6r.text, m6r.cell
 
 
@@ -185,20 +215,31 @@ def exact_mean(values):
     return sum(values, Fraction(0)) / len(values) if values else None
 
 
-def h1_verdicts(by_run, p_cap, no_model=False):
-    """M9-H1 (§2): {"spec", "practical", "b", "c", "ratio", "flags", "mixed", "n"} from the runs that count at H1's
-    point, {(repetition, arm): values or None}; p_cap: P_cap,s as a Fraction, "missing", or None before it is fixed."""
-    out = {"b": None, "c": None, "ratio": None, "flags": [], "mixed": None, "n": {}}
+def h1_verdicts(by_run, p_cap, no_model=None):
+    """M9-H1 (§2): {"spec", "practical", "decided_by", "b", "c", "ratio", "flags", "mixed", "n"} from the runs that
+    count at H1's point, {(repetition, arm): values or None}; p_cap: P_cap,s as a Fraction, "missing", or None before
+    it is fixed; no_model: why there is no YOLOv8s model (stream_session.M9_NO_MODEL), or nothing when there is one.
+    decided_by names the rule behind a verdict that is neither adopted nor rejected, or is None."""
+    out = {"b": None, "c": None, "ratio": None, "flags": [], "mixed": None, "n": {}, "decided_by": None}
     if no_model:
-        out.update(spec="indeterminate (no model)", practical="indeterminate (no model)")
+        out.update(spec="indeterminate (no model)", practical="indeterminate (no model)",
+                   decided_by="§5: there is no YOLOv8s model"
+                              + (f" ({no_model})" if isinstance(no_model, str) else ""))
         return out
     runs = {arm: [v for (_, a), v in sorted(by_run.items()) if a == arm and v is not None] for arm in ss.M9_ARMS}
     out["n"] = {arm: len(v) for arm, v in runs.items()}
     b, c = (exact_mean(v["process_cpu_s"] for v in runs[arm]) for arm in ss.M9_ARMS)
     out.update(b=b, c=c)
     saturated = p_cap in (None, "missing") or H1_RATE > Fraction(4, 5) * p_cap
+    saturation = "§2: P_cap,s is missing" if p_cap in (None, "missing") else "§2: 40 > 0.8 × P_cap,s"
     if b is None or c is None or b == 0:
+        none = ("HYPOTHESES.md's \"Verdicts\", as §2's \"Missing runs\" has it: no run that counts of "
+                + " and ".join(a for a in ss.M9_ARMS if not runs[a]))
         out.update(spec="indeterminate", practical="indeterminate (saturated)" if saturated else "indeterminate")
+        # §2 gives the saturation label precedence over the 4.75 fps rule; with no run at all this tool gives it the
+        # same precedence over HYPOTHESES.md's rule for missing runs, and says so.
+        out["decided_by"] = (f"spec-literal: {none}; practical: {saturation}, which this tool puts before the rule "
+                             "for missing runs as §2 puts it before the 4.75 fps rule" if saturated else none)
         out["flags"].append("no run that counts of " + " and ".join(a for a in ss.M9_ARMS if not runs[a]))
         return out
     out["ratio"] = (b - c) / b
@@ -206,22 +247,24 @@ def h1_verdicts(by_run, p_cap, no_model=False):
     short = [a for a in ss.M9_ARMS if len(runs[a]) < REPETITIONS]
     slow = [v.get("run", "a run") for arm in ss.M9_ARMS for v in runs[arm]
             if v.get("inference_fps_min") is None or v["inference_fps_min"] < MIN_FPS]
+    other = []
     if short:
         out["flags"].append(f"fewer than {REPETITIONS} runs that count of {' and '.join(short)}: the spec-literal "
                             "verdict uses those that exist")
+        other.append(f"HYPOTHESES.md's \"Verdicts\": fewer than {REPETITIONS} runs that count of {' and '.join(short)}")
     if slow:
         out["flags"].append(f"a channel below {float(MIN_FPS):g} fps in {', '.join(slow)}")
+        other.append(f"H1's rule (§2): a channel below {float(MIN_FPS):g} fps")
     if saturated:
         out["practical"] = "indeterminate (saturated)"
         out["flags"].append("P_cap,s is missing" if p_cap in (None, "missing") else "40 > 0.8 × P_cap,s")
-    elif short or slow:
+        out["decided_by"] = saturation + (f" (also: {'; '.join(other)}; the saturation label has precedence)"
+                                          if other else "")
+    elif other:
         out["practical"] = "indeterminate"
+        out["decided_by"] = "; ".join(other)
     else:
         out["practical"] = out["spec"]
-    for arm in ss.M9_ARMS:  # §4: the CV flag of PROTOCOL §9.3 on process CPU
-        v = [float(x["process_cpu_s"]) for x in runs[arm]]
-        if len(v) >= 2 and statistics.fmean(v) and statistics.stdev(v) / statistics.fmean(v) > CV_LIMIT:
-            out["flags"].append(f"CV of {arm}'s process CPU {statistics.stdev(v) / statistics.fmean(v):.2%}, above 10%")
     mixed = []
     for key, name in (("system_total_s", "/proc/stat"), ("schedstat_total_s", "/proc/schedstat")):
         sb, sc = (exact_mean(v.get(key) for v in runs[arm]) for arm in ss.M9_ARMS)
@@ -232,27 +275,41 @@ def h1_verdicts(by_run, p_cap, no_model=False):
 
 
 def cv_flag(by_run, arm):
+    """The coefficient of variation of an arm's process CPU over its runs that count at a point, or None below 2."""
     v = [float(x["process_cpu_s"]) for (_, a), x in by_run.items() if a == arm and x is not None]
     if len(v) < 2 or not statistics.fmean(v):
         return None
     return statistics.stdev(v) / statistics.fmean(v)
 
 
+def cv_notes(points):
+    """§4: PROTOCOL §9.3's CV flag on process CPU of B and of C at each point, H1's point among them, in one wording."""
+    out = []
+    for (channels, condition), by_run in points.items():
+        for arm in ss.M9_ARMS:
+            cv = cv_flag(by_run, arm)
+            if cv is not None and cv > CV_LIMIT:
+                out.append(f"{channels} ch {condition}: CV of {arm}'s process CPU {cv:.2%}, above 10% (PROTOCOL §9.3, "
+                           "M9 §4)")
+    return out
+
+
 def reference_values(root, channels, condition):
     """[(label, {arm: [values]})] of the earlier milestones' B and C with YOLOv8n at a point, across sessions."""
     out = []
     for label, pattern, phase, ch, cond in REFERENCES:
-        if (ch, cond) != (channels, condition):
+        if cond != condition or (ch is not None and ch != channels):
             continue
         dirs = sorted((root / "results").glob(pattern))
         if not dirs:
             continue
-        runs = m3r.counting_runs(dirs, phase, ch, ("B", "C"))
+        runs = m3r.counting_runs(dirs, phase, channels, ("B", "C"))
         values = {a: [] for a in ("B", "C")}
         for (_, arm), d in sorted(runs.items()):
             if d is not None:
                 values[arm].append(read_values(d, m6r.read_idle(d.parent), cond))
-        out.append((f"{label}, YOLOv8n (another session)", values))
+        if values["B"] or values["C"]:
+            out.append((f"{label}, YOLOv8n (another session)", values))
     return out
 
 
@@ -283,30 +340,109 @@ def tensors_summary(path):
     return out
 
 
+def utc_or_none(value):
+    try:
+        return m8r.utc(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def pass_attempt(d, model, root):
+    """One record results/m9/<UTC>_m9_pass_<model> (the module's docstring): {"dir", "started", "ended", "header",
+    "rows", "kind", "valid", "reason", "superseded", "unset", "wrong", "start", "end", "role"}. started: the record
+    shows that the pass began (pass_started.csv, or a pass.csv); ended: it has a pass.csv; unset and wrong:
+    stream_session.m9_pass_identity's, for a started pass of run kind m9; role: filled by acc_collect."""
+    d = Path(d)
+    ended, marked = (d / "pass.csv").exists(), (d / ss.M9_PASS_STARTED).exists()
+    header, rows = keyed(d / "pass.csv") if ended else keyed(d / ss.M9_PASS_STARTED) if marked else ({}, {})
+    a = {"dir": d, "started": ended or marked, "ended": ended, "header": header, "rows": rows if ended else {},
+         "kind": header.get("run_kind", ""), "valid": ended and rows.get("valid") == "1",
+         "reason": rows.get("reason", "") if ended else NOT_ENDED if marked else "the run did not start",
+         "superseded": d.name in ss.M9_PASS_SUPERSEDED, "unset": [], "wrong": [], "role": "",
+         "start": utc_or_none(header.get("start_time_utc")), "end": None}
+    try:
+        if ended and a["start"] is not None:
+            a["end"] = a["start"] + dt.timedelta(seconds=float(rows["seconds"]))
+    except (KeyError, ValueError):
+        pass
+    if a["started"] and a["kind"] == KIND:
+        a["unset"], a["wrong"] = ss.m9_pass_identity(header, model, root)
+    return a
+
+
+def bootstrap_failures(root, model, pass_name):
+    """The records of the bootstrap of a model that hold no m9_bootstrap.csv and were made after the pass's record:
+    [(record directory, the --pass-dir it was given, the tool's exit code, the last line of its log)] (§5: "it is
+    reported as not computed, with the reason, and the tool's log is kept")."""
+    out = []
+    for d in latest(root, f"m9_bootstrap_{model}"):
+        if (d / "m9_bootstrap.csv").exists() or d.name[:16] <= pass_name[:16]:
+            continue
+        try:
+            tool = json.loads((d / "pc.json").read_text(encoding="utf-8")).get("tool", [])
+        except (OSError, ValueError):
+            tool = []
+        pass_dir = tool[tool.index("--pass-dir") + 1] if "--pass-dir" in tool[:-1] else "unknown"
+        exit_text = (d / "exit.txt").read_text(encoding="utf-8") if (d / "exit.txt").exists() else ""
+        code = ss.keyed(exit_text).get("exit_code", "not recorded")
+        log = d / "m9_coco.log"
+        lines = [line.strip() for line in log.read_text(encoding="utf-8", errors="replace").splitlines()
+                 if line.strip()] if log.exists() else []
+        out.append((d, pass_dir, code, lines[-1] if lines else "no log"))
+    return out
+
+
 def acc_collect(root, model):
-    """One model's accuracy pass: {"passes": [(record, header, rows)], "valid": that pass or None, "status", "eval":
-    (header, rows) or None, "bootstrap": (header, rows) or None, "tensors": summary or None}. status: "valid",
-    "invalid ×2" (two or more passes, none valid: missing, §4), "invalid" (one invalid pass) or "not run"."""
-    passes = []
-    for d in latest(root, f"m9_pass_{model}"):
-        if (d / "pass.csv").exists():
-            header, rows = keyed(d / "pass.csv")
-            passes.append((d, header, rows))
-    valid = next((p for p in reversed(passes) if p[2].get("valid") == "1" and p[1].get("run_kind") == KIND), None)
-    status = "valid" if valid else "not run" if not passes else "invalid ×2" if len(passes) >= 2 else "invalid"
-    out = {"passes": passes, "valid": valid, "status": status, "eval": None, "bootstrap": None, "tensors": None}
+    """One model's accuracy pass (§4; the module's docstring): {"attempts": [pass_attempt's, with their role],
+    "valid": the valid pass's attempt or None, "status", "blocked": None or {"label", "text"} when an attempt is not
+    the registered pass, "eval": (header, rows, directory) or None, "bootstrap": the same or None,
+    "bootstrap_failed": bootstrap_failures', "tensors": summary or None}. status: "valid", "invalid ×2" (missing,
+    §4), "invalid" (one invalid attempt), "not run", or "not the registered pass" (a defect, §5)."""
+    attempts = [pass_attempt(d, model, root) for d in latest(root, f"m9_pass_{model}")]
+    valid, invalid, status, blocked = None, 0, "not run", None
+    for a in attempts:
+        if not a["started"]:
+            a["role"] = "did not start: no attempt"
+        elif a["superseded"]:
+            a["role"] = "superseded (§5, §9): does not count"
+        elif a["kind"] != KIND:
+            a["role"] = f"run kind {a['kind'] or 'unknown'}, not {KIND}: does not count"
+        elif status in ("valid", "invalid ×2", NOT_REGISTERED):
+            a["role"] = f"after the pass was {status}: does not count"
+        elif a["unset"] or a["wrong"]:
+            status = NOT_REGISTERED
+            a["role"] = f"{NOT_REGISTERED}: a defect (§5)"
+            if a["wrong"]:
+                blocked = {"label": f"no verdict: {NOT_REGISTERED} (a defect, §5)",
+                           "text": f"`{a['dir'].name}` is not the pass with {model} as the amendment of §8 step 4 "
+                                   f"fixed it: {'; '.join(a['wrong'])}"}
+            else:
+                blocked = {"label": "no verdict: the values a pass must show are not fixed",
+                           "text": f"`{a['dir'].name}` is a pass of run kind {KIND}, and these are not fixed yet in "
+                                   f"{ss.M9_FIXED_FILE} or src/core/report.h: {', '.join(a['unset'])}"}
+        elif a["valid"]:
+            valid, status = a, "valid"
+            a["role"] = "the valid pass"
+        else:
+            invalid += 1
+            status = "invalid ×2" if invalid == 2 else "invalid"
+            a["role"] = f"invalid, the {'first' if invalid == 1 else 'second'} of at most two"
+    out = {"attempts": attempts, "valid": valid, "status": status, "blocked": blocked, "eval": None,
+           "bootstrap": None, "bootstrap_failed": [], "tensors": None}
     if valid is None:
         return out
-    for key, name, file in (("eval", f"m9_eval_{model}", "m9_eval.csv"),
-                            ("bootstrap", f"m9_bootstrap_{model}", "m9_bootstrap.csv")):
-        for d in reversed(latest(root, name)):
+    name = valid["dir"].name
+    for key, record, file in (("eval", f"m9_eval_{model}", "m9_eval.csv"),
+                              ("bootstrap", f"m9_bootstrap_{model}", "m9_bootstrap.csv")):
+        for d in reversed(latest(root, record)):
             if (d / file).exists():
                 header, rows = keyed(d / file)
-                if header.get("pass_record") == valid[0].name:
+                if header.get("pass_record") == name:
                     out[key] = (header, rows, d)
                     break
-    if (valid[0] / "tensors.tsv").exists():
-        out["tensors"] = tensors_summary(valid[0] / "tensors.tsv")
+    out["bootstrap_failed"] = bootstrap_failures(root, model, name)
+    if (valid["dir"] / "tensors.tsv").exists():
+        out["tensors"] = tensors_summary(valid["dir"] / "tensors.tsv")
     return out
 
 
@@ -317,13 +453,23 @@ def number(rows, key):
         return None
 
 
-def h2_verdicts(acc, no_injection=False, no_model=False):
-    """M9-H2's verdicts for one model's pass (§2): {"spec", "practical", "d", "d_pipeline", "folds", "second"}."""
-    out = {"d": None, "d_pipeline": None, "folds": [], "second": None}
-    label = "indeterminate (no injection)" if no_injection else "indeterminate (no model)" if no_model else None
-    if label is None and acc["status"] == "invalid ×2":
-        label = "indeterminate"
-    if label is None and (acc["valid"] is None or acc["eval"] is None):
+def h2_verdicts(acc, no_injection=False, no_model=None):
+    """M9-H2's verdicts for one model's pass (§2): {"spec", "practical", "rule", "d", "d_pipeline", "folds",
+    "second"}. rule names what decided a verdict that is neither adopted nor rejected, or is None. The verdicts
+    from the differences are tools/m9_rules.py's."""
+    out = {"d": None, "d_pipeline": None, "folds": [], "second": None, "rule": None}
+    label = None
+    if no_injection:
+        label, out["rule"] = "indeterminate (no injection)", ("§5: C's prepare could read the tool's buffer in none "
+                                                              "of the heaps, and m9_acc is not run")
+    elif no_model:
+        label, out["rule"] = "indeterminate (no model)", ("§2, §5: the YOLOv8s pass is not run for want of the model"
+                                                          + (f" ({no_model})" if isinstance(no_model, str) else ""))
+    elif acc["blocked"]:
+        label, out["rule"] = acc["blocked"]["label"], "§5: " + acc["blocked"]["text"]
+    elif acc["status"] == "invalid ×2":
+        label, out["rule"] = "indeterminate", "§2 with §4: the pass is invalid ×2, which is missing"
+    elif acc["valid"] is None or acc["eval"] is None:
         label = "not yet: " + ("the pass is not evaluated" if acc["valid"] else f"the pass is {acc['status']}")
     if label is not None:
         out.update(spec=label, practical=label)
@@ -335,33 +481,43 @@ def h2_verdicts(acc, no_injection=False, no_model=False):
                 [number(rows, f"diff_{arm}_map_fold{k}_ap") for k in range(FOLDS)])
 
     d, d_pipeline, folds = three("c")
-    second = three("c2") if acc["valid"][1].get("c_twice") == "yes" else None
+    second = three("c2") if acc["valid"]["header"].get("c_twice") == "yes" else None
     if None in (d, d_pipeline, *folds) or (second is not None and None in (second[0], second[1], *second[2])):
         raise Unreadable(f"{acc['eval'][2].name}/m9_eval.csv lacks a difference §2 needs")
-    spec, practical = _h2(d, d_pipeline, folds, second)
+    spec, practical = m9_rules.h2_verdicts(d, d_pipeline, folds, second)
+    if practical == "indeterminate":
+        unmet = m9_rules.h2_unmet(d, d_pipeline, folds) + (m9_rules.h2_unmet(*second, name="C's second run")
+                                                           if second else [])
+        out["rule"] = "§2's practical verdict, neither rejected nor adopted: " + "; ".join(unmet)
     out.update(spec=spec, practical=practical, d=d, d_pipeline=d_pipeline, folds=folds, second=second)
     return out
 
 
-def _h2(d, d_pipeline, folds, second):
-    """tools/m9_coco.py's h2_verdicts, restated here so that this tool needs no numpy (the two are tested equal)."""
-    margin, fold_limit = -0.5, -1.0
-
-    def holds(x, pipeline, in_folds):
-        return x >= margin and pipeline >= margin and all(f >= fold_limit for f in in_folds)
-
-    spec = "adopted" if d >= margin else "rejected"
-    if d < margin and (second is None or second[0] < margin):
-        return spec, "rejected"
-    if holds(d, d_pipeline, folds) and (second is None or holds(*second)):
-        return spec, "adopted"
-    return spec, "indeterminate"
+def audit_note(acc):
+    """§5's check that results trigger, from the YOLOv8n pass's evaluation, as one line of the report."""
+    lead = "Audit trigger (§5: with YOLOv8n, AP_B below 15.0 or |AP_C − AP_B| above 5; triggered by results, " \
+           "reported whatever it finds, and it cannot by itself void a pass)"
+    if acc["eval"] is None:
+        return f"{lead}: not computed, the YOLOv8n pass is not evaluated"
+    rows = acc["eval"][1]
+    try:
+        fired, _, _ = m9_rules.audit_trigger(rows["b_map_all_ap"], rows["diff_c_map_all_ap"])
+        ap_b = decimal.Decimal(rows["b_map_all_ap"]) * 100
+        d_abs = abs(decimal.Decimal(rows["diff_c_map_all_ap"]))
+    except (KeyError, ValueError, ZeroDivisionError, decimal.InvalidOperation):
+        raise Unreadable(f"{acc['eval'][2].name}/m9_eval.csv lacks AP_B or D") from None
+    return (f"{lead}: {'FIRED' if fired else 'not fired'}; AP_B {ap_b:f}, |AP_C − AP_B| {d_abs:f} (unrounded, from "
+            "C's first run)")
 
 
 # ---------------------------------------------------------------- Markdown
 
 def points_text(x, digits=2):
     return "–" if x is None else f"{x:+.{digits}f}"
+
+
+def utc_text(t):
+    return f"{t:%Y-%m-%dT%H:%M:%SZ}" if t else "–"
 
 
 def hypotheses_section(s, h1, acc, h2, p_cap):
@@ -371,9 +527,10 @@ def hypotheses_section(s, h1, acc, h2, p_cap):
     values = (f"B {fmt(h1['b'])} s, C {fmt(h1['c'])} s, (B − C) / B {fmt(h1['ratio'], 4)}; runs that count: "
               + ", ".join(f"{a} {n}" for a, n in h1["n"].items()) + f"; P_cap,s {p_text}, H1's point {label}")
     out.append(f"| M9-H1 | {values} | {h1['spec']} | {h1['practical']} |")
+    names = {"yolov8n": "M9-H2", "yolov8s": "M9-H2, secondary (YOLOv8s)"}
     for model in MODELS:
         h, a = h2[model], acc[model]
-        name = "M9-H2" if model == "yolov8n" else "M9-H2, secondary (YOLOv8s)"
+        name = names[model]
         if h["d"] is None:
             out.append(f"| {name} | pass: {a['status']} | {h['spec']} | {h['practical']} |")
             continue
@@ -388,24 +545,29 @@ def hypotheses_section(s, h1, acc, h2, p_cap):
         if a["bootstrap"]:
             b = a["bootstrap"][1]
             values += (f"; bootstrap interval of D {points_text(number(b, 'd_interval_low'), 3)} to "
-                       f"{points_text(number(b, 'd_interval_high'), 3)}" if b.get("identity_check") == "1"
-                       else "; bootstrap interval not computed")
+                       f"{points_text(number(b, 'd_interval_high'), 3)}")
+        else:
+            values += "; bootstrap interval of D: " + ("not computed (see m9_acc)" if a["bootstrap_failed"]
+                                                        else "no record yet")
         if a["tensors"]:
             values += f"; images above the guard's limit: {len(a['tensors']['listed'])}"
         out.append(f"| {name} | {values} | {h['spec']} | {h['practical']} |")
     out += ["", "Differences are in percentage points, C − B (and R − B), from unrounded values. The secondary verdicts "
             "never replace M9-H2's (§2).", "", "Flags and notes:", ""]
     notes = [f"M9-H1: {f}" for f in h1["flags"]]
+    if h1["decided_by"]:
+        notes.append(f"M9-H1's verdicts ({h1['spec']}, {h1['practical']}): what is neither adopted nor rejected is "
+                     f"decided by {h1['decided_by']}")
     if h1["mixed"]:
         notes.append("M9-H1 is *mixed*: B − C has the opposite sign on system CPU less idle from "
                      + " and ".join(h1["mixed"]))
     elif h1["mixed"] is not None:
         notes.append("M9-H1 is not mixed: B − C has the same sign on both measures of system CPU, where they exist")
-    for point, by_run in s["points"].items():
-        for arm in ss.M9_ARMS:
-            cv = cv_flag(by_run, arm)
-            if cv is not None and cv > CV_LIMIT:
-                notes.append(f"{point[0]} ch {point[1]}: CV of {arm}'s process CPU {cv:.2%}, above 10% (§4)")
+    notes += cv_notes(s["points"])
+    for model in MODELS:
+        if h2[model]["rule"]:
+            notes.append(f"{names[model]}: {h2[model]['practical']} is decided by {h2[model]['rule']}")
+    notes.append(audit_note(acc["yolov8n"]))
     out += [f"- {n}" for n in dict.fromkeys(notes)] or ["- none"]
     return out
 
@@ -415,8 +577,6 @@ def point_section(s, root):
            + " The columns of another session are YOLOv8n's, across sessions and builds: descriptive only.", ""]
     for (channels, condition), by_run in s["points"].items():
         refs = reference_values(root, channels, condition)
-        if condition == "aux" and channels != 5:
-            refs = []
         columns = [(f"{arm}, YOLOv8s", [v for (_, a), v in sorted(by_run.items()) if a == arm and v is not None])
                    for arm in ss.M9_ARMS]
         columns += [(f"{arm}: {label}", runs[arm]) for label, runs in refs for arm in ("B", "C")]
@@ -443,7 +603,7 @@ def point_section(s, root):
 def p_cap_section(root, p_cap, session):
     out = ["## P_cap,s (§3, §8 step 3)", ""]
     if session is None:
-        return out + ["P_cap,s is not fixed yet (stream_session.M9_P_CAP_S)."]
+        return out + [f"P_cap,s is not fixed yet (M9_P_CAP_S of {ss.M9_FIXED_FILE})."]
     d = root / "results" / "calibration" / session
     out += [f"Session `{session}`: P_cap,s = " + ("missing (no run is valid, §5)" if p_cap == "missing" else
                                                   f"{fmt(p_cap, 4)} inferences per second, the median of its valid "
@@ -464,6 +624,26 @@ def p_cap_section(root, p_cap, session):
     return out
 
 
+def bootstrap_lines(a):
+    """§3, §5: the bootstrap interval of D for a model's valid pass, or that it is not computed and why."""
+    lead = "Bootstrap of D (§3, M4 §2.3's rule, a paired bootstrap over images, 2,000 resamples"
+    if a["bootstrap"]:
+        b = a["bootstrap"][1]
+        return [f"{lead}, seed {b.get('seed')}): {points_text(number(b, 'd_interval_low'), 3)} to "
+                f"{points_text(number(b, 'd_interval_high'), 3)} (2.5th and 97.5th percentiles), record "
+                f"`{a['bootstrap'][2].name}`; no rule uses it.", ""]
+    if not a["bootstrap_failed"]:
+        return [f"{lead}): no record yet. It is computed whatever D is and however long it takes (§3).", ""]
+    out = []
+    for d, pass_dir, code, last in a["bootstrap_failed"]:
+        defect = "defect:" in last
+        out += [f"{lead}): not computed. Record `{d.name}` (pass directory {text(pass_dir)}): the tool ended with "
+                f"exit code {code}; the last line of its log: \"{text(last)}\". Its log is kept in the record"
+                + ("; this is a defect of the tool, to be fixed by an amendment, and not §5's \"cannot be computed\"."
+                   if defect else " (§5).") + " No verdict depends on it.", ""]
+    return out
+
+
 def acc_section(acc, h2):
     out = ["## m9_acc (§3, §6)", "",
            "AP and AR in percent, over the 5,000 frames; differences in percentage points. M9's values are of images "
@@ -472,9 +652,13 @@ def acc_section(acc, h2):
            f"{M4_INT8['ap50']}, and {M4_INT8['pipeline_ap']} at the pipeline's settings.", ""]
     for model in MODELS:
         a = acc[model]
-        out += [f"### {model}", "", f"Pass: {a['status']}." + (f" Record `{a['valid'][0].name}`." if a["valid"] else ""),
-                ""]
+        out += [f"### {model}", "", f"Pass: {a['status']}."
+                + (f" Record `{a['valid']['dir'].name}`, which shows every value the amendment fixed." if a["valid"]
+                   else "") + (f" {a['blocked']['text']}." if a["blocked"] else ""), ""]
+        if a["valid"] is None:
+            continue
         if a["eval"] is None:
+            out += ["Not evaluated yet.", ""] + bootstrap_lines(a)
             continue
         rows = a["eval"][1]
         arms = rows.get("arms", "b c r").split()
@@ -494,14 +678,17 @@ def acc_section(acc, h2):
                                + " | ".join(points_text(number(rows, f"diff_{arm}_{rule}_{subset}_{k}"), 3)
                                             for k, _ in STATS) + " |")
             out.append("")
-        if a["bootstrap"]:
-            b = a["bootstrap"][1]
-            out += ["Bootstrap of D (§3, M4 §2.3's rule, a paired bootstrap over images, 2,000 resamples, seed "
-                    f"{b.get('seed')}): " + (f"{points_text(number(b, 'd_interval_low'), 3)} to "
-                                              f"{points_text(number(b, 'd_interval_high'), 3)} (2.5th and 97.5th "
-                                              "percentiles); no rule uses it."
-                                              if b.get("identity_check") == "1" else
-                                              f"not computed: {b.get('not_computed')}"), ""]
+        images = number(rows, "images")
+        out += ["Detections kept (§3), in all and per image:", "", "| Arm | " + " | ".join(RULE_NAMES.values()) + " |",
+                "|---|" + "---|" * len(RULE_NAMES)]
+        for arm in arms:
+            cells = []
+            for rule in RULE_NAMES:
+                n = number(rows, f"detections_{arm}_{rule}")
+                cells.append("–" if n is None or not images else f"{n:.0f} ({n / images:.3f} per image)")
+            out.append(f"| {ARM_NAMES[arm]} | " + " | ".join(cells) + " |")
+        out.append("")
+        out += bootstrap_lines(a)
         if a["tensors"]:
             t = a["tensors"]
             out += ["| Tensor MAE against B's, over the band | Mean | Median | Highest | A5, video ① |", "|---|---|---|---|---|"]
@@ -514,23 +701,68 @@ def acc_section(acc, h2):
     return out[:-1] if out[-1] == "" else out
 
 
-def passes_section(acc):
-    out = ["## Every pass (§6)", "", "| Model | Record | Run kind | Position | Valid | Images | Reason | Seconds | VmHWM "
-           "(kB) | Highest temperature (m°C) | C twice | Dump images differing (b / c / r) | Images above the guard |",
-           "|---" * 13 + "|"]
-    n = 0
-    for model in MODELS:
-        for k, (d, header, rows) in enumerate(acc[model]["passes"], 1):
-            n += 1
-            out.append(f"| {model} | `{d.name}` | {header.get('run_kind', '')} | attempt {k} | "
-                       f"{yes(rows.get('valid') == '1')} | {rows.get('images', '')} | {text(rows.get('reason', ''))} | "
-                       f"{rows.get('seconds', '')} | {rows.get('vm_hwm_kb', '')} | {rows.get('temp_max_mc', '')} | "
-                       f"{header.get('c_twice', '')} | "
-                       + " / ".join(rows.get(f"dump_images_differing_{a}", "–") for a in ("b", "c", "r"))
-                       + f" | {text(rows.get('images_above_guard_list', ''))} |")
-    if not n:
-        out.append("| none | | | | | | | | | | | | |")
+PASS_COLUMNS = ("Model", "Record", "Run kind", "Start (UTC)", "End (UTC)", "What it is", "Valid", "Images", "Reason",
+                "Seconds", "VmHWM (kB)", "Highest temperature (m°C)", "C twice",
+                "Dump images differing (b / c / r / c2)", "Images above the guard")
+
+
+def pass_row(model, a):
+    rows, header = a["rows"], a["header"]
+    problems = "; ".join(a["wrong"] or ([f"not fixed: {', '.join(a['unset'])}"] if a["unset"] else []))
+    differing = " / ".join(rows.get(f"dump_images_differing_{arm}", "–") for arm in ("b", "c", "r", "c2"))
+    return (f"| {model} | `{a['dir'].name}` | {header.get('run_kind', '')} | {utc_text(a['start'])} | "
+            f"{utc_text(a['end'])} | {text(a['role'] + (': ' + problems if problems else ''))} | "
+            f"{yes(a['valid']) if a['started'] else '–'} | {rows.get('images', '')} | {text(a['reason'])} | "
+            f"{rows.get('seconds', '')} | {rows.get('vm_hwm_kb', '')} | {rows.get('temp_max_mc', '')} | "
+            f"{header.get('c_twice', '')} | {differing} | {text(rows.get('images_above_guard_list', ''))} |")
+
+
+def order_lines(s, acc):
+    """§4, "Order overall": m9_s first, then m9_acc's YOLOv8n pass, then its YOLOv8s pass, with the times. The passes
+    are the attempts that are not superseded and not of another run kind; tools/check_prereg_order.py checks the
+    same."""
+    ends = [end for d in s["sessions"] for _, end, _ in m8r.session_spans(d)]
+    last_run = max(ends) if ends else None
+    attempts = {m: [a for a in acc[m]["attempts"] if a["started"] and not a["superseded"] and a["kind"] == KIND]
+                for m in MODELS}
+    problems = []
+    for m in MODELS:
+        for a in attempts[m]:
+            if last_run and a["start"] and a["start"] <= last_run:
+                problems.append(f"`{a['dir'].name}` starts before m9_s's last run ended")
+    n_last = [a["end"] or a["start"] for a in attempts["yolov8n"] if (a["end"] or a["start"])]
+    for a in attempts["yolov8s"]:
+        if n_last and a["start"] and a["start"] <= max(n_last):
+            problems.append(f"`{a['dir'].name}` starts before the YOLOv8n pass's last attempt ended")
+
+    def span(m):
+        return "; ".join(f"`{a['dir'].name}` {utc_text(a['start'])} to {utc_text(a['end'])}" for a in attempts[m]) \
+            or "none"
+
+    return ["", "Order overall (§4: m9_s first, then the YOLOv8n pass, then the YOLOv8s pass): m9_s's last run ended "
+            f"{utc_text(last_run)}; YOLOv8n: {span('yolov8n')}; YOLOv8s: {span('yolov8s')}. "
+            + ("In that order." if not problems else "NOT in that order: " + "; ".join(problems) + ".")]
+
+
+def passes_section(acc, s):
+    out = ["## Every pass (§6)", "",
+           "Every record `results/m9/<UTC>_m9_pass_<model>`, in the order of their names. A pass started when its "
+           f"record has `{ss.M9_PASS_STARTED}` (written just before the first image) or a `pass.csv`; one without "
+           "`pass.csv` ended abnormally and is invalid (§4).", "",
+           "| " + " | ".join(PASS_COLUMNS) + " |", "|---" * len(PASS_COLUMNS) + "|"]
+    shown = [(m, a) for m in MODELS for a in acc[m]["attempts"] if not a["superseded"]]
+    out += [pass_row(m, a) for m, a in shown] or ["| none |" + " |" * (len(PASS_COLUMNS) - 1)]
+    out += order_lines(s, acc)
     return out
+
+
+def superseded_passes_section(acc):
+    out = ["## Superseded passes (§5, §9)", "",
+           "The records `stream_session.M9_PASS_SUPERSEDED` names: passes superseded after a defect, and invalid passes "
+           "whose cause was a departure of the tool from §1 or §4, which do not count toward ×2 (§4).", "",
+           "| " + " | ".join(PASS_COLUMNS) + " |", "|---" * len(PASS_COLUMNS) + "|"]
+    shown = [(m, a) for m in MODELS for a in acc[m]["attempts"] if a["superseded"]]
+    return out + ([pass_row(m, a) for m, a in shown] or ["| none |" + " |" * (len(PASS_COLUMNS) - 1)])
 
 
 def runs_section(title, entries):
@@ -616,12 +848,15 @@ def sessions_section(s):
 def report(root=ROOT, pc_reads=()):
     """The Markdown tables of M9 (§2, §3, §6) from the records under root/results."""
     root = Path(root)
-    no_model = ss.m9_model_sha256(root) is None
+    no_model = ss.M9_NO_MODEL  # §5: the amendment says why there is no YOLOv8s model, when there is none
     p_cap, session = ss.m9_p_cap_s(root=root / "results" / "calibration")
     sessions = sorted(d for d in (root / "results" / KIND).glob("*_m9_s")
                       if d.is_dir() and re.fullmatch(ss.SESSION_NAME + "m9_s", d.name))
     s = s_collect(sessions, "missing" if p_cap is None else p_cap)
-    h1 = h1_verdicts(s["points"].get(ss.M9_H1_POINT, {}), p_cap, no_model and not sessions)
+    h1 = h1_verdicts(s["points"].get(ss.M9_H1_POINT, {}), p_cap, no_model)
+    if no_model and sessions:
+        h1["flags"].append("M9_NO_MODEL says that there is no YOLOv8s model, and m9_s has sessions: their runs are "
+                           "listed and give no verdict")
     acc = {model: acc_collect(root, model) for model in MODELS}
     h2 = {"yolov8n": h2_verdicts(acc["yolov8n"], ss.M9_NO_INJECTION),
           "yolov8s": h2_verdicts(acc["yolov8s"], ss.M9_NO_INJECTION, no_model)}
@@ -631,7 +866,8 @@ def report(root=ROOT, pc_reads=()):
            "value is computed from the records' values and rounded only here; CPU values are per window.", ""]
     calibration = root / "results" / "calibration" / session if session else None
     for section in (sessions_section(s), hypotheses_section(s, h1, acc, h2, p_cap), point_section(s, root),
-                    p_cap_section(root, p_cap, session), acc_section(acc, h2), passes_section(acc),
+                    p_cap_section(root, p_cap, session), acc_section(acc, h2), passes_section(acc, s),
+                    superseded_passes_section(acc),
                     runs_section("## Every run of m9_s (§6)", s["every"]),
                     runs_section("## Superseded runs (§5, §9)", s["superseded_runs"]),
                     connections_section(s["sessions"], calibration, list(pc_reads))):

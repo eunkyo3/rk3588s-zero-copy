@@ -28,6 +28,8 @@ import m4_prep as mp  # noqa: E402
 import m9_coco as m9c  # noqa: E402
 import m9_prep as m9p  # noqa: E402
 import m9_report as m9r  # noqa: E402
+import m9_rules  # noqa: E402
+import stream_session as ss  # noqa: E402
 
 try:
     import pycocotools  # noqa: F401
@@ -38,6 +40,10 @@ PC = {"start_time_utc": "2026-12-07T00:00:00Z", "run_kind": "check", "prereg_v1_
       "freeze_m1_commit": "f" * 40, "prereg_m4_commit": "8" * 40, "freeze_m4_commit": "4" * 40,
       "prereg_m9_commit": "9" * 40, "freeze_m9_commit": "none", "amendment": "A20", "code_commit": "c" * 40,
       "code_status": "clean", "eval_image": "rk3588s-zero-copy/m4-eval:1", "eval_image_id": "sha256:" + "e" * 64}
+F9 = "f9" * 20  # freeze-m9's commit, as docs/notes/env.md would have it
+# what the amendment of §8 step 4 fixes (tools/m9_fixed.py), for the tests of what may be evaluated
+FIXED = {"M9_MANIFEST_SHA256": "a" * 64, "M9_FRAME_HEAP": "system-uncached-dma32", "M9_FRAME_DESCRIPTOR": "a frame",
+         "M9_C_TWICE": False, "M9_DUMP_SHA256": {"yolov8n": "d" * 64, "yolov8s": "e" * 64}}
 
 
 def manifest_of(sizes):
@@ -118,6 +124,17 @@ class Mapping(unittest.TestCase):
             with self.assertRaises(m9c.InputError):
                 m9c.read_manifest(path)
 
+    def test_the_manifest_is_by_image_id_ascending(self):
+        # §1 step 5; the folds and the bootstrap go by the manifest's order, COCOeval by the ids'
+        with tempfile.TemporaryDirectory() as t:
+            path = Path(t) / "manifest.tsv"
+            rows = list(manifest_of({139: (640, 426), 285: (586, 640), 632: (640, 483)}).values())
+            for order in ([rows[1], rows[0], rows[2]], [rows[0], rows[0], rows[1]]):  # out of order; one twice
+                mc.write_table(path, {}, m9p.MANIFEST_COLUMNS, [[r[k] for k in m9p.MANIFEST_COLUMNS] for r in order])
+                with self.assertRaises(m9c.InputError) as cm:
+                    m9c.read_manifest(path)
+                self.assertIn("not by image id ascending, each once", str(cm.exception))
+
 
 class Folds(unittest.TestCase):
     def test_by_the_index_in_the_manifest(self):
@@ -155,15 +172,33 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(m9c.h2_verdicts(-0.6, 0.0, self.OK, bad), ("rejected", "rejected"))
         self.assertEqual(m9c.h2_verdicts(-0.6, 0.0, self.OK, good), ("rejected", "indeterminate"))
 
-    def test_the_report_restates_the_same_rule(self):
+    def test_the_rule_has_one_home(self):
+        # tools/m9_rules.py: the evaluation's name for it is that function, and the report calls it
+        self.assertIs(m9c.h2_verdicts, m9_rules.h2_verdicts)
+        self.assertIs(m9r.m9_rules, m9_rules)
+
+    def test_the_rule_as_section_2_writes_it(self):
+        """§2, written out here from the text: rejected if D < −0.5 and, if C ran twice, D₂ < −0.5; adopted if D ≥
+        −0.5, the pipeline's difference ≥ −0.5 and every fold ≥ −1.0, and the same three for C's second run;
+        indeterminate otherwise."""
         rng = np.random.default_rng(3)
-        for _ in range(2000):
+        for _ in range(3000):
             d, pipeline = (float(x) for x in rng.choice([-1.2, -0.6, -0.5, -0.4, 0.0, 0.7], 2))
             folds = [float(x) for x in rng.choice([-1.5, -1.0, -0.9, 0.0, 0.4], 5)]
             second = None if rng.random() < 0.5 else (float(rng.choice([-0.6, -0.5, 0.0])),
                                                       float(rng.choice([-0.6, 0.0])),
                                                       [float(x) for x in rng.choice([-1.1, -1.0, 0.0], 5)])
-            self.assertEqual(m9c.h2_verdicts(d, pipeline, folds, second), m9r._h2(d, pipeline, folds, second))
+            runs = [(d, pipeline, folds)] + ([second] if second else [])
+            if all(x < -0.5 for x, _, _ in runs):
+                want = "rejected"
+            elif all(x >= -0.5 and y >= -0.5 and min(z) >= -1.0 for x, y, z in runs):
+                want = "adopted"
+            else:
+                want = "indeterminate"
+            self.assertEqual(m9c.h2_verdicts(d, pipeline, folds, second),
+                             ("adopted" if d >= -0.5 else "rejected", want), (d, pipeline, folds, second))
+            unmet = m9_rules.h2_unmet(d, pipeline, folds)
+            self.assertEqual(not unmet, d >= -0.5 and pipeline >= -0.5 and min(folds) >= -1.0)
 
 
 class WhatMayRun(unittest.TestCase):
@@ -174,15 +209,98 @@ class WhatMayRun(unittest.TestCase):
         self.ids = list(self.manifest)
         self.sha = ("a" * 64, "b" * 64)
         self.record = {"valid": "1", "sha256_c_map_detections_tsv": "a" * 64, "sha256_c_map_images_tsv": "b" * 64}
-        self.head = {"model_sha256": "5" * 64, "run_kind": "m9", "record": "20261207T000000Z_m9_pass_yolov8n"}
+        self.head = {"model_sha256": ss.YOLOV8N_SHA256, "run_kind": "m9", "record": "20261207T000000Z_m9_pass_yolov8n",
+                     "freeze_m9_commit": F9, "manifest_sha256": "a" * 64, "frame_heap": "system-uncached-dma32",
+                     "frame_descriptor": "a frame", "c_twice": "no", "compare_dump_sha256": "d" * 64}
+        self.fixed = mock.patch.multiple(ss, **FIXED)
+        self.fixed.start()
+        self.freeze = mock.patch.object(m9c, "registered_freeze_m9", lambda repo=None: F9)
+        self.freeze.start()
 
-    def run_it(self, pc_kind="m9", head=None, ids=None, record=None, sha=None, arm="c", rule="map"):
-        m9c.what_may_run({"run_kind": pc_kind}, self.head if head is None else head, arm, rule,
+    def tearDown(self):
+        self.freeze.stop()
+        self.fixed.stop()
+
+    def run_it(self, pc_kind="m9", head=None, ids=None, record=None, sha=None, arm="c", rule="map", pc=None):
+        m9c.what_may_run({"run_kind": pc_kind, "freeze_m9_commit": F9, **(pc or {})},
+                         self.head if head is None else head, arm, rule,
                          self.ids if ids is None else ids, self.manifest, self.ids,
                          self.record if record is None else record, self.sha if sha is None else sha)
 
+    def refused(self, what, **kw):
+        with self.assertRaises(m9c.InputError) as cm:
+            self.run_it(**kw)
+        self.assertIn(what, str(cm.exception))
+
     def test_a_valid_pass_in_a_run_of_kind_m9(self):
         self.run_it()
+
+    def test_the_freeze_commit_of_the_run_and_of_the_pass(self):
+        # a pass made before the freeze with some 40-hex commit, or a run whose pc.json is not pc_run's after it
+        self.refused("are not both freeze-m9's commit", head={**self.head, "freeze_m9_commit": "0" * 40})
+        self.refused("are not both freeze-m9's commit", pc={"freeze_m9_commit": "none"})
+        with mock.patch.object(m9c, "registered_freeze_m9", lambda repo=None: None):  # before freeze-m9 has its row
+            self.refused("are not both freeze-m9's commit")
+
+    def test_env_md_s_row(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.freeze.stop()
+            try:
+                env = Path(t) / ss.ENV_MD
+                env.parent.mkdir(parents=True)
+                env.write_text("## Registration\n\n| Stage | Commit | created_at |\n|---|---|---|\n", encoding="utf-8")
+                self.assertIsNone(m9c.registered_freeze_m9(t))
+                env.write_text("## Registration\n\n| Stage | Commit | created_at |\n|---|---|---|\n"
+                               f"| `freeze-m9` | `{F9}` | 2026-12-05T00:00:00Z |\n", encoding="utf-8")
+                self.assertEqual(m9c.registered_freeze_m9(t), F9)
+                with self.assertRaises(m9c.InputError):
+                    m9c.registered_freeze_m9(Path(t) / "gone")
+            finally:
+                self.freeze.start()
+
+    def test_the_pass_is_the_one_the_amendment_fixed(self):
+        # §5: a value that differs from the fixed one is a defect, and the pass is not evaluated
+        for field, value in (("model_sha256", "5" * 64), ("manifest_sha256", "b" * 64), ("frame_heap", "cma"),
+                             ("frame_descriptor", "another"), ("c_twice", "yes"), ("compare_dump_sha256", "none")):
+            self.refused(f"its {field} is {value!r}", head={**self.head, field: value})
+        self.refused("is not named <UTC>_m9_pass_<model>", head={**self.head, "record": "20261207T000000Z_m9_pass"})
+        # YOLOv8n's pass under YOLOv8s's name: the model is the one in the record's name
+        with mock.patch.object(ss, "m9_model_sha256", lambda root=None: "5" * 64):
+            self.refused("its model_sha256 is", head={**self.head, "record": "20261207T000000Z_m9_pass_yolov8s"})
+
+    def test_a_superseded_pass_is_not_evaluated(self):
+        with mock.patch.object(ss, "M9_PASS_SUPERSEDED", (self.head["record"],)):
+            self.refused("is superseded")
+        with mock.patch.object(ss, "M9_PASS_SUPERSEDED", ("20261206T000000Z_m9_pass_yolov8n",)):  # another record
+            self.run_it()
+
+    def test_no_pass_before_the_values_are_fixed(self):
+        with mock.patch.object(ss, "M9_FRAME_HEAP", None):
+            self.refused("not fixed yet in tools/m9_fixed.py (the amendment of M9 §8 step 4)")
+        with mock.patch.object(ss, "M9_DUMP_SHA256", {"yolov8n": None, "yolov8s": None}):
+            self.refused("compare_dump_sha256; no pass is evaluated before they are")
+        self.run_it()  # with every value fixed again, the pass may be evaluated
+
+    def test_the_repository_s_values_are_not_fixed_before_the_amendment(self):
+        # this repository, before freeze-m9: nothing of kind m9 can be evaluated
+        import m9_fixed
+
+        if m9_fixed.M9_MANIFEST_SHA256 is None:
+            self.fixed.stop()
+            try:
+                self.refused("not fixed yet")
+            finally:
+                self.fixed.start()
+
+    def test_a_header_without_a_model_sha256_line_is_refused_in_every_kind(self):
+        # the board's tool always writes one: a file without it could be a pass's with the line removed
+        head = {k: v for k, v in self.head.items() if k != "model_sha256"}
+        for pc_kind in ("check", "m9"):
+            for run_kind in ("check", "m9"):
+                self.refused("has no model_sha256 line", pc_kind=pc_kind, head={**head, "run_kind": run_kind},
+                             ids=self.ids[:3], record={})
+        for value in ("", "5" * 63, "NONE", "none "):
+            self.refused("neither a SHA-256 nor none", pc_kind="check", head={"run_kind": "check", "model_sha256": value})
 
     def test_a_model_s_detections_are_not_evaluated_in_a_check(self):
         for pc_kind, head in (("check", self.head), ("m9", {**self.head, "run_kind": "check"})):
@@ -202,9 +320,11 @@ class WhatMayRun(unittest.TestCase):
             self.assertIn(what, str(cm.exception))
 
     def test_synthetic_detections_only_in_a_check(self):
-        self.run_it("check", {"run_kind": "check"}, ids=self.ids[:3], record={})
+        synthetic = {"run_kind": "check", "model_sha256": m9c.SYNTHETIC}
+        self.assertEqual(m9c.SYNTHETIC, "none")
+        self.run_it("check", synthetic, ids=self.ids[:3], record={})
         with self.assertRaises(m9c.InputError):
-            self.run_it("m9", {"run_kind": "check"}, record={})
+            self.run_it("m9", synthetic, record={})
 
     def test_the_pass_s_record(self):
         self.assertEqual(m9c.pass_record({"run_kind": "m9", "record": "../../etc"}), {})
@@ -345,6 +465,7 @@ class Resample(unittest.TestCase):
         for v in values:
             idx = draws.integers(0, 50, 50)
             self.assertEqual(v, (accumulate_as_written(rec_c, idx) - accumulate_as_written(rec_b, idx)) * 100)
+        # without the identity this way of computing is not §3's, and it makes no value
         self.assertEqual(m9c.bootstrap((aps[0] + 1e-9, aps[1]), cats_b, cats_c, REC_THRS, 50, resamples=3), (False, []))
         self.assertEqual((m9c.SEED, m9c.RESAMPLES), (20261202, 2000))
 
@@ -355,8 +476,8 @@ def write_pass(d, manifest, arms, rows_sha, rng, n_dets=8, kind="check", model=N
     """Synthetic detections of a pass's arms and rules under d, in the model's input coordinates."""
     for arm in arms:
         for rule in m9c.RULES:
-            header = {"run_kind": kind, "arm": arm, "manifest_rows_sha256": rows_sha, **({"model_sha256": model}
-                                                                                          if model else {})}
+            header = {"run_kind": kind, "arm": arm, "manifest_rows_sha256": rows_sha,
+                      "model_sha256": model or m9c.SYNTHETIC}
             dets, images = [], []
             for image_id, m in manifest.items():
                 w, h = int(m["w"]), int(m["h"])
@@ -502,6 +623,26 @@ class WithCOCOeval(unittest.TestCase):
         values = [l for l in (self.record / "m9_bootstrap_values.tsv").read_text(encoding="utf-8").splitlines()
                   if l[:1].isdigit()]
         self.assertEqual(len(values), 10)
+
+    def test_a_bootstrap_whose_shortcut_does_not_reproduce_coco_eval_is_a_defect(self):
+        # §3 defines the interval by the literal procedure; §5's "cannot be computed" is the tool failing
+        with mock.patch.object(m9c, "RESAMPLES", 3), mock.patch.object(m9c, "bootstrap", lambda *a, **k: (False, [])):
+            code, err = self.main("--bootstrap")
+        self.assertEqual(code, 2)
+        self.assertIn("defect: the shortcut does not reproduce COCOeval", err)
+        self.assertFalse((self.record / "m9_bootstrap.csv").exists())
+        self.assertFalse((self.record / "m9_bootstrap_values.tsv").exists())
+
+    def test_detections_without_a_model_sha256_line_are_refused(self):
+        for arm in ("b", "c", "r"):
+            for rule in m9c.RULES:
+                f = self.pass_dir / arm / rule / "detections.tsv"
+                f.write_text("".join(line for line in f.read_text(encoding="utf-8").splitlines(keepends=True)
+                                     if not line.startswith("# model_sha256:")), encoding="utf-8")
+        code, err = self.main()
+        self.assertEqual(code, 2)
+        self.assertIn("has no model_sha256 line", err)
+        self.assertFalse((self.record / "m9_eval.csv").exists())
 
     def test_a_model_s_detections_are_refused_in_a_check(self):
         import shutil

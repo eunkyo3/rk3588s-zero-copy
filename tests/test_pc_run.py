@@ -230,13 +230,53 @@ class Main(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertIn("run kind m9 comes after freeze-m9", err)  # no evaluation against labels before it (M9 §8)
             checks.assert_not_called()
-            with mock.patch.object(pr, "stage_fields", return_value={**fields, "freeze_m9_commit": "f9" * 20}):
+            frozen = mock.patch.object(pr, "stage_fields", return_value={**fields, "freeze_m9_commit": "f9" * 20})
+            with frozen, mock.patch.object(pr, "m9_code_problem", lambda: None):
                 code, err, checks = self.main(argv)
+            self.assertEqual((code, checks.call_count), (2, 1))
+            # after freeze-m9, the evaluation runs from the frozen code only (M9 §9)
+            with frozen, mock.patch.object(pr, "m9_code_problem", lambda: "HEAD's tools differ from freeze-m9's"):
+                code, err, checks = self.main(argv)
+            self.assertEqual(code, 2)
+            self.assertIn("not starting: HEAD's tools differ from freeze-m9's", err)
+            checks.assert_not_called()
+            # a check never asks: the frames and the tests come before the freeze
+            with mock.patch.object(pr, "m9_code_problem", side_effect=AssertionError("asked for a check")):
+                code, err, checks = self.main(["--kind", "check", "--name", "x", "--data", data, "--",
+                                               "tools/m9_prep.py"])
             self.assertEqual((code, checks.call_count), (2, 1))
             code, err, checks = self.main(["--kind", "m9", "--name", "x", "--data", data, "--allow-dirty", "--",
                                            "tools/m9_coco.py"])
             self.assertEqual(code, 2)
             self.assertIn("never a run of kind m9", err)
+
+    def test_the_frozen_code_of_a_run_of_kind_m9(self):
+        table = "## Registration\n\n| Stage | Commit | created_at |\n|---|---|---|\n"
+        row = f"| `freeze-m9` | `{'f9' * 20}` | 2026-12-05T00:00:00Z |\n"
+        calls = []
+
+        def git(code):
+            def run(cmd, timeout=120):
+                calls.append(cmd)
+                return code, ""
+            return run
+
+        with tempfile.TemporaryDirectory() as t:
+            env = Path(t) / pr.ss.ENV_MD
+            env.parent.mkdir(parents=True)
+            with mock.patch.object(pr, "REPO", Path(t)):
+                env.write_text(table, encoding="utf-8")
+                self.assertIn("no row for freeze-m9", pr.m9_code_problem())
+                env.write_text(table + row, encoding="utf-8")
+                with mock.patch.object(pr, "run", git(0)):
+                    self.assertIsNone(pr.m9_code_problem())
+                self.assertEqual(calls[-1][3:], ["diff", "--quiet", "f9" * 20, "HEAD", "--", "src", "tools", "tests",
+                                                 "CMakeLists.txt"])
+                with mock.patch.object(pr, "run", git(1)):
+                    self.assertIn("differ from freeze-m9's", pr.m9_code_problem())
+                # an amendment that changes the code after the freeze names its own Release
+                with mock.patch.object(pr.ss, "M9_CODE_TAG", "amend-A21"), mock.patch.object(pr, "run", git(0)):
+                    self.assertIn("no row for amend-A21", pr.m9_code_problem())
 
     def test_m9_s_evaluation_gets_the_large_memory(self):
         self.assertEqual(pr.large_memory_gb("tools/m9_coco.py"), 6)

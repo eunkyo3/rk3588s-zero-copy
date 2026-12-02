@@ -97,7 +97,7 @@ class Model(unittest.TestCase):
         self.assertTrue(value is None or len(value) == 64)
 
     def test_the_model_file(self):
-        with tempfile.TemporaryDirectory() as t:
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(ss, "M9_NO_MODEL", None):
             report_h(t, "")
             self.assertIn("is not fixed in src/core/report.h", ss.m9_model_problem(t))
             (Path(t) / "models").mkdir()
@@ -179,7 +179,8 @@ class Points(unittest.TestCase):
         self.assertEqual((ss.M9_CODE_PATHS, ss.M9_CODE_TAG, ss.M9_SUPERSEDED, ss.M9_CHECK_DURATION),
                          (("src", "tools", "tests", "CMakeLists.txt"), "freeze-m9", (), 10))
         self.assertEqual(ss.PREREG_M9_COMMIT, "8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d")
-        self.assertIs(ss.M9_NO_INJECTION, False)
+        self.assertEqual((ss.M9_MODELS, ss.M9_PASS_SUPERSEDED, ss.M9_PASS_STARTED, ss.M9_FIXED_FILE),
+                         (("yolov8n", "yolov8s"), (), "pass_started.csv", "tools/m9_fixed.py"))
 
     def test_the_session_predicates(self):
         args = types.SimpleNamespace
@@ -236,8 +237,92 @@ class PCapS(InTmp):
             ss.m9_p_cap_s((P_CAP_NAME, "100"), root)
 
     def test_before_the_amendment(self):
-        self.assertIsNone(ss.M9_P_CAP_S)  # the amendment of M9 §8 step 4 fixes it; no sweep starts before
-        self.assertEqual(ss.m9_p_cap_s(), (None, None))
+        with mock.patch.object(ss, "M9_P_CAP_S", None):  # the amendment of M9 §8 step 4 fixes it; no sweep before
+            self.assertEqual(ss.m9_p_cap_s(), (None, None))
+
+
+FIXED_NAMES = ("M9_P_CAP_S", "M9_NO_INJECTION", "M9_NO_MODEL", "M9_MANIFEST_SHA256", "M9_FRAME_HEAP",
+               "M9_FRAME_DESCRIPTOR", "M9_C_TWICE", "M9_DUMP_SHA256")
+FIXED = {"M9_MANIFEST_SHA256": "a" * 64, "M9_FRAME_HEAP": "system-uncached-dma32", "M9_FRAME_DESCRIPTOR": "a frame",
+         "M9_C_TWICE": False, "M9_DUMP_SHA256": {"yolov8n": "d" * 64, "yolov8s": "e" * 64}}
+
+
+class Fixed(unittest.TestCase):
+    """tools/m9_fixed.py: the values the amendment of M9 §8 step 4 fixes, and what a pass must show of them."""
+
+    def test_the_file_holds_only_the_amendment_s_values(self):
+        # tools/m9_checks.py leaves this one file out when it asks whether the board's records are of one build
+        # with the checkout. That is sound only while the file can hold no code: a docstring, and literals assigned
+        # to these names.
+        import ast
+
+        tree = ast.parse((Path(__file__).resolve().parent.parent / ss.M9_FIXED_FILE).read_text(encoding="utf-8"))
+        self.assertIsInstance(tree.body[0], ast.Expr)
+        self.assertIsInstance(tree.body[0].value, ast.Constant)  # the docstring
+        names = []
+        for node in tree.body[1:]:
+            self.assertIsInstance(node, ast.Assign, ast.dump(node)[:80])
+            self.assertEqual(len(node.targets), 1)
+            self.assertIsInstance(node.targets[0], ast.Name)
+            ast.literal_eval(node.value)  # raises unless the value is a literal
+            names.append(node.targets[0].id)
+        self.assertEqual(tuple(names), FIXED_NAMES)
+
+    def test_the_session_tool_gives_them_under_the_same_names(self):
+        import m9_fixed
+
+        for name in FIXED_NAMES:
+            self.assertEqual(getattr(ss, name), getattr(m9_fixed, name), name)
+        self.assertEqual(set(m9_fixed.M9_DUMP_SHA256), set(ss.M9_MODELS))
+
+    def test_the_values_have_their_forms(self):
+        # whatever the amendment has put there by now: each is unset, or of the form the tools read
+        self.assertIn(type(ss.M9_NO_INJECTION), (bool,))
+        self.assertIn(type(ss.M9_C_TWICE), (bool, type(None)))
+        self.assertTrue(ss.M9_NO_MODEL is None or (isinstance(ss.M9_NO_MODEL, str) and ss.M9_NO_MODEL.strip()))
+        for value in (ss.M9_MANIFEST_SHA256, *ss.M9_DUMP_SHA256.values()):
+            self.assertTrue(value is None or ss.re.fullmatch(r"[0-9a-f]{64}", value), value)
+        self.assertTrue(ss.M9_P_CAP_S is None or (len(ss.M9_P_CAP_S) == 2
+                                                  and ss.re.fullmatch(ss.SESSION_NAME + ss.P_CAP_S, ss.M9_P_CAP_S[0])))
+
+    def test_what_a_pass_must_show(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.multiple(ss, **FIXED):
+            report_h(t, V8S)
+            self.assertEqual(ss.m9_models_sha256(t), {"yolov8n": ss.YOLOV8N_SHA256, "yolov8s": V8S})
+            self.assertEqual(ss.m9_fixed_values("yolov8s", t),
+                             {"model_sha256": V8S, "manifest_sha256": "a" * 64, "frame_heap": "system-uncached-dma32",
+                              "frame_descriptor": "a frame", "c_twice": "no", "compare_dump_sha256": "e" * 64})
+            good = dict(ss.m9_fixed_values("yolov8n", t))
+            self.assertEqual(ss.m9_pass_identity(good, "yolov8n", t), ([], []))
+            self.assertEqual(good["model_sha256"], "04a76611a785802b08703192455994e07bbfe4531821ae7ed35faf78fe1ec1ee")
+            for field in good:
+                unset, wrong = ss.m9_pass_identity({**good, field: "x"}, "yolov8n", t)
+                self.assertEqual((unset, len(wrong)), ([], 1), field)
+                self.assertIn(f"its {field} is 'x'", wrong[0])
+            self.assertEqual(len(ss.m9_pass_identity({}, "yolov8n", t)[1]), 6)  # a header that shows none of them
+            self.assertTrue(ss.m9_pass_identity(good, "yolov8s", t)[1][0].startswith("its model_sha256 is "))
+            with mock.patch.object(ss, "M9_C_TWICE", True):
+                self.assertEqual(ss.m9_fixed_values("yolov8n", t)["c_twice"], "yes")
+            # before the amendment, or without a model: not fixed, which is not the same as wrong
+            with mock.patch.multiple(ss, M9_C_TWICE=None, M9_FRAME_HEAP=None):
+                self.assertEqual(ss.m9_pass_identity(good, "yolov8n", t), (["frame_heap", "c_twice"], []))
+            report_h(t, "")
+            self.assertEqual(ss.m9_pass_identity(good, "yolov8s", t)[0], ["model_sha256"])
+
+    def test_a_pass_s_record_name(self):
+        self.assertEqual(ss.m9_pass_model("20261207T010000Z_m9_pass_yolov8n"), "yolov8n")
+        self.assertEqual(ss.m9_pass_model("20261207T010000Z_m9_pass_yolov8s"), "yolov8s")
+        for name in ("m9_pass_yolov8n", "20261207T010000Z_m9_pass_yolov8m", "20261207T010000Z_m9_pass_yolov8n_2",
+                     "20261207T010000Z_m9_trial_yolov8n", ""):
+            self.assertIsNone(ss.m9_pass_model(name), name)
+
+    def test_no_model(self):
+        # §5: when the amendment says that there is no YOLOv8s model, nothing with it starts
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(ss, "M9_NO_MODEL", "the runtime refused it"):
+            report_h(t, V8S)
+            problem = ss.m9_model_problem(t)
+            self.assertIn("there is no YOLOv8s model (M9 §5; M9_NO_MODEL of tools/m9_fixed.py: the runtime refused it)",
+                          problem)
 
 
 def env(model_k=2, stagger=False, pipeline="cpu4-7", metrics="cpu0"):
@@ -503,6 +588,9 @@ class CheckCommand(InTmp):
 
 class Gates(InTmp):
     def test_the_order_s_gates(self):
+        unset = mock.patch.multiple(ss, M9_P_CAP_S=None, M9_NO_MODEL=None)  # whatever tools/m9_fixed.py holds by now
+        unset.start()
+        self.addCleanup(unset.stop)
         with mock.patch.object(ss, "registered_commit", lambda tag: "none"):
             self.assertIn("freeze-m9 comes before M9's runs", ss.m9_order_problem("m9_s"))
             self.assertIn("(M9 §8)", ss.m9_order_problem("m9_s"))
@@ -516,6 +604,8 @@ class Gates(InTmp):
         with ok, code, fixed, mock.patch.object(ss, "m9_model_problem", lambda: "no model"):
             self.assertEqual(ss.m9_order_problem("m9_s"), "no model")
         model = mock.patch.object(ss, "m9_model_problem", lambda: None)
+        with ok, code, mock.patch.object(ss, "M9_NO_MODEL", "the conversion failed"):  # §5: before all else
+            self.assertIn("there is no YOLOv8s model", ss.m9_order_problem("m9_s"))
         with ok, code, fixed, model:
             self.assertIsNone(ss.m9_order_problem("m9_s"))
             with mock.patch.object(ss, "progress", lambda name: "complete"):
@@ -578,6 +668,18 @@ class Main(InTmp):
         self.assertRegex(session_.call_args[0][0].out, r"^results/check/\d{8}T\d{6}Z_m9_check_arms$")
         self.assertEqual(session_.return_value.m9_model, V8S)
 
+    def test_nothing_with_the_model_starts_when_there_is_none(self):
+        err = io.StringIO()
+        with mock.patch.object(ss, "M9_NO_MODEL", "its outputs are not the nine"):
+            for argv in (["m9-check", "--part", "arms"], ["sweep", "m9_s", "--counts", "8"]):
+                code, session_, _ = self.main_with(argv, err)
+                self.assertEqual(code, 2, argv)
+                session_.assert_not_called()
+            self.assertIn("not starting: there is no YOLOv8s model (M9 §5", err.getvalue())
+            # the unchanged arms' default run uses YOLOv8n, and is made
+            code, session_, _ = self.main_with(["m9-check", "--part", "default"], err)
+            self.assertEqual(code, 0, err.getvalue())
+
     def test_a_sweep_waits_for_its_gates(self):
         err = io.StringIO()
         code, session_, _ = self.main_with(["sweep", "m9_s"], err, redo_pending=lambda: ["main"],
@@ -621,19 +723,99 @@ class Order(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.c = Case(Path(self.tmp.name), freeze=AFTER, extra_rows=M9_ROWS)
+        unset = mock.patch.multiple(ss, M9_NO_MODEL=None, M9_SUPERSEDED=(), M9_PASS_SUPERSEDED=())  # as before any
+        unset.start()                                                                              # amendment
+        self.addCleanup(unset.stop)
 
     def tearDown(self):
         self.tmp.cleanup()
 
+    M9 = {"prereg_m9_commit": "8c8a", "freeze_m9_commit": "f9f9"}
+
+    def session(self, name="20261206T030000Z_m9_s", start=LATER, end="2026-12-06T03:55:00Z"):
+        self.c.csv(f"m9/{name}/01_m9_s_B_8ch_r1/summary.csv", start, kind="m9", **self.M9)
+        self.c.csv(f"m9/{name}/result.csv", start, kind="m9", **self.M9)
+        self.c.write(f"m9/{name}/runs.tsv", f"seq\tname\tstart_utc\tend_utc\n1\t01_m9_s_B_8ch_r1\t{start}\t{end}\n")
+
+    def a_pass(self, model, start, seconds=1800, ended=True, started=True):
+        """A pass's record: with pass.csv (ended), or pass_started.csv alone, or neither (the run did not start)."""
+        stamp = start.replace("-", "").replace(":", "")
+        d = f"m9/{stamp}_m9_pass_{model}"
+        self.c.csv(f"{d}/outputs.csv", start, kind="m9", **self.M9)
+        if started:
+            self.c.csv(f"{d}/pass_started.csv", start, kind="m9", **self.M9)
+        if ended:
+            self.c.csv(f"{d}/pass.csv", start, kind="m9", **self.M9)
+            path = self.c.d / "results" / d / "pass.csv"
+            path.write_text(path.read_text(encoding="utf-8") + f"seconds,{seconds}\nvalid,1\n", encoding="utf-8")
+        return d
+
     def test_m9_s_runs_and_passes_after_freeze_m9(self):
-        m9 = {"prereg_m9_commit": "8c8a", "freeze_m9_commit": "f9f9"}
-        self.c.csv("m9/20261206T030000Z_m9_s/01_m9_s_B_8ch_r1/summary.csv", LATER, kind="m9", **m9)
-        self.c.csv("m9/20261206T030000Z_m9_s/result.csv", LATER, kind="m9", **m9)
-        self.c.csv("m9/20261206T040000Z_m9_pass_yolov8n/pass.csv", LATER, kind="m9", **m9)
-        self.c.write("m9/20261206T040000Z_m9_pass_yolov8n/dump.sha256", "0  x\n")  # takes its record's header
+        self.session()
+        d = self.a_pass("yolov8n", "2026-12-06T04:00:00Z")
+        self.c.write(f"{d}/dump.sha256", "0  x\n")  # takes its record's header
+        self.a_pass("yolov8s", "2026-12-06T05:00:00Z")
         code, out = self.c.run()
         self.assertEqual(code, 0, out)
-        self.assertIn("4 files, 0 problems", out)
+        self.assertIn("10 files, 0 problems", out)
+
+    def test_a_pass_before_m9_s_ended(self):
+        # §4: "Order overall: m9_s first"; the session's last run ends at 03:55
+        self.session()
+        self.a_pass("yolov8n", "2026-12-06T03:30:00Z")
+        code, out = self.c.run()
+        self.assertEqual(code, 1)
+        self.assertIn("a pass of m9_acc that starts 2026-12-06T03:30:00Z, not after the last record of the m9_s session "
+                      "20261206T030000Z_m9_s, 2026-12-06T03:55:00Z (M9 §4: m9_s first)", out)
+
+    def test_m9_s_continued_after_a_pass(self):
+        self.session()
+        self.a_pass("yolov8n", "2026-12-06T04:00:00Z")
+        self.session("20261206T060000Z_m9_s", "2026-12-06T06:00:00Z", "2026-12-06T06:30:00Z")
+        code, out = self.c.run()
+        self.assertEqual(code, 1)
+        self.assertIn("not after the last record of the m9_s session 20261206T060000Z_m9_s", out)
+
+    def test_the_yolov8s_pass_before_the_yolov8n_pass_ended(self):
+        self.session()
+        self.a_pass("yolov8n", "2026-12-06T04:00:00Z", seconds=3600)  # ends at 05:00
+        self.a_pass("yolov8s", "2026-12-06T04:30:00Z")
+        code, out = self.c.run()
+        self.assertEqual(code, 1)
+        self.assertIn("a YOLOv8s pass that starts 2026-12-06T04:30:00Z, not after the YOLOv8n pass "
+                      "20261206T040000Z_m9_pass_yolov8n had ended, 2026-12-06T05:00:00Z (M9 §4)", out)
+
+    def test_a_yolov8n_attempt_after_the_yolov8s_pass(self):
+        # an invalid YOLOv8n pass repeated after the YOLOv8s pass began
+        self.session()
+        self.a_pass("yolov8n", "2026-12-06T04:00:00Z", ended=False)  # ended abnormally: its end is not known
+        self.a_pass("yolov8s", "2026-12-06T05:00:00Z")
+        self.assertEqual(self.c.run()[0], 0)
+        self.a_pass("yolov8n", "2026-12-06T06:00:00Z")
+        code, out = self.c.run()
+        self.assertEqual(code, 1)
+        self.assertIn("not after the YOLOv8n pass 20261206T060000Z_m9_pass_yolov8n had ended", out)
+
+    def test_a_pass_and_no_session_of_m9_s(self):
+        self.a_pass("yolov8n", "2026-12-06T04:00:00Z")
+        code, out = self.c.run()
+        self.assertEqual(code, 1)
+        self.assertIn("a pass of m9_acc, and no session of m9_s is before it", out)
+        with mock.patch.object(ss, "M9_NO_MODEL", "the conversion failed"):  # §5: m9_s is then not run
+            self.assertEqual(self.c.run()[0], 0)
+
+    def test_a_run_that_did_not_start_is_no_pass(self):
+        self.a_pass("yolov8n", "2026-12-06T04:00:00Z", ended=False, started=False)
+        self.assertEqual(self.c.run()[0], 0)
+
+    def test_superseded_sessions_and_passes_are_left_out(self):
+        self.session()
+        early = self.a_pass("yolov8n", "2026-12-06T03:30:00Z")
+        with mock.patch.object(ss, "M9_PASS_SUPERSEDED", (Path(early).name,)):
+            self.assertEqual(self.c.run()[0], 0)
+        with mock.patch.object(ss, "M9_SUPERSEDED", ("20261206T030000Z_m9_s",)), \
+                mock.patch.object(ss, "M9_NO_MODEL", "x"):
+            self.assertEqual(self.c.run()[0], 0)
 
     def test_an_m9_run_before_freeze_m9(self):
         self.c.csv("m9/s/summary.csv", BETWEEN, kind="m9", prereg_m9_commit="8c8a", freeze_m9_commit="f9f9")

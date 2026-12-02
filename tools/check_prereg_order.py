@@ -31,6 +31,13 @@ reference times.
     freeze-m9 (prereg_m9_commit or freeze_m9_commit other than none) starts after it (prereg/M9.md §8 step 2,
     "Order check"): bench_main's and calib_npu's runs, the accuracy tool's passes and checks, and the records of
     M9's sessions and of the PC's tools;
+  - prereg/M9.md §4, "Order overall", in results/m9/: every accuracy pass (<UTC>_m9_pass_<model>, a record in which
+    a pass started: it has pass_started.csv or pass.csv) starts after the last record and the last run's end of
+    every session of m9_s (<UTC>_m9_s); every YOLOv8s pass starts after every YOLOv8n pass had ended (its pass.csv's
+    start and seconds; for one without pass.csv, its start); and a pass with no session of m9_s before it is a
+    problem unless the amendment says that there is no YOLOv8s model, so that m9_s is not run
+    (stream_session.M9_NO_MODEL). Sessions and passes that an amendment superseded (stream_session.M9_SUPERSEDED,
+    M9_PASS_SUPERSEDED) are left out: a rerun follows its amendment's own procedure;
   - every run whose header names an amendment with a Release amend-A<n> starts after that Release;
   - every commit a header gives for a stage (prereg_v1_commit, freeze_m1_commit, prereg_m2_commit,
     freeze_m2_commit, prereg_m4_commit, freeze_m4_commit, freeze_m3_commit, prereg_m6_commit,
@@ -56,10 +63,11 @@ Usage: python3 tools/check_prereg_order.py [--results DIR] [--env-md FILE] [--am
 Exit code 0 when every file passes, 1 when one does not, 2 for unreadable input.
 """
 import argparse
+import csv
 import json
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -85,6 +93,8 @@ NAMED = {"prereg-m2", "prereg-m4", "freeze-m4", "freeze-m3", "prereg-m6", "freez
          "prereg-m8", "freeze-m8", "prereg-m9", "freeze-m9"}
 M4_SESSION = re.compile(r"\d{8}T\d{6}Z_(m4_calib|m4_main|m4_aux)")  # M4 §8 step 5, after the passes
 M3_RECORD = re.compile(r"\d{8}T\d{6}Z_(m3_before|setup|m3_after)")  # M3 §3: before, the setup, after
+M9_SESSION = re.compile(r"\d{8}T\d{6}Z_m9_s")  # M9 §4: the sweep's sessions
+M9_PASS = re.compile(r"\d{8}T\d{6}Z_m9_pass_(yolov8n|yolov8s)")  # M9 §4: a pass's record
 TAG_ROW = re.compile(r"^\|\s*\[?`([^`]+)`\]?(?:\([^)]*\))?\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*$")
 
 
@@ -265,6 +275,7 @@ def check(results, refs, commits, names, released):
                                     f"not after amend-{amendment}")
     problems += m4_order_problems(results, commits.get("freeze-m4"), headers)
     problems += m3_order_problems(results, headers)
+    problems += m9_order_problems(results, headers)
     return len(files), sorted(set(problems))
 
 
@@ -309,6 +320,68 @@ def m3_order_problems(results, headers):
         if not earlier or not earlier[-1][1] or not earlier[-1][2] < start:
             problems.append(f"{m3 / name}: an m3_after session that starts {start:%Y-%m-%dT%H:%M:%SZ}, and the "
                             "latest setup record before it did not pass on a fresh board and end before it (M3 §3)")
+    return problems
+
+
+def m9_order_problems(results, headers, superseded=None, passes_superseded=None, no_model=None):
+    """M9 §4, "Order overall", in results/m9/ (the module's docstring): m9_s first, then m9_acc's YOLOv8n pass, then
+    its YOLOv8s pass. headers: {path: (start, ...)} of check(). superseded, passes_superseded, no_model: the names of
+    the superseded sessions and passes, and whether the amendment says that there is no YOLOv8s model;
+    tools/stream_session.py's unless a test gives others."""
+    m9 = results / "m9"
+    if not m9.is_dir():
+        return []
+    if None in (superseded, passes_superseded, no_model):
+        import stream_session as ss  # here: it imports tools/m4_order.py, as this module does
+
+        superseded = ss.M9_SUPERSEDED if superseded is None else superseded
+        passes_superseded = ss.M9_PASS_SUPERSEDED if passes_superseded is None else passes_superseded
+        no_model = (ss.M9_NO_MODEL is not None) if no_model is None else no_model
+    times = {}  # record directory -> the start of every header under it
+    for p, h in headers.items():
+        if m9 in p.parents:
+            times.setdefault(p.relative_to(m9).parts[0], []).append(h[0])
+    sessions = {}  # session -> the latest of its records' starts and its runs' ends
+    for name, starts in times.items():
+        if not M9_SESSION.fullmatch(name) or name in superseded:
+            continue
+        last = max(starts)
+        try:
+            with open(m9 / name / "runs.tsv", encoding="utf-8") as f:
+                for r in csv.DictReader(f, delimiter="\t"):
+                    if r.get("end_utc"):
+                        last = max(last, parse_time(r["end_utc"], str(m9 / name / "runs.tsv")))
+        except OSError:
+            pass
+        sessions[name] = last
+    passes = []  # (name, model, start, end)
+    for name in sorted(times):
+        m = M9_PASS.fullmatch(name)
+        d = m9 / name
+        if not m or name in passes_superseded or not ((d / "pass_started.csv").exists() or (d / "pass.csv").exists()):
+            continue  # not a pass's record, superseded, or of a run that did not start
+        start, end = min(times[name]), max(times[name])
+        kv = m4_order.key_values(d / "pass.csv") if (d / "pass.csv").exists() else None
+        try:
+            end = max(end, parse_time(kv[0]["start_time_utc"], str(d)) + timedelta(seconds=float(kv[1]["seconds"])))
+        except (TypeError, KeyError, ValueError, InputError):
+            pass
+        passes.append((name, m.group(1), start, end))
+    problems = []
+    for name, model, start, _ in passes:
+        for session, last in sorted(sessions.items()):
+            if start <= last:
+                problems.append(f"{m9 / name}: a pass of m9_acc that starts {start:%Y-%m-%dT%H:%M:%SZ}, not after the "
+                                f"last record of the m9_s session {session}, {last:%Y-%m-%dT%H:%M:%SZ} (M9 §4: m9_s "
+                                "first)")
+        if not sessions and not no_model:
+            problems.append(f"{m9 / name}: a pass of m9_acc, and no session of m9_s is before it (M9 §4: m9_s first; "
+                            "the amendment does not say that there is no YOLOv8s model)")
+        if model == "yolov8s":
+            for other, other_model, _, other_end in passes:
+                if other_model == "yolov8n" and start <= other_end:
+                    problems.append(f"{m9 / name}: a YOLOv8s pass that starts {start:%Y-%m-%dT%H:%M:%SZ}, not after the "
+                                    f"YOLOv8n pass {other} had ended, {other_end:%Y-%m-%dT%H:%M:%SZ} (M9 §4)")
     return problems
 
 

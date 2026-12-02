@@ -10,12 +10,18 @@ itself (r, w', h', the placement, step 4). For the first 50 images of the manife
   (a) the second implementation gives the frame's 3,110,400 bytes: those of the frame's PNG, with the manifest's
       nv12_sha256;
   (b) from (a)'s canvas, a per-pixel loop in Python integers evaluating §1 step 4's formulas gives every Y, Cb
-      and Cr byte of the frame;
+      and Cr byte of the frame. The loop takes the formulas as §1 writes them in decimals (65.481, 128.553, ...,
+      divided by 255, the block's mean of four, one rounding half up) and derives its integers from those decimals
+      itself; it does not use the constants in thousandths that the two implementations write out, so it would not
+      agree with a wrong translation of the decimals into them;
   (c) the frame converted back with B's own conversion (cv2.cvtColor with COLOR_YUV2RGB_NV12, no resize) is
       reported as its MAE and its maximum against the canvas, with no pass or fail; in the fill it must come back
       as 114 +- 1 in every element.
-It also checks the manifest itself: its columns, its 5,000 images by id ascending, and every row's r (as %.17g),
-w', h', left and top against this file's own geometry.
+It also checks the manifest itself: its columns, its 5,000 images by id ascending, every row's r (as %.17g), w', h',
+left and top against this file's own geometry, and its images against the annotations': the manifest's ids, file
+names and sizes are those of instances_val2017.json's images, all of them and no other (read from --coco's
+annotations/instances_val2017.json, or annotations_trainval2017.zip there; only the list of images is read, no
+label).
 No model and no label takes part.
 Writes <record>/m9_frames_check.csv (the counts, and passed 1 when (a), (b), the fill of (c) and the manifest
 hold) and m9_frames_check_images.tsv (per image). Exit 0 when passed, 1 when not, 2 for unusable input.
@@ -25,7 +31,10 @@ import csv
 import hashlib
 import io
 import json
+import math
 import sys
+import zipfile
+from fractions import Fraction
 from pathlib import Path
 
 W, H = 1920, 1080
@@ -34,6 +43,11 @@ N_BYTES = W * H + W * (H // 2)
 FIRST = 50  # §8 step 3: the first 50 images of the manifest
 EXPECTED_IMAGES = 5000
 COLUMNS = ["image_id", "file_name", "w", "h", "r", "w_scaled", "h_scaled", "left", "top", "nv12_sha256", "png_sha256"]
+ANNOTATIONS = "annotations/instances_val2017.json"  # in --coco, as a file or inside annotations_trainval2017.zip
+# §1 step 4, as it writes the formulas: Y = 16 + (65.481 R + 128.553 G + 24.966 B) / 255, and so on.
+Y_FORMULA = (16, Fraction("65.481"), Fraction("128.553"), Fraction("24.966"))
+CB_FORMULA = (128, Fraction("-37.797"), Fraction("-74.203"), Fraction("112"))
+CR_FORMULA = (128, Fraction("112"), Fraction("-93.786"), Fraction("-18.214"))
 HEADER_KEYS = ["start_time_utc", "run_kind", "prereg_v1_commit", "freeze_m1_commit", "prereg_m4_commit",
                "freeze_m4_commit", "prereg_m9_commit", "freeze_m9_commit", "amendment", "code_commit", "code_status",
                "eval_image", "eval_image_id"]
@@ -99,24 +113,41 @@ def second_frame(canvas):
     return frame.tobytes()
 
 
+def integer_form(coefficients, pixels):
+    """One of §1 step 4's formulas as integers, derived here from its decimals: (c0, (kr, kg, kb), d) such that its
+    value over `pixels` pixels (one for Y; a block's four for Cb and Cr, whose unrounded values are averaged) is
+    exactly (c0 + kr ΣR + kg ΣG + kb ΣB) / d. d is 255 times the number of pixels times the coefficients' common
+    denominator, which is found from the decimals and not written here."""
+    offset, *k = coefficients
+    scale = 1
+    for x in k:
+        scale = scale * x.denominator // math.gcd(scale, x.denominator)
+    d = 255 * pixels * scale
+    return offset * d, tuple(int(x * scale) for x in k), d
+
+
 def loop_frame(canvas):
-    """(b): every byte of the frame from the canvas, by a per-pixel loop in Python integers."""
+    """(b): every byte of the frame from the canvas, by a per-pixel loop in Python integers evaluating §1 step 4's
+    formulas as it writes them in decimals (integer_form), each value rounded once, half up: floor((2 n + d) / (2 d))
+    for the value n / d."""
     rows = canvas.tolist()
     out = bytearray(N_BYTES)
+    y0, (yr, yg, yb), yd = integer_form(Y_FORMULA, 1)
     k = 0
     for row in rows:
         for red, green, blue in row:
-            out[k] = (4080000 + 65481 * red + 128553 * green + 24966 * blue + 127500) // 255000
+            out[k] = (2 * (y0 + yr * red + yg * green + yb * blue) + yd) // (2 * yd)
             k += 1
+    b0, (br, bg, bb), bd = integer_form(CB_FORMULA, 4)
+    r0, (rr, rg, rb), rd = integer_form(CR_FORMULA, 4)
     for by in range(H // 2):
         top, bottom = rows[2 * by], rows[2 * by + 1]
         for bx in range(W // 2):
-            cb = cr = 0
-            for red, green, blue in (top[2 * bx], top[2 * bx + 1], bottom[2 * bx], bottom[2 * bx + 1]):
-                cb += -37797 * red - 74203 * green + 112000 * blue
-                cr += 112000 * red - 93786 * green - 18214 * blue
-            out[k] = (130560000 + cb + 510000) // 1020000
-            out[k + 1] = (130560000 + cr + 510000) // 1020000
+            red = green = blue = 0
+            for pr, pg, pb in (top[2 * bx], top[2 * bx + 1], bottom[2 * bx], bottom[2 * bx + 1]):
+                red, green, blue = red + pr, green + pg, blue + pb
+            out[k] = (2 * (b0 + br * red + bg * green + bb * blue) + bd) // (2 * bd)
+            out[k + 1] = (2 * (r0 + rr * red + rg * green + rb * blue) + rd) // (2 * rd)
             k += 2
     return bytes(out)
 
@@ -150,6 +181,40 @@ def read_manifest(path):
     if not rows or rows[0] != COLUMNS:
         raise Unusable(f"{path}: not the manifest's columns")
     return header, [dict(zip(COLUMNS, r)) for r in rows[1:]]
+
+
+def annotated_images(coco):
+    """{image id: (file name, width, height)} of instances_val2017.json's images, from --coco: the JSON file under
+    annotations/, or the one inside annotations_trainval2017.zip. Only the list of images is taken."""
+    coco = Path(coco)
+    try:
+        if (coco / ANNOTATIONS).is_file():
+            data = json.loads((coco / ANNOTATIONS).read_text(encoding="utf-8"))
+        else:
+            with zipfile.ZipFile(coco / "annotations_trainval2017.zip") as zf:
+                data = json.loads(zf.read(ANNOTATIONS).decode("utf-8"))
+        return {int(i["id"]): (i["file_name"], int(i["width"]), int(i["height"])) for i in data["images"]}
+    except (OSError, KeyError, ValueError, TypeError, zipfile.BadZipFile) as e:
+        raise Unusable(f"cannot read the annotations' images from {coco}: {e!r}") from None
+
+
+def annotation_problems(rows, annotated):
+    """What in the manifest is not the annotations': its images are instances_val2017.json's, each with its id, its
+    file name and its size, all of them and no other."""
+    mine = {}
+    for r in rows:
+        mine[int(r["image_id"])] = (r["file_name"], int(r["w"]), int(r["h"]))
+    problems = []
+    missing, extra = sorted(set(annotated) - set(mine)), sorted(set(mine) - set(annotated))
+    if missing:
+        problems.append(f"{len(missing)} images of the annotations are not in the manifest (first {missing[0]})")
+    if extra:
+        problems.append(f"{len(extra)} images of the manifest are not in the annotations (first {extra[0]})")
+    differing = sorted(i for i in set(mine) & set(annotated) if mine[i] != annotated[i])
+    if differing:
+        problems.append(f"{len(differing)} images whose file name or size is not the annotations' (first "
+                        f"{differing[0]}: {mine[differing[0]]} against {annotated[differing[0]]})")
+    return problems
 
 
 def manifest_problems(rows, expected=EXPECTED_IMAGES):
@@ -216,7 +281,7 @@ def main(argv):
         if pc.get("run_kind") != "check":
             raise Unusable(f"run kind {pc.get('run_kind')}: the check of the frames is a check (M9 §8 step 3)")
         manifest_header, rows = read_manifest(a.manifest)
-        problems = manifest_problems(rows)
+        problems = manifest_problems(rows) + annotation_problems(rows, annotated_images(a.coco))
         per_image = check(rows, a.frames, Path(a.coco) / "val2017")
     except (Unusable, OSError, KeyError, ValueError) as e:
         print(f"m9_prep_check: {e}", file=sys.stderr)

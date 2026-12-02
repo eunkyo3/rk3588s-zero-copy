@@ -9,7 +9,11 @@ Records, each the latest of its name (<UTC>_<name>) in results/check/ unless sai
   m9_check_default     tools/stream_session.py m9-check --part default. The default path: the run of C at 2 channels
                        has the threads, affinities and queues of M1's 32_main_C_2ch_r1.
   M8's tables          made here: tools/m8_report.py over M8's records gives docs/report/M8_tables.md byte for byte.
-                       With --run-tests the whole test suite is run too (python3 -m pytest tests -q).
+  the tests            "and the whole test suite passes": run here with --run-tests (python3 -m pytest tests -q);
+                       without it the item fails, since nothing then shows that the suite passes.
+  m9_image_tests       tools/m9_image_tests.py on the PC, in the evaluation image: the tests of the frame tools
+                       and of the evaluation that need OpenCV or pycocotools, which the suite skips elsewhere, run
+                       there with none of M9's skipped and no failure, from tools/ and tests/ equal to the checkout's.
   m9_model_rgb         the board's `m9_accuracy rgb` on the 21 images of tools/m9_model_check.py, with that tool's
                        m9_model_check.json in it. "The model": models/yolov8s.sha256 gives the file whose SHA-256
                        src/core/report.h fixes, from the ONNX file pinned at its first download; its nine outputs
@@ -23,26 +27,49 @@ Records, each the latest of its name (<UTC>_<name>) in results/check/ unless sai
   m9_inject            the board's `m9_accuracy inject`: "The injection" on 10 decoded frames, judged as §5 says.
   m9_trial_yolov8n, m9_trial_yolov8s
                        "The tool's trial": one run of the pass tool on the first 50 frames with each model and all
-                       three arms, valid; its dump.sha256 is what the passes' determinism check compares with.
+                       three arms, valid, with the guard's limit of 10; its dump.sha256 is what the passes'
+                       determinism check compares with.
+  m9_guard_yolov8n     the guard's exercise, added in stage 2 (§4's guard would otherwise first run inside a pass,
+                       C's MAE against B being far below 10): the trial's run with YOLOv8n and --guard-mae 0, valid:
+                       every image whose C tensor differs from B's shows the second prepare and, from the second
+                       image on, the comparison with the previous image's B tensor, and is listed; no read is stale.
+                       It shows that the guard's path runs on the board and what it records; it cannot show that a
+                       stale read would be caught, and it decides nothing about a pass.
+  m9_trial2_yolov8n, m9_trial2_yolov8s
+                       the trial repeated with --compare-dump <trial>/dump, added in stage 2: valid, the tool
+                       accepted the trial as its own, and it compared 50 images per arm. How many differ is reported
+                       with no pass or fail: it is §1's determinism count (M4 §2.5) before the freeze, and the first
+                       run of the comparison's own code on the board.
   p_cap_s              the latest results/calibration/<UTC>_p_cap_s with the protocol's settings (tools/m9_calib.sh):
                        P_cap,s, the median inferences per second of its valid --with-post runs, or that it is
                        missing; n_30 and the saturation labels from it.
   the dry run          made here from the session tool's schedule (stream_session.m9_dry_run) with that P_cap,s:
                        m9_s's runs are §4's, H1's point first, B->C, C->B, B->C in each block, each with the YOLOv8s
                        model and run kind m9.
-What M9 §5 answers is an outcome, reported and not a failure of the checks: no YOLOv8s model (its checks, its
-trial and P_cap,s are then not asked for), a 10 s run of an arm invalid twice, P_cap,s missing, an RGA3 that is
-not the same from run to run with the injection's fallback criterion met (the passes then run C twice per image). A
-defect is a failure: an unchanged arm changed, M8's tables not reproduced, the two implementations of the rule
-differing, the frames' checks failing, the injection failing for B, or for C with C equal to itself.
+What M9 §5 answers is an outcome, reported and not a failure of the checks: no YOLOv8s model, when the amendment
+says so and why (stream_session.M9_NO_MODEL: the conversion failed, the runtime refused the model, its ONNX file was
+not available, or its outputs are not the nine of YOLOv8n's export; its checks, its trials and P_cap,s are then not
+asked for), a 10 s run of an arm invalid twice, P_cap,s missing, an RGA3 that is not the same from run to run with
+the injection's fallback criterion met (the passes then run C twice per image). A defect is a failure: an unchanged
+arm changed, M8's tables not reproduced, a test failing, the two implementations of the rule differing, the frames'
+checks failing, the injection failing for B, or for C with C equal to itself. A model whose SHA-256 is not fixed
+while M9_NO_MODEL says nothing is a failure too: the conversion comes first.
+The values the amendment of §8 step 4 fixes (tools/m9_fixed.py) are compared with the records once they are set:
+P_cap,s and its session, the manifest's SHA-256, the heap and the descriptor of the injected frame, whether C runs
+twice, and each trial's dump. "fixed_values_unset" lists those not set yet, and "ready_for_the_freeze" is 1 when
+every check passed and none is unset.
 No detection from an M9 frame is evaluated against labels before freeze-m9: a results/check record with an
 m9_eval.csv or m9_bootstrap.csv of a model's detections is a failure, and every run of the accuracy tool with a model
 is listed.
 Every record must name prereg-m9 (prereg_m9_commit, prereg-m9's commit) and be of its run kind (check; calibration for
-P_cap,s). The board's records must come from one build: the same commit in each, a full commit and not "-dirty",
-whose code (src, tools, tests, CMakeLists.txt) equals the checkout's that this tool runs in; P_cap,s is measured with
-it, last. The PC's records name their own commits, whose frame tools must equal the checkout's. The order of §8 step
-3 is checked on the records' start times.
+P_cap,s). The board's records must come from one build, which means: each names the same commit, a full commit and
+not "-dirty", and at that commit src/, tools/, tests/ and CMakeLists.txt equal those of the checkout this tool runs
+in, as its files are now, with no untracked file among them, one file apart: tools/m9_fixed.py, which holds only
+the amendment's values (tests/test_m9.py checks that it holds nothing else). So the C++ objects, the session tool and
+every other tool are those of the records, and the judge can be run again, as it must be, after the amendment has
+put its values in that file. P_cap,s is measured with that build, last. The PC's records name their own commits,
+whose frame tools must equal the checkout's (for the tests in the evaluation image: all of tools/ and tests/, that
+one file apart). The order of §8 step 3 is checked on the records' start times.
 It runs where tools/m8_checks.py runs (numpy for the default path's comparison).
 
 Usage, from the repository: python3 tools/m9_checks.py [--results DIR] [--out FILE] [--run-tests]
@@ -83,7 +110,11 @@ INJECT_FRAMES = 10
 P_CAP_RUNS = 3
 SCHEDULE = (("B", 1), ("C", 1), ("C", 2), ("B", 2), ("B", 3), ("C", 3))  # M9 §4: B->C, C->B, B->C, as M9.md writes it
 PC_TOOLS = ("tools/m9_prep.py", "tools/m9_prep_check.py", "tools/m4_prep.py")  # what the frames' PC records ran
-TRIALS = ("yolov8n", "yolov8s")
+PC_TEST_PATHS = ("tools", "tests")  # what the tests in the evaluation image ran
+TRIALS = ss.M9_MODELS
+GUARD_MAE = "10"  # §4: the guard's limit, as the accuracy tool's header writes it (%.17g)
+IMAGE_TEST_MODULES = ("test_m9_prep", "test_m9_coco", "test_m4_prep", "test_m4_coco")  # tools/m9_image_tests.py
+IMAGE_TEST_NO_SKIP = ("test_m9_prep", "test_m9_coco")
 
 
 class Missing(Exception):
@@ -283,6 +314,8 @@ def trial_problems(d, model, model_sha, manifest_sha, c_twice, rows):
                         f"{values.get('images')}): {values.get('reason')}")
     if manifest_sha and head.get("manifest_sha256") != manifest_sha:
         problems.append("the trial's manifest is not the frames' record's")
+    if head.get("guard_mae") != GUARD_MAE:
+        problems.append(f"the trial's guard limit is {head.get('guard_mae')!r}, not §4's {GUARD_MAE}")
     want_arms = "b c r c2" if c_twice else "b c r"
     if head.get("arms") != want_arms:
         problems.append(f"the trial's arms are {head.get('arms')!r}, not {want_arms!r}")
@@ -296,6 +329,144 @@ def trial_problems(d, model, model_sha, manifest_sha, c_twice, rows):
              (f"trial_{model}_frame_descriptor", head.get("frame_descriptor", "")),
              (f"trial_{model}_images_above_guard", values.get("images_above_guard_list", ""))]
     return problems, head
+
+
+def tensor_rows(path):
+    """The rows of a pass's tensors.tsv as dicts."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return list(csv.DictReader((line for line in f if not line.startswith("# ")), delimiter="\t"))
+    except OSError as e:
+        raise Missing(f"cannot read {path}: {e!r}") from None
+
+
+def guard_problems(d, manifest_sha, c_twice, rows):
+    """Why a record is not the guard's exercise (the module's docstring): the trial's run with YOLOv8n and
+    --guard-mae 0. tensors.tsv has, per image, C's MAE against B (mae_c), what the guard did (guard: none, or listed),
+    the MAE of C's second prepare (mae_c_again) and that of C's first tensor against the previous image's B tensor
+    (mae_c_prev_b), and the same for C's second run when the pass ran C twice (§5 (iii)). A stale read would have
+    made the pass invalid (§4)."""
+    head, values = keyed_csv(d / "pass.csv")
+    problems = named(head, f"{d.name}'s pass.csv")
+    if head.get("model") != "yolov8n" or head.get("model_sha256") != ss.YOLOV8N_SHA256:
+        problems.append(f"the exercise's model is {head.get('model')} {head.get('model_sha256')}, not YOLOv8n")
+    if head.get("guard_mae") != "0":
+        problems.append(f"the exercise's guard limit is {head.get('guard_mae')!r}, not 0 (--guard-mae 0)")
+    if values.get("valid") != "1" or values.get("images") != str(FIRST) or head.get("images_planned") != str(FIRST):
+        problems.append(f"not a valid pass over the first {FIRST} frames (valid {values.get('valid')}, images "
+                        f"{values.get('images')}): {values.get('reason')}")
+    if manifest_sha and head.get("manifest_sha256") != manifest_sha:
+        problems.append("the exercise's manifest is not the frames' record's")
+    if head.get("c_twice") != ("yes" if c_twice else "no"):
+        problems.append(f"the exercise ran with c_twice {head.get('c_twice')!r}, and the passes' is "
+                        f"{'yes' if c_twice else 'no'}")
+    table = tensor_rows(d / "tensors.tsv")
+    if len(table) != FIRST:
+        problems.append(f"tensors.tsv has {len(table)} rows, not {FIRST}")
+    lanes = [("c", "mae_c", "guard", "mae_c_again", "mae_c_prev_b")]
+    if c_twice:
+        lanes.append(("c2", "mae_c2", "guard_c2", "mae_c2_again", "mae_c2_prev_b"))
+    for lane, mae, guard, again, previous in lanes:
+        through = 0
+        for i, r in enumerate(table):
+            image = r.get("image_id", f"row {i}")
+            try:
+                differs = float(r[mae]) > 0
+                if differs:
+                    float(r[again])  # the second prepare's MAE is there, as a number
+                    if i > 0:
+                        float(r[previous])
+            except (KeyError, TypeError, ValueError):
+                problems.append(f"image {image}, {lane}: C's tensor differs from B's, and the row lacks the second "
+                                "prepare's MAE" + (" or the previous image's" if i > 0 else ""))
+                continue
+            if not differs:
+                if r.get(guard) != "none":
+                    problems.append(f"image {image}, {lane}: the tensors are equal, and the guard says {r.get(guard)!r}")
+                continue
+            through += 1
+            if r.get(guard) != "listed":
+                problems.append(f"image {image}, {lane}: C's tensor differs from B's, and the guard says "
+                                f"{r.get(guard)!r}, not listed")
+            if i == 0 and r.get(previous):
+                problems.append(f"image {image}, {lane}: the first image has a comparison with a previous one")
+        rows.append((f"guard_exercise_images_through_the_guard_{lane}", f"{through} of {len(table)}"))
+        if not through:
+            problems.append(f"{lane}: no image's tensor differs from B's, so nothing went through the guard")
+        if values.get(f"images_above_guard_{lane}") != str(through):
+            problems.append(f"{lane}: pass.csv lists {values.get(f'images_above_guard_{lane}')} images, and tensors.tsv "
+                            f"has {through} that went through the guard")
+    return problems, head
+
+
+def trial2_problems(d, model, trial, trial_values, arms, rows):
+    """Why a record is not the trial repeated with --compare-dump <trial>/dump (the module's docstring). trial: the
+    trial's record directory; trial_values: its pass.csv's rows; arms: the trial's arms."""
+    head, values = keyed_csv(d / "pass.csv")
+    problems = named(head, f"{d.name}'s pass.csv")
+    if values.get("valid") != "1" or values.get("images") != str(FIRST) or head.get("images_planned") != str(FIRST):
+        problems.append(f"not a valid pass over the first {FIRST} frames (valid {values.get('valid')}, images "
+                        f"{values.get('images')}): {values.get('reason')}")
+    compared = values.get("dump_compared_with", "none")
+    if compared == "none" or Path(compared.replace("\\", "/")).parent.name != trial.name:
+        problems.append(f"the dump compared with is {compared!r}, not {trial.name}'s")
+    if head.get("compare_dump_sha256") != trial_values.get("sha256_dump_sha256") \
+            or not trial_values.get("sha256_dump_sha256"):
+        problems.append("the header's compare_dump_sha256 is not the SHA-256 of the trial's dump.sha256")
+    if head.get("guard_mae") != GUARD_MAE:
+        problems.append(f"its guard limit is {head.get('guard_mae')!r}, not §4's {GUARD_MAE}")
+    for arm in arms:
+        if values.get(f"dump_images_compared_{arm}") != str(FIRST):
+            problems.append(f"arm {arm}: {values.get(f'dump_images_compared_{arm}')} images compared, not {FIRST}")
+    rows.append((f"trial2_{model}_dump_images_differing",
+                 ", ".join(f"{arm} {values.get(f'dump_images_differing_{arm}')}" for arm in arms)
+                 + f" of {FIRST} (no pass or fail: §1's determinism count before the freeze)"))
+    return problems, head
+
+
+def image_tests_problems(d, rows):
+    """Why a record is not tools/m9_image_tests.py's with every test passed and none of M9's skipped."""
+    head, values = keyed_csv(d / "m9_image_tests.csv")
+    problems = named(head, f"{d.name}'s m9_image_tests.csv")
+    for module in IMAGE_TEST_MODULES:
+        run, failed = values.get(f"tests_{module}", "0"), (values.get(f"failures_{module}"), values.get(f"errors_{module}"))
+        skipped = values.get(f"skipped_{module}")
+        if not run.isdigit() or int(run) == 0 or failed != ("0", "0"):
+            problems.append(f"{module}: {run} tests, {failed[0]} failures, {failed[1]} errors")
+        if module in IMAGE_TEST_NO_SKIP and skipped != "0":
+            problems.append(f"{module}: {skipped} tests skipped in the evaluation image "
+                            f"({values.get(f'skipped_names_{module}')})")
+    if values.get("passed") != "1":
+        problems.append(f"the record does not say passed,1: {values.get('problems')}")
+    exit_text = (d / "exit.txt").read_text(encoding="utf-8") if (d / "exit.txt").exists() else ""
+    if ss.keyed(exit_text).get("exit_code") != "0":
+        problems.append(f"the tool's exit code is {ss.keyed(exit_text).get('exit_code')!r}, not 0 (exit.txt)")
+    rows.append(("tests_in_the_evaluation_image_result",
+                 "; ".join(f"{m}: {values.get(f'tests_{m}')} run, {values.get(f'skipped_{m}')} skipped"
+                           for m in IMAGE_TEST_MODULES)))
+    return problems, head
+
+
+def fixed_values(found, model_checks):
+    """The amendment's values (tools/m9_fixed.py, through stream_session) against the checks' records: (why a value
+    that is set is not the records', the names of those not set yet). found: {"manifest", "heap", "descriptor",
+    "c_twice", "dump": {model: SHA-256}} as the records give them. P_cap,s's constant is compared where its session
+    is judged; here only whether it is set. With no YOLOv8s model, its values are not asked for."""
+    problems, unset = [], []
+    pairs = [("M9_MANIFEST_SHA256", ss.M9_MANIFEST_SHA256, found["manifest"]),
+             ("M9_FRAME_HEAP", ss.M9_FRAME_HEAP, found["heap"]),
+             ("M9_FRAME_DESCRIPTOR", ss.M9_FRAME_DESCRIPTOR, found["descriptor"]),
+             ("M9_C_TWICE", ss.M9_C_TWICE, found["c_twice"])]
+    pairs += [(f"M9_DUMP_SHA256[{m!r}]", ss.M9_DUMP_SHA256.get(m), found["dump"].get(m)) for m in TRIALS
+              if m == "yolov8n" or model_checks]
+    for name, fixed, record in pairs:
+        if fixed is None:
+            unset.append(name)
+        elif fixed != record:
+            problems.append(f"{name} is {fixed!r}, and the checks' records give {record!r}")
+    if model_checks and ss.M9_P_CAP_S is None:
+        unset.append("M9_P_CAP_S")
+    return problems, unset
 
 
 def p_cap_problems(session, rows):
@@ -360,12 +531,13 @@ def dry_run_problems(value, rows):
 
 
 def evaluations(check_dir):
-    """The results/check records that hold an evaluation of a model's detections against labels (m9_eval.csv or
-    m9_bootstrap.csv whose header names a model's SHA-256): none may exist before freeze-m9 (M9 §8 step 3)."""
+    """The results/check records that hold an evaluation against labels of detections that are not synthetic
+    (m9_eval.csv or m9_bootstrap.csv whose header's model_sha256 is not the word none, which is what tools/m9_coco.py
+    writes for synthetic detections and for nothing else): none may exist before freeze-m9 (M9 §8 step 3)."""
     out = []
     for name in ("m9_eval.csv", "m9_bootstrap.csv"):
         for f in sorted(Path(check_dir).glob(f"*/{name}")):
-            if ss.read_header(f).get("model_sha256"):
+            if ss.read_header(f).get("model_sha256") != "none":
                 out.append(f"{f.parent.name}/{name}")
     return out
 
@@ -380,8 +552,11 @@ def tool_runs(check_dir):
     return out
 
 
-def check(results, repo=REPO, m1_default=None, same_code=None, same_pc_tools=None, tests=None):
-    """([(key, value)], passed) over the records under results (check/, calibration/, comparison/)."""
+def check(results, repo=REPO, m1_default=None, same_code=None, same_pc_tools=None, tests=None, same_pc_tests=None):
+    """([(key, value)], passed) over the records under results (check/, calibration/, comparison/). same_code,
+    same_pc_tools, same_pc_tests: whether a commit's code equals the checkout's (code_same, pc_tools_same,
+    pc_tests_same unless a test gives others); tests: run_tests, or None when the suite is not run here, which
+    fails."""
     results = Path(results)
     check_dir, calibration = results / "check", results / "calibration"
     rows, failed, commits, outcomes, starts = [], [], {}, [], {}
@@ -400,12 +575,12 @@ def check(results, repo=REPO, m1_default=None, same_code=None, same_pc_tools=Non
 
     fixed = ss.m9_model_sha256(repo)
     model_file = Path(repo) / ss.M9_MODEL
-    rows.append(("yolov8s_sha256_fixed", fixed or "none"))
-    no_model = fixed is None
+    rows += [("yolov8s_sha256_fixed", fixed or "none"), ("M9_NO_MODEL", repr(ss.M9_NO_MODEL))]
+    no_model = ss.M9_NO_MODEL is not None  # §5: the amendment says that there is none, and why
+    model_checks = not no_model and fixed is not None  # the model's checks, its trials and P_cap,s are asked for
     if no_model:
-        outcomes.append("no YOLOv8s model: its SHA-256 is not fixed in src/core/report.h; m9_s and the YOLOv8s pass "
-                        "are not run (M9 §5, if the conversion failed, the runtime refused the model or its ONNX "
-                        "file was not available)")
+        outcomes.append(f"no YOLOv8s model (M9 §5; M9_NO_MODEL: {ss.M9_NO_MODEL}): m9_s and the YOLOv8s pass are not "
+                        "run, and M9-H1's verdicts and M9-H2's secondary ones are indeterminate (no model)")
 
     # ---- unchanged arms ----
     d = need("m9_unchanged")
@@ -453,16 +628,31 @@ def check(results, repo=REPO, m1_default=None, same_code=None, same_pc_tools=Non
 
     # ---- M8's tables, and the tests ----
     judge("m8_tables", m8_tables_problems(repo))
-    if tests is None:
-        rows.append(("tests", "not run here: python3 -m pytest tests -q, or --run-tests"))
+    if tests is None:  # §8 step 3: "and the whole test suite passes"; unshown, it is not a pass
+        judge("tests", ["the whole test suite was not run here (--run-tests): nothing shows that it passes"])
     else:
         ok, line = tests()
         rows.append(("tests_result", line))
         judge("tests", [] if ok else ["the test suite does not pass"])
+    d = need("m9_image_tests")
+    problems, tests_head = image_tests_problems(d, rows)
+    rows.append(("pc_code_commit_m9_image_tests", tests_head.get("code_commit", "")))
+    if not (same_pc_tests or pc_tests_same)(tests_head.get("code_commit", "")):
+        problems.append(f"the tests ran from tools/ and tests/ ({tests_head.get('code_commit')}) that differ from the "
+                        "checkout's")
+    judge("tests_in_the_evaluation_image", problems)
 
     # ---- the model ----
     if no_model:
-        rows.append(("model", "not asked for: no YOLOv8s model"))
+        rows.append(("model", "not asked for: no YOLOv8s model (M9 §5)"))
+        d = m6_checks.latest(check_dir, "m9_model_rgb")  # what a check of the model showed, if one was made
+        if d is not None and (d / "outputs.csv").exists():
+            rows += [("record_m9_model_rgb", d.name),
+                     ("yolov8s_output_dims", " ".join(o["dims"] for o in ss.read_csv(d / "outputs.csv")[1]))]
+    elif fixed is None:
+        judge("model", [f"the YOLOv8s model's SHA-256 is not fixed in src/core/report.h, and M9_NO_MODEL "
+                        f"({ss.M9_FIXED_FILE}) does not say that there is no model: the conversion of §8 step 2 comes "
+                        "first, or the amendment's value with the reason (M9 §5)"])
     else:
         problems = model_file_problems(repo, fixed)
         if model_file.exists() and ss.file_sha256(model_file) != fixed:
@@ -559,19 +749,42 @@ def check(results, repo=REPO, m1_default=None, same_code=None, same_pc_tools=Non
              ("c_runs_twice_per_image", "yes" if c_twice else "no")]
     judge("injection", problems)
     starts["m9_inject"] = header_start(inject_head)
+    dumps = {}
+
+    def same_frame(head, what):
+        if head.get("frame_heap") != inject_head.get("frame_heap") \
+                or head.get("frame_descriptor") != inject_head.get("frame_descriptor"):
+            return [f"{what}'s heap or descriptor is not the injection check's"]
+        return []
+
     for model in TRIALS:
-        if model == "yolov8s" and no_model:
-            rows.append(("trial_yolov8s", "not asked for: no YOLOv8s model (M9 §5)"))
+        if model == "yolov8s" and not model_checks:
+            rows += [("trial_yolov8s", "not asked for: no YOLOv8s model (M9 §5)"),
+                     ("trial2_yolov8s", "not asked for: no YOLOv8s model (M9 §5)")]
             continue
         d = need(f"m9_trial_{model}")
         problems, head = trial_problems(d, model, ss.YOLOV8N_SHA256 if model == "yolov8n" else fixed, manifest_sha,
                                         c_twice, rows)
         commits[f"m9_trial_{model}"] = head.get("code_commit", "")
-        if head.get("frame_heap") != inject_head.get("frame_heap") \
-                or head.get("frame_descriptor") != inject_head.get("frame_descriptor"):
-            problems.append("the trial's heap or descriptor is not the injection check's")
-        judge(f"trial_{model}", problems)
+        judge(f"trial_{model}", problems + same_frame(head, "the trial"))
         starts[f"m9_trial_{model}"] = header_start(head)
+        trial_values = keyed_csv(d / "pass.csv")[1]
+        dumps[model] = trial_values.get("sha256_dump_sha256", "")
+        again = need(f"m9_trial2_{model}")
+        problems, head2 = trial2_problems(again, model, d, trial_values, (head.get("arms") or "").split(), rows)
+        commits[f"m9_trial2_{model}"] = head2.get("code_commit", "")
+        for key in ("model_sha256", "manifest_sha256", "arms", "c_twice"):
+            if head2.get(key) != head.get(key):
+                problems.append(f"its {key} is not the trial's")
+        if header_start(head2) is not None and header_start(head) is not None and header_start(head2) <= header_start(head):
+            problems.append("it does not start after the trial")
+        judge(f"trial2_{model}", problems + same_frame(head2, "the second trial"))
+        starts[f"m9_trial2_{model}"] = header_start(head2)
+    d = need("m9_guard_yolov8n")
+    problems, head = guard_problems(d, manifest_sha, c_twice, rows)
+    commits["m9_guard_yolov8n"] = head.get("code_commit", "")
+    judge("guard_exercise", problems + same_frame(head, "the exercise"))
+    starts["m9_guard_yolov8n"] = header_start(head)
     before = evaluations(check_dir)
     judge("no_evaluation_before_the_freeze", [f"evaluated against labels before freeze-m9: {', '.join(before)}"]
           if before else [])
@@ -583,7 +796,7 @@ def check(results, repo=REPO, m1_default=None, same_code=None, same_pc_tools=Non
 
     # ---- P_cap,s, last, and the dry run ----
     value = "missing"
-    if no_model:
+    if not model_checks:
         rows.append(("p_cap_s", "not asked for: no YOLOv8s model; P_cap,s is missing (M9 §5)"))
     else:
         sessions = sorted(s for s in calibration.glob(f"*_{ss.P_CAP_S}")
@@ -619,16 +832,51 @@ def check(results, repo=REPO, m1_default=None, same_code=None, same_pc_tools=Non
     # ---- the order of M9 §8 step 3, and one build ----
     rows += [(f"start_{n}", f"{t:%Y-%m-%dT%H:%M:%SZ}" if t else "none") for n, t in starts.items()]
     groups = [("m9_unchanged", "m9_check_default"), ("m9_model_rgb",), ("m9_check_arms",),
-              ("m9_frames", "m9_frames_check", "m9_decode"), ("m9_inject", "m9_trial_yolov8n", "m9_trial_yolov8s"),
+              ("m9_frames", "m9_frames_check", "m9_decode"),
+              ("m9_inject", "m9_trial_yolov8n", "m9_trial_yolov8s", "m9_guard_yolov8n", "m9_trial2_yolov8n",
+               "m9_trial2_yolov8s"),
               ("p_cap_s",)]
     spans = [(g, [starts[n] for n in g if starts.get(n) is not None]) for g in groups]
     spans = [(g, min(t), max(t)) for g, t in spans if t]
     judge("order", [f"{' and '.join(b)} do not start after {' and '.join(a)}" for (a, _, last), (b, first, _)
                     in zip(spans, spans[1:]) if first <= last])
-    judge("one_build", m6_checks.commit_problems(commits, same_code))
-    rows.append(("outcomes", " | ".join(outcomes) or "none"))
-    rows.append(("passed", "0" if failed else "1"))
+    judge("one_build", m6_checks.commit_problems(commits, same_code or code_same))
+    rows.append(("one_build_compares", f"the records' commit against this checkout's files in "
+                                       f"{', '.join(ss.M9_CODE_PATHS)}, {ss.M9_FIXED_FILE} apart"))
+
+    # ---- the amendment's values against the records ----
+    problems, unset = fixed_values({"manifest": manifest_sha, "heap": inject_head.get("frame_heap"),
+                                    "descriptor": inject_head.get("frame_descriptor"), "c_twice": c_twice,
+                                    "dump": dumps}, model_checks)
+    judge("fixed_values", problems)
+    rows += [("fixed_values_unset", " ".join(unset) or "none"), ("outcomes", " | ".join(outcomes) or "none"),
+             ("passed", "0" if failed else "1"), ("ready_for_the_freeze", "0" if failed or unset else "1")]
     return rows, not failed
+
+
+def git_same(commit, paths):
+    """Whether the files under paths at a commit equal the checkout's as they are now (the working tree), with no
+    untracked file among them, tools/m9_fixed.py apart (the module's docstring)."""
+    if not re.fullmatch(r"[0-9a-f]{40}", commit or ""):
+        return False
+    git = ["git", "-c", f"safe.directory={Path.cwd()}"]
+    r = subprocess.run([*git, "diff", "--quiet", commit, "--", *paths, f":(exclude){ss.M9_FIXED_FILE}"],
+                       capture_output=True)
+    if r.returncode != 0:
+        return False
+    u = subprocess.run([*git, "status", "--porcelain", "--untracked-files=all", "--", *paths], capture_output=True,
+                       text=True)
+    return u.returncode == 0 and not any(line.startswith("??") for line in u.stdout.splitlines())
+
+
+def code_same(commit):
+    """One build (the module's docstring): whether the registered code at the records' commit is the checkout's."""
+    return git_same(commit, ss.M9_CODE_PATHS)
+
+
+def pc_tests_same(commit):
+    """Whether tools/ and tests/ at the commit of the tests' record in the evaluation image are the checkout's."""
+    return git_same(commit, PC_TEST_PATHS)
 
 
 def pc_tools_same(commit):
@@ -651,7 +899,8 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--results", default="results")
     ap.add_argument("--out")
-    ap.add_argument("--run-tests", action="store_true", help="also run the whole test suite (python3 -m pytest tests -q)")
+    ap.add_argument("--run-tests", action="store_true",
+                    help="run the whole test suite (python3 -m pytest tests -q): without it the tests' item fails")
     args = ap.parse_args(argv)
     try:
         rows, passed = check(args.results, tests=run_tests if args.run_tests else None)
