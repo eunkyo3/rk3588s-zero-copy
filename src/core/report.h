@@ -41,7 +41,7 @@ constexpr const char* kYolov10nSha256 = "6a6442e1addbd1f08dbdb0772aeea1a992233b4
 // it. It is empty until then, and while it is empty nothing of run kind m9 is accepted with YOLOv8s: bench_main
 // refuses every m9 run, and the accuracy tool every m9 pass that is not YOLOv8n's (core/run_rules.h).
 // tools/stream_session.py and tools/m9_calib.sh read this line.
-constexpr const char* kYolov8sSha256 = "";
+constexpr const char* kYolov8sSha256 = "68bbf534f68d9bb93077825f30fd3917c74b77e9eb003c464383b3116be32cf1";
 // The compiled objects of the pipeline's post-processings, relative to the repository: M1's and arm
 // Cp's (M2 §4), then yolov10_post and the shared choice (M4 §8). The check tools, bench_main and
 // calib_npu link the same ones from libcore.
