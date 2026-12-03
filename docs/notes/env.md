@@ -34,6 +34,8 @@ Baseline of the board and toolchain, taken in M1-0. It is informative: the value
 | [`amend-A19`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/amend-A19) | `0306f052a51ee313368a5064327d09e43c53c1af` | 2026-12-01T00:04:50Z |
 | [`freeze-m8`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/freeze-m8) | `0306f052a51ee313368a5064327d09e43c53c1af` | 2026-12-01T00:04:50Z |
 | [`prereg-m9`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/prereg-m9) | `8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d` | 2026-12-02T05:48:40Z |
+| [`amend-A20`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/amend-A20) | `31f66f881dfa0571d3104efd2dd4eceaba018ffb` | 2026-12-03T08:55:45Z |
+| [`freeze-m9`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/freeze-m9) | `31f66f881dfa0571d3104efd2dd4eceaba018ffb` | 2026-12-03T08:55:45Z |
 
 `created_at` is the reference time (PROTOCOL §1). The tagged commit is the merge of PR #1, whose committer date (2026-10-30T01:58:11Z) is not used. `amend-A8` is the Release of an amendment made before `freeze-m1`, so that the check it registers has a reference time ([A8](../../prereg/AMENDMENTS.md)). Its tagged commit is the merge of PR #12. GitHub gives that commit's time as the Release's `created_at`; the Release was published at 2026-11-03T01:40:12Z. The check started at 02:19:49Z, after both.
 
@@ -68,6 +70,8 @@ Baseline of the board and toolchain, taken in M1-0. It is informative: the value
 `amend-A19` and `freeze-m8` both tag the merge of PR #120, which adds A19, M8's options and its tools: stage 2 of M8's registration (M8 §8 step 4). Here too GitHub gives the commit's time as `created_at`; the Releases were published at 2026-12-01T00:09:40Z and 00:09:44Z. Every run of M8's sweeps starts after both, which `tools/check_prereg_order.py` checks. The session tool starts a sweep only once `freeze-m8` has its row in this table, from a checkout whose `src/`, `tools/`, `tests/` and `CMakeLists.txt` equal that commit's.
 
 `prereg-m9` is stage 1 of M9's pre-registration, [prereg/M9.md](../../prereg/M9.md). It tags the merge of PR #125. Here too GitHub gives the commit's time as `created_at`; the Release was published at 2026-12-02T05:50:13Z. Every M9 check run that names `prereg-m9` in its header starts after both, which `tools/check_prereg_order.py` checks once stage 2 has added run kind `m9` to it (M9 §8).
+
+`amend-A20` and `freeze-m9` both tag the merge of PR #127, which adds A20, M9's options, its tools and the checks' records: stage 2 of M9's registration (M9 §8 step 4). Here too GitHub gives the commit's time as `created_at`; the Releases were published at 2026-12-03T08:56:27Z and 08:56:31Z. Every run of M9's sweep and every pass starts after both, which `tools/check_prereg_order.py` checks. The session tool starts the sweep only once `freeze-m9` has its row in this table, from a checkout whose `src/`, `tools/`, `tests/` and `CMakeLists.txt` equal that commit's; `tools/eval/pc_run.py` evaluates a pass under the same two conditions.
 
 ## Board baseline
 
