@@ -73,6 +73,11 @@ MSYS_NO_PATHCONV=1 ROOT="$(pwd -W)" tools/model/convert_yolov8s.sh
 - **One conversion decides (M9 §1):** the conversion is not bit-reproducible, so the first one that completes gives M9's file, and the script refuses to run once `models/yolov8s_i8.rknn` exists. If the ONNX file is not at the zoo's location, or the conversion fails, no other file is taken in its place (M9 §5).
 - **"Not at the zoo's location" is an HTTP 404.** The script says so only then. Any other failure of the download (the network, another status, a file that is not an ONNX model) is reported as a failed download, pins nothing, and the script is run again.
 - **Output:** `models/yolov8s.onnx`, `models/yolov8s_i8.rknn` and `models/yolov8s.sha256`. The `.rknn` file's SHA-256 is then put in `src/core/report.h` (`kYolov8sSha256`), and the amendment of M9 §8 step 4 fixes it; until then nothing of run kind `m9` runs with this model.
-- **Not converted yet:** this section describes the procedure. The files' SHA-256 are added here with the conversion's record.
+- **The conversion M9 uses** ran on 2026-12-02, from 07:41:43Z to 07:44:13Z, on this project's Windows PC, from an export of the tree of commit `137d379` (`tools/model` and `models`). The toolkit gave 11 warning lines ([AMENDMENTS A20](../prereg/AMENDMENTS.md)): one that `model.0.conv.weight` has an outlier value (26.039 against an absolute mean of 4.03), which may affect the quantization's accuracy, and 10 that the input and the nine outputs change from float32 to int8. The files are kept in the release [`data-model-yolov8s_i8-68bbf534`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/data-model-yolov8s_i8-68bbf534).
+
+| File | SHA-256 |
+|---|---|
+| `yolov8s.onnx` | `927da9dc878f5c1bc86471806a92e37d0df7fef782cb2164962691d871848b2e` |
+| `yolov8s_i8.rknn` | `68bbf534f68d9bb93077825f30fd3917c74b77e9eb003c464383b3116be32cf1` |
 
 YOLOv8 is published by Ultralytics under AGPL-3.0.

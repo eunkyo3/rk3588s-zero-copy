@@ -73,6 +73,11 @@ MSYS_NO_PATHCONV=1 ROOT="$(pwd -W)" tools/model/convert_yolov8s.sh
 - **변환은 한 번으로 정한다(M9 §1):** 변환은 비트 단위로 재현되지 않으므로 처음 끝난 변환의 파일이 M9의 파일이고, `models/yolov8s_i8.rknn`이 있으면 스크립트는 돌지 않는다. ONNX 파일이 zoo의 위치에 없거나 변환이 실패하면 다른 파일로 대신하지 않는다(M9 §5).
 - **"zoo의 위치에 없다"는 HTTP 404를 말한다.** 스크립트는 그때만 그렇게 알린다. 다운로드의 다른 실패(네트워크, 다른 상태 코드, ONNX 모델이 아닌 파일)는 다운로드 실패로 알리고, 아무것도 고정하지 않으며, 스크립트를 다시 돌린다.
 - **출력:** `models/yolov8s.onnx`, `models/yolov8s_i8.rknn`, `models/yolov8s.sha256`. 그다음 `.rknn` 파일의 SHA-256을 `src/core/report.h`(`kYolov8sSha256`)에 넣고, M9 §8 4단계의 수정 조항이 그 값을 고정한다. 그 전에는 실행 종류 `m9`의 어떤 실행도 이 모델로 돌지 않는다.
-- **아직 변환하지 않았다:** 이 절은 절차를 적은 것이다. 파일의 SHA-256은 변환 기록과 함께 여기에 더한다.
+- **M9가 쓰는 변환**은 2026-12-02 07:41:43Z부터 07:44:13Z까지 이 프로젝트의 Windows PC에서, 커밋 `137d379`의 트리를 내보낸 것(`tools/model`과 `models`)에서 돌렸다. 툴킷은 경고 11줄을 냈다([AMENDMENTS A20](../prereg/AMENDMENTS.ko.md)). 하나는 `model.0.conv.weight`에 이상치가 있다는 것이고(절댓값 평균 4.03에 대해 26.039), 양자화 정확도에 영향을 줄 수 있다. 열은 입력과 출력 9개가 float32에서 int8로 바뀐다는 것이다. 파일은 릴리스 [`data-model-yolov8s_i8-68bbf534`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/data-model-yolov8s_i8-68bbf534)에 보관한다.
+
+| 파일 | SHA-256 |
+|---|---|
+| `yolov8s.onnx` | `927da9dc878f5c1bc86471806a92e37d0df7fef782cb2164962691d871848b2e` |
+| `yolov8s_i8.rknn` | `68bbf534f68d9bb93077825f30fd3917c74b77e9eb003c464383b3116be32cf1` |
 
 YOLOv8은 Ultralytics가 AGPL-3.0으로 배포한다.
