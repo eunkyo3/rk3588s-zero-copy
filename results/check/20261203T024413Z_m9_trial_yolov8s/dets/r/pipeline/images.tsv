@@ -1,0 +1,91 @@
+# start_time_utc: 2026-12-03T02:44:14Z
+# run_kind: check
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m9_commit: 8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d
+# freeze_m9_commit: none
+# amendment: A19
+# code_commit: 8dd66e75a76880ac634d4366a7a9949c659cc33f
+# record: 20261203T024413Z_m9_trial_yolov8s
+# ntp_synchronized: yes
+# model: yolov8s
+# model_file: yolov8s_i8.rknn
+# model_sha256: 68bbf534f68d9bb93077825f30fd3917c74b77e9eb003c464383b3116be32cf1
+# precision: int8
+# map_rule: yolov8_map: conf 0.001, first 30000, class-wise greedy NMS at IoU 0.7, max 300
+# pipeline_post: yolov8_post, conf 0.25, NMS 0.45
+# manifest: /home/pi/m9_frames/manifest.tsv
+# manifest_sha256: 01a1efc7b24a42b8b3466d56686de6530006189574aabd4f888a36177adc81de
+# manifest_rows_sha256: 5885a9b0089b7a2a188998c3435381625c5b367b5ef07d937df5bc4343fb3e8f
+# images_planned: 50
+# arms: b c r
+# c_twice: no
+# sdk_version: 2.3.2 (429f97ae6b@2025-04-09T09:09:27) / driver 0.9.8
+# npu: each arm its own contexts, context 0 on NPU core 0, M1's output bindings
+# backend_b: {"slot_memory": "CPU (std::vector)", "decoder_buffer_access": "mmap per buffer, DMA_BUF_IOCTL_SYNC START/END(READ) per frame", "opencv_interpolation": "INTER_AREA, luma box moved by one pixel at 1/3 scale", "opencv_color": "COLOR_YUV2RGB_NV12 (BT.601 limited)", "input_binding": "memcpy into rknn_create_mem bound with rknn_set_io_mem, UINT8 NHWC", "decoder_buffers_per_channel_max": 0, "decoder_buffers_retired": 0}
+# backend_c: {"slot_heap": "system-uncached-dma32", "rga_core_mask": "0x3", "rga_color": "IM_YUV_TO_RGB_BT601_LIMIT", "input_binding": "UINT8 NHWC rknn_create_mem_from_fd", "output_coherence_check": true, "decoder_buffers_per_channel_max": 0, "decoder_buffers_retired": 0}
+# backend_r: {"slot_memory": "CPU (std::vector)", "decoder_buffer_access": "mmap per buffer, DMA_BUF_IOCTL_SYNC START/END(READ) per frame", "opencv_interpolation": "INTER_LINEAR", "opencv_color": "COLOR_YUV2RGB_NV12 (BT.601 limited)", "input_binding": "memcpy into rknn_create_mem bound with rknn_set_io_mem, UINT8 NHWC", "decoder_buffers_per_channel_max": 0, "decoder_buffers_retired": 0}
+# frame_heap: system-uncached-dma32
+# frame_descriptor: 1 object(s) of 4177920 bytes modifier 0; 1 layer(s) NV12 with 2 planes [object 0 offset 0 pitch 1920] [object 0 offset 2088960 pitch 1920]; frame 1920x1080; AVFrame format AV_PIX_FMT_DRM_PRIME, no hw_frames_ctx; rows 1080 to 1087 of the luma plane 0, the bytes after the chroma rows 0
+# guard_mae: 10
+# compare_dump_sha256: none
+# fixed_clocks: policy0_khz: 1800000; policy4_khz: 2208000; policy6_khz: 2208000; dmc_hz: 2112000000; npu_hz: 1000000000
+# user: root
+# post_objects_sha256: {"build/CMakeFiles/core.dir/src/core/yolov8_post.cpp.o": "536b9351e78e815c09ba6e8c4f643e06e2e06454028163362ed5eaeaa4adbfa2", "build/CMakeFiles/core.dir/src/core/yolov8_post_neon.cpp.o": "3956c1ba1f541bfe6ebd44b67cef4b67403eb1c1deb31cd842354d034bae7555", "build/CMakeFiles/core.dir/src/core/yolov10_post.cpp.o": "b7642a3b11681ac79c4d0f0bb494f04988eb444bfdc9361f195983560f7cbeb8", "build/CMakeFiles/core.dir/src/core/pipeline_post.cpp.o": "28a471ca0bfa158e34d320c05c6d68950e665b62c9c43d38f7d03baec9c9a14a"}
+# map_rule_object_sha256: 94f5f4316f0505c5b1ac0d298258d578c910f697b475c112712a89dec38be35e
+# preprocess_objects_sha256: {"build/CMakeFiles/core.dir/src/preprocess/cpu_common.cpp.o": "19c900cd0840c36283a85e0c07b7fe34bbc3c91d1dd7235234411056bb29cc96", "build/CMakeFiles/core.dir/src/preprocess/cpu_copy.cpp.o": "e99d168f8074409d14c5b0ab89c0de9d1a15e8c77f1a071850227bd4eb4bb2a7", "build/CMakeFiles/core.dir/src/preprocess/zero_copy_rga.cpp.o": "7ddd5060afe89910654feddc79ad0211cdb469b10971cbf59456b437613fab06"}
+# npu_object_sha256: 01db03a89aeeefa94e4ca84ea9fc2da1fef2519ff469cdc926b6a9020f929c14
+# arm: r
+# pass: int8_yolov8s_r_pipeline
+# rule: yolov8_post, conf 0.25, NMS 0.45
+image_id	candidates	detections	tied
+139	-1	13	0
+285	-1	1	0
+632	-1	5	0
+724	-1	2	0
+776	-1	3	0
+785	-1	2	0
+802	-1	2	0
+872	-1	3	0
+885	-1	8	0
+1000	-1	15	0
+1268	-1	6	0
+1296	-1	3	0
+1353	-1	5	0
+1425	-1	2	0
+1490	-1	2	0
+1503	-1	6	0
+1532	-1	6	0
+1584	-1	6	0
+1675	-1	2	0
+1761	-1	2	0
+1818	-1	1	0
+1993	-1	4	0
+2006	-1	4	0
+2149	-1	5	0
+2153	-1	5	0
+2157	-1	11	0
+2261	-1	1	0
+2299	-1	24	0
+2431	-1	9	0
+2473	-1	5	0
+2532	-1	2	0
+2587	-1	2	0
+2592	-1	3	0
+2685	-1	7	0
+2923	-1	3	0
+3156	-1	3	0
+3255	-1	5	0
+3501	-1	4	0
+3553	-1	2	0
+3661	-1	4	0
+3845	-1	12	0
+3934	-1	7	0
+4134	-1	20	0
+4395	-1	2	0
+4495	-1	3	0
+4765	-1	2	0
+4795	-1	4	0
+5001	-1	19	0
+5037	-1	8	0
+5060	-1	1	0

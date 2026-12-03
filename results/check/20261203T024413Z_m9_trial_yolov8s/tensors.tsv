@@ -1,0 +1,88 @@
+# start_time_utc: 2026-12-03T02:44:14Z
+# run_kind: check
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m9_commit: 8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d
+# freeze_m9_commit: none
+# amendment: A19
+# code_commit: 8dd66e75a76880ac634d4366a7a9949c659cc33f
+# record: 20261203T024413Z_m9_trial_yolov8s
+# ntp_synchronized: yes
+# model: yolov8s
+# model_file: yolov8s_i8.rknn
+# model_sha256: 68bbf534f68d9bb93077825f30fd3917c74b77e9eb003c464383b3116be32cf1
+# precision: int8
+# map_rule: yolov8_map: conf 0.001, first 30000, class-wise greedy NMS at IoU 0.7, max 300
+# pipeline_post: yolov8_post, conf 0.25, NMS 0.45
+# manifest: /home/pi/m9_frames/manifest.tsv
+# manifest_sha256: 01a1efc7b24a42b8b3466d56686de6530006189574aabd4f888a36177adc81de
+# manifest_rows_sha256: 5885a9b0089b7a2a188998c3435381625c5b367b5ef07d937df5bc4343fb3e8f
+# images_planned: 50
+# arms: b c r
+# c_twice: no
+# sdk_version: 2.3.2 (429f97ae6b@2025-04-09T09:09:27) / driver 0.9.8
+# npu: each arm its own contexts, context 0 on NPU core 0, M1's output bindings
+# backend_b: {"slot_memory": "CPU (std::vector)", "decoder_buffer_access": "mmap per buffer, DMA_BUF_IOCTL_SYNC START/END(READ) per frame", "opencv_interpolation": "INTER_AREA, luma box moved by one pixel at 1/3 scale", "opencv_color": "COLOR_YUV2RGB_NV12 (BT.601 limited)", "input_binding": "memcpy into rknn_create_mem bound with rknn_set_io_mem, UINT8 NHWC", "decoder_buffers_per_channel_max": 0, "decoder_buffers_retired": 0}
+# backend_c: {"slot_heap": "system-uncached-dma32", "rga_core_mask": "0x3", "rga_color": "IM_YUV_TO_RGB_BT601_LIMIT", "input_binding": "UINT8 NHWC rknn_create_mem_from_fd", "output_coherence_check": true, "decoder_buffers_per_channel_max": 0, "decoder_buffers_retired": 0}
+# backend_r: {"slot_memory": "CPU (std::vector)", "decoder_buffer_access": "mmap per buffer, DMA_BUF_IOCTL_SYNC START/END(READ) per frame", "opencv_interpolation": "INTER_LINEAR", "opencv_color": "COLOR_YUV2RGB_NV12 (BT.601 limited)", "input_binding": "memcpy into rknn_create_mem bound with rknn_set_io_mem, UINT8 NHWC", "decoder_buffers_per_channel_max": 0, "decoder_buffers_retired": 0}
+# frame_heap: system-uncached-dma32
+# frame_descriptor: 1 object(s) of 4177920 bytes modifier 0; 1 layer(s) NV12 with 2 planes [object 0 offset 0 pitch 1920] [object 0 offset 2088960 pitch 1920]; frame 1920x1080; AVFrame format AV_PIX_FMT_DRM_PRIME, no hw_frames_ctx; rows 1080 to 1087 of the luma plane 0, the bytes after the chroma rows 0
+# guard_mae: 10
+# compare_dump_sha256: none
+# fixed_clocks: policy0_khz: 1800000; policy4_khz: 2208000; policy6_khz: 2208000; dmc_hz: 2112000000; npu_hz: 1000000000
+# user: root
+# post_objects_sha256: {"build/CMakeFiles/core.dir/src/core/yolov8_post.cpp.o": "536b9351e78e815c09ba6e8c4f643e06e2e06454028163362ed5eaeaa4adbfa2", "build/CMakeFiles/core.dir/src/core/yolov8_post_neon.cpp.o": "3956c1ba1f541bfe6ebd44b67cef4b67403eb1c1deb31cd842354d034bae7555", "build/CMakeFiles/core.dir/src/core/yolov10_post.cpp.o": "b7642a3b11681ac79c4d0f0bb494f04988eb444bfdc9361f195983560f7cbeb8", "build/CMakeFiles/core.dir/src/core/pipeline_post.cpp.o": "28a471ca0bfa158e34d320c05c6d68950e665b62c9c43d38f7d03baec9c9a14a"}
+# map_rule_object_sha256: 94f5f4316f0505c5b1ac0d298258d578c910f697b475c112712a89dec38be35e
+# preprocess_objects_sha256: {"build/CMakeFiles/core.dir/src/preprocess/cpu_common.cpp.o": "19c900cd0840c36283a85e0c07b7fe34bbc3c91d1dd7235234411056bb29cc96", "build/CMakeFiles/core.dir/src/preprocess/cpu_copy.cpp.o": "e99d168f8074409d14c5b0ab89c0de9d1a15e8c77f1a071850227bd4eb4bb2a7", "build/CMakeFiles/core.dir/src/preprocess/zero_copy_rga.cpp.o": "7ddd5060afe89910654feddc79ad0211cdb469b10971cbf59456b437613fab06"}
+# npu_object_sha256: 01db03a89aeeefa94e4ca84ea9fc2da1fef2519ff469cdc926b6a9020f929c14
+image_id	mae_c	mae_r	border_b	border_c	border_r	guard	mae_c_again	mae_c_prev_b	mae_c2	border_c2	guard_c2	mae_c2_again	mae_c2_prev_b
+139	1.9333521412037038	2.4730135995370373	1	1	1	none							
+285	1.8031438078703703	4.4925318287037035	1	1	1	none							
+632	2.444580439814815	4.7933666087962967	1	1	1	none							
+724	1.1307798032407408	2.4888078703703704	1	1	1	none							
+776	1.413410011574074	3.1639670138888887	1	1	1	none							
+785	1.3958289930555556	2.3191536458333335	1	1	1	none							
+802	0.56856192129629635	1.2224710648148147	1	1	1	none							
+872	1.9378023726851852	4.4179629629629629	1	1	1	none							
+885	1.4363744212962963	1.7614438657407407	1	1	1	none							
+1000	3.257484085648148	5.586870659722222	1	1	1	none							
+1268	2.5193113425925926	4.3309100115740744	1	1	1	none							
+1296	0.79986689814814815	1.645831886574074	1	1	1	none							
+1353	0.77465711805555559	0.99336082175925922	1	1	1	none							
+1425	0.86792679398148154	1.8399348958333333	1	1	1	none							
+1490	1.9133405671296295	3.9612456597222221	1	1	1	none							
+1503	1.0498278356481481	1.6799001736111112	1	1	1	none							
+1532	1.5088122106481481	2.5288368055555557	1	1	1	none							
+1584	1.4245688657407407	2.0762688078703704	1	1	1	none							
+1675	1.7506597222222222	3.2994429976851851	1	1	1	none							
+1761	0.73147280092592593	1.5811371527777778	1	1	1	none							
+1818	3.7861168981481481	8.5098133680555552	1	1	1	none							
+1993	1.8572873263888889	3.1542230902777777	1	1	1	none							
+2006	2.3709244791666668	4.1577488425925928	1	1	1	none							
+2149	1.0672786458333334	1.0300260416666667	1	1	1	none							
+2153	1.8898480902777777	3.3291319444444443	1	1	1	none							
+2157	2.5069429976851851	3.7067693865740741	1	1	1	none							
+2261	2.1327835648148148	3.4936805555555557	1	1	1	none							
+2299	3.3609751157407408	6.8927907986111112	1	1	1	none							
+2431	0.67886718749999997	1.2913700810185185	1	1	1	none							
+2473	2.0276533564814816	2.8478877314814817	1	1	1	none							
+2532	0.99919704861111114	2.6908695023148148	1	1	1	none							
+2587	1.4760011574074074	1.9663599537037038	1	1	1	none							
+2592	3.5421730324074074	11.326180555555556	1	1	1	none							
+2685	1.7792028356481482	3.040752314814815	1	1	1	none							
+2923	1.0853660300925927	2.2135691550925927	1	1	1	none							
+3156	0.79844184027777776	2.1462065972222222	1	1	1	none							
+3255	2.5501215277777778	5.3846310763888887	1	1	1	none							
+3501	1.2228544560185186	1.922259837962963	1	1	1	none							
+3553	1.862589699074074	3.0244545717592595	1	1	1	none							
+3661	1.2788961226851852	1.4395312499999999	1	1	1	none							
+3845	2.2559707754629628	2.8494415509259259	1	1	1	none							
+3934	1.0980497685185184	2.0618721064814816	1	1	1	none							
+4134	1.7702879050925926	2.9187702546296297	1	1	1	none							
+4395	0.62587818287037034	1.230418113425926	1	1	1	none							
+4495	1.3603920717592592	1.7391883680555555	1	1	1	none							
+4765	1.0994299768518518	2.184937789351852	1	1	1	none							
+4795	2.5505092592592593	3.8152618634259259	1	1	1	none							
+5001	2.4736863425925928	4.6960923032407411	1	1	1	none							
+5037	2.6564192708333332	5.2977488425925925	1	1	1	none							
+5060	1.2697063078703703	2.7810474537037035	1	1	1	none							

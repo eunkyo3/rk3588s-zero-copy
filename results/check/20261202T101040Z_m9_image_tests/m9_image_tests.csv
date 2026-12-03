@@ -1,0 +1,36 @@
+# start_time_utc: 2026-12-02T10:10:40Z
+# run_kind: check
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m4_commit: 8638685d9ef806a85e5042d7cc10febdd5ae93a9
+# freeze_m4_commit: 67221382e065f3917c28479f1bac08a4ed00d286
+# prereg_m9_commit: 8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d
+# freeze_m9_commit: none
+# amendment: A19
+# code_commit: 8dd66e75a76880ac634d4366a7a9949c659cc33f
+# code_status: clean
+# eval_image: rk3588s-zero-copy/m4-eval:1
+# eval_image_id: sha256:c676e76f95356ea1aac39a87694ac5a498207890922f2a01c9fdbedd773f250a
+key,value
+tests_test_m9_prep,24
+failures_test_m9_prep,0
+errors_test_m9_prep,0
+skipped_test_m9_prep,0
+skipped_names_test_m9_prep,none
+tests_test_m9_coco,39
+failures_test_m9_coco,0
+errors_test_m9_coco,0
+skipped_test_m9_coco,0
+skipped_names_test_m9_coco,none
+tests_test_m4_prep,13
+failures_test_m4_prep,0
+errors_test_m4_prep,0
+skipped_test_m4_prep,0
+skipped_names_test_m4_prep,none
+tests_test_m4_coco,11
+failures_test_m4_coco,0
+errors_test_m4_coco,0
+skipped_test_m4_coco,0
+skipped_names_test_m4_coco,none
+problems,none
+passed,1

@@ -1,0 +1,22 @@
+# start_time_utc: 2026-12-03T02:38:19Z
+# run_kind: check
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m9_commit: 8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d
+# freeze_m9_commit: none
+# amendment: A19
+# code_commit: 8dd66e75a76880ac634d4366a7a9949c659cc33f
+# record: 20261203T023819Z_m9_decode
+# ntp_synchronized: yes
+# manifest: /home/pi/m9_frames/manifest.tsv
+# manifest_sha256: 01a1efc7b24a42b8b3466d56686de6530006189574aabd4f888a36177adc81de
+# manifest_rows_sha256: 5885a9b0089b7a2a188998c3435381625c5b367b5ef07d937df5bc4343fb3e8f
+key,value
+images,5000
+images_planned,5000
+images_in_manifest,5000
+images_not_the_manifests,0
+first_problem,none
+seconds,281
+valid,1
+reason,none

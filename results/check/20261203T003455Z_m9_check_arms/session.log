@@ -1,0 +1,11 @@
+2026-12-03T00:34:59Z the inventory differs from docs/notes/inventory_m1.txt in lines that M3 §4 does not pin: see inventory.diff
+2026-12-03T00:35:01Z starting the stream server
+2026-12-03T00:35:06Z stream server up, logs in /home/eunkyo/rk3588s-zero-copy/stream-server/logs/20261203T003502Z-651691, clock offset 0.1 ms
+2026-12-03T00:35:06Z idle for 600 s
+2026-12-03T00:45:07Z soc-thermal baseline 36784 m°C
+2026-12-03T00:45:07Z 01_m9_check_B_8ch: B, 8 ch, main
+2026-12-03T00:45:40Z 01_m9_check_B_8ch: valid
+2026-12-03T00:46:40Z 02_m9_check_C_8ch: C, 8 ch, main
+2026-12-03T00:47:14Z 02_m9_check_C_8ch: valid
+2026-12-03T00:47:14Z stopping the stream server
+2026-12-03T00:47:20Z the session ends: writing session_done on the stream PC (M8 §4)

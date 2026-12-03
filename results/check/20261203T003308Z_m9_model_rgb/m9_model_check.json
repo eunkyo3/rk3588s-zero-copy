@@ -1,0 +1,134 @@
+{
+ "images": 21,
+ "model_sha256": "68bbf534f68d9bb93077825f30fd3917c74b77e9eb003c464383b3116be32cf1",
+ "board_record": "20261203T003308Z_m9_model_rgb",
+ "board_code_commit": "8dd66e75a76880ac634d4366a7a9949c659cc33f",
+ "outputs": [
+  {
+   "name": "318",
+   "dims": "1x64x80x80",
+   "zp": -56,
+   "scale": 0.110521935
+  },
+  {
+   "name": "onnx::ReduceSum_326",
+   "dims": "1x80x80x80",
+   "zp": -128,
+   "scale": 0.00345214945
+  },
+  {
+   "name": "331",
+   "dims": "1x1x80x80",
+   "zp": -128,
+   "scale": 0.00348165445
+  },
+  {
+   "name": "338",
+   "dims": "1x64x40x40",
+   "zp": -17,
+   "scale": 0.0980488658
+  },
+  {
+   "name": "onnx::ReduceSum_346",
+   "dims": "1x80x40x40",
+   "zp": -128,
+   "scale": 0.00359188206
+  },
+  {
+   "name": "350",
+   "dims": "1x1x40x40",
+   "zp": -128,
+   "scale": 0.00375523022
+  },
+  {
+   "name": "357",
+   "dims": "1x64x20x20",
+   "zp": -49,
+   "scale": 0.0788374171
+  },
+  {
+   "name": "onnx::ReduceSum_365",
+   "dims": "1x80x20x20",
+   "zp": -128,
+   "scale": 0.00381671684
+  },
+  {
+   "name": "369",
+   "dims": "1x1x20x20",
+   "zp": -128,
+   "scale": 0.00383485644
+  }
+ ],
+ "tensors": {
+  "max_abs_int8_minus_fp32": [
+   4.5008,
+   0.1956,
+   0.4665,
+   6.2407,
+   0.8153,
+   0.953,
+   5.8363,
+   0.7489,
+   0.7506
+  ],
+  "values_at_127": [
+   0,
+   1,
+   68,
+   2,
+   1,
+   393,
+   0,
+   1,
+   1
+  ]
+ },
+ "detections_conf_0.25": {
+  "fp32": 289,
+  "int8": 287,
+  "matched": 276,
+  "only_fp32": 13,
+  "only_int8": 11,
+  "iou_min": 0.638,
+  "iou_median": 0.985,
+  "score_diff_median": -0.0098,
+  "score_diff_min": -0.1376,
+  "score_diff_max": 0.1275,
+  "one_side_scores": [
+   0.251,
+   0.252,
+   0.253,
+   0.254,
+   0.259,
+   0.26,
+   0.27,
+   0.276,
+   0.279,
+   0.282,
+   0.283,
+   0.285,
+   0.291,
+   0.293,
+   0.303,
+   0.308,
+   0.309,
+   0.312,
+   0.313,
+   0.326,
+   0.327,
+   0.341,
+   0.352,
+   0.392
+  ]
+ },
+ "two_implementations_of_the_map_rule": {
+  "lists_equal": 21,
+  "lists_differing": 0,
+  "lists_excepted_near_0.7": 0,
+  "largest_score_difference": 0.0,
+  "largest_box_difference_px": 0.0,
+  "ious_within_1e-6_of_0.7": [],
+  "problems": [],
+  "valid": true
+ }
+}

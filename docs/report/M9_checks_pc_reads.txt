@@ -1,0 +1,17 @@
+# The operator's notes of the reads made on the stream PC around the sessions of M9's checks before freeze-m9
+# (prereg/M9.md §4, §8 step 3; amendment A20), on 2026-12-03. Written on the operator's PC, not on the board:
+# one read per line, "<UTC time> <what the read found>". Each read: the file stream-server/session_done and the
+# last line of the server's log, over the LAN. The stream PC's own journal of these logins is in
+# docs/report/M9_checks_ssh_journals.txt.
+# Sessions (the board's records): m9-check --part default, launched 00:08:00Z, idle from 00:08:12Z, end 00:18:52Z;
+# m9-check --part arms, launched 00:34:55Z, idle from 00:35:06Z, end 00:47:20Z; P_cap,s, launched 07:20:21Z with a
+# start delayed by 15 s, idle from 07:20:39Z, end 07:50:54Z.
+2026-12-03T00:05:37Z before the first session: the stream PC answers (no session running)
+2026-12-03T00:18:48Z during the default run's session, 2 s after its run was judged valid: no session_done yet
+2026-12-03T00:28:49Z session_done names 20261203T000801Z_m9_check_default (end 00:18:52Z)
+2026-12-03T00:48:10Z session_done names 20261203T003455Z_m9_check_arms (end 00:47:20Z); no read during that session
+2026-12-03T02:51:31Z between sessions: session_done still names 20261203T003455Z_m9_check_arms
+2026-12-03T07:34:31Z during P_cap,s's session: no session_done
+2026-12-03T07:44:32Z during P_cap,s's session: no session_done
+2026-12-03T07:54:34Z session_done names 20261203T072036Z_p_cap_s (end 07:50:54Z)
+2026-12-03T07:55:38Z after the sessions: the read of the stream PC's journal

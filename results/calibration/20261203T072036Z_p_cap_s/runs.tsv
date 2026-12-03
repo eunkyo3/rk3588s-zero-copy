@@ -1,0 +1,7 @@
+repetition	measurement	cores	cpus	attempt	dir	exit	gate_soc_mc	start_utc	end_utc
+1	p_cap	3	a76	1	p_cap_s_3c_r1	0	37923	2026-12-03T07:31:40Z	2026-12-03T07:34:02Z
+1	npu_raw	1	a76	1	npu_raw_s_1c_r1	0	40692	2026-12-03T07:35:03Z	2026-12-03T07:37:24Z
+2	p_cap	3	a76	1	p_cap_s_3c_r2	0	38846	2026-12-03T07:38:25Z	2026-12-03T07:40:47Z
+2	npu_raw	1	a76	1	npu_raw_s_1c_r2	0	40692	2026-12-03T07:41:48Z	2026-12-03T07:44:09Z
+3	p_cap	3	a76	1	p_cap_s_3c_r3	0	39769	2026-12-03T07:45:10Z	2026-12-03T07:47:32Z
+3	npu_raw	1	a76	1	npu_raw_s_1c_r3	0	40692	2026-12-03T07:48:32Z	2026-12-03T07:50:53Z
