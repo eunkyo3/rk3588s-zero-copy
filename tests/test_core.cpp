@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <random>
 #include <stdexcept>
 #include <string>
@@ -1068,6 +1069,303 @@ void m7_run_rules() {
     expect(!m6_rule_problem(m6).empty(), "run_rules: Rc stays out of the other run kinds");
 }
 
+// ---- M9 (prereg/M9.md §1, §8 step 2) ----
+
+void m9_run_rules() {
+    const std::string sha(40, 'a');
+    const std::string v8s(64, '5');  // a SHA-256 standing for M9's YOLOv8s model's
+    auto base = [&](const char* variant, const char* condition, int channels) {
+        M9Choice c;
+        c.kind = "m9";
+        c.variant = variant;
+        c.freeze_m9 = sha;
+        c.channels = channels;
+        c.condition = condition;
+        c.warmup_s = 20;
+        c.duration_s = 120;
+        c.model_path = "models/yolov8s_i8.rknn";
+        c.model_sha = v8s;
+        return c;
+    };
+    struct Case {
+        const char* what;
+        M9Choice c;
+        bool ok;
+    };
+    std::vector<Case> cases;
+    auto with = [](M9Choice c, auto f) {
+        f(c);
+        return c;
+    };
+    for (const char* v : {"B", "C"}) {
+        cases.push_back({"H1's point", base(v, "main", 8), true});
+        for (int n = 1; n <= 5; n++)
+            cases.push_back({"1 to 5 channels at the auxiliary condition", base(v, "aux", n), true});
+        for (int n : {1, 2, 4, 5, 7, 9, 12, 16, 32})
+            cases.push_back({"another count at the main condition", base(v, "main", n), false});
+        for (int n : {0, 6, 8, 32})
+            cases.push_back({"another count at the auxiliary condition", base(v, "aux", n), false});
+        cases.push_back({"staggered", with(base(v, "main", 8), [](M9Choice& c) { c.stagger = true; }), false});
+        cases.push_back({"on the A55 cores", with(base(v, "main", 8), [](M9Choice& c) { c.cores = "a55"; }), false});
+        cases.push_back({"the pipeline not pinned", with(base(v, "aux", 5), [](M9Choice& c) { c.cores = "all"; }),
+                         false});
+    }
+    for (const char* v : {"A", "none", "Bd", "Rc", "By"}) {
+        cases.push_back({"another variant at H1's point", base(v, "main", 8), false});
+        cases.push_back({"another variant at the 30 fps point", base(v, "aux", 2), false});
+    }
+    for (const char* condition : {"main", "aux"}) {
+        const M9Choice ok = base("C", condition, condition[0] == 'm' ? 8 : 2);
+        cases.push_back({"Cp's post-processing", with(ok, [](M9Choice& c) { c.post = PostKind::Neon; }), false});
+        cases.push_back({"another post-processing", with(ok, [](M9Choice& c) { c.post = PostKind::V10; }), false});
+        cases.push_back({"without freeze-m9's commit", with(ok, [](M9Choice& c) { c.freeze_m9 = "none"; }), false});
+        cases.push_back({"a freeze-m9 commit that is not a SHA", with(ok, [](M9Choice& c) { c.freeze_m9 = "abc"; }),
+                         false});
+        cases.push_back({"another warm-up", with(ok, [](M9Choice& c) { c.warmup_s = 10; }), false});
+        cases.push_back({"another window", with(ok, [](M9Choice& c) { c.duration_s = 10; }), false});
+        cases.push_back({"K = 4", with(ok, [](M9Choice& c) { c.prep_threads = 4; }), false});
+        cases.push_back({"rknn_run timed", with(ok, [](M9Choice& c) { c.time_rknn = true; }), false});
+        cases.push_back({"the snapshots", with(ok, [](M9Choice& c) { c.snapshot = true; }), false});
+        cases.push_back({"the counters", with(ok, [](M9Choice& c) { c.thread_counters = true; }), false});
+        cases.push_back({"YOLOv8n's model", with(ok, [](M9Choice& c) { c.model_sha = kYolov8nSha256; }), false});
+        cases.push_back({"YOLOv10n's model", with(ok, [](M9Choice& c) { c.model_sha = kYolov10nSha256; }), false});
+        cases.push_back({"the YOLOv8s model at another path",
+                         with(ok, [](M9Choice& c) { c.model_path = "/tmp/yolov8s_i8.rknn"; }), false});
+        cases.push_back({"YOLOv8n's path", with(ok, [](M9Choice& c) { c.model_path = "models/yolov8n_i8.rknn"; }),
+                         false});
+        cases.push_back({"another freeze commit", with(ok, [](M9Choice& c) { c.other_freeze = true; }), false});
+    }
+    // the other run kinds: the check runs of §8 step 3 with YOLOv8s, at windows of 10 s
+    for (const char* kind : {"check", "calibration", "m8", "m7", "m6", "m3", "m4", "m2", "m1.1", "comparison",
+                             "reference"}) {
+        M9Choice c = base("C", "main", 8);
+        c.kind = kind;
+        c.freeze_m9 = "none";
+        c.duration_s = 10;
+        cases.push_back({"another run kind", c, true});
+        cases.push_back({"another run kind with a model at another path",
+                         with(c, [](M9Choice& c) { c.model_path = "/tmp/other.rknn"; }), true});
+        c.channels = 32;
+        c.stagger = true;
+        cases.push_back({"another run kind at another point", c, true});
+        c.freeze_m9 = sha;
+        cases.push_back({"another run kind with freeze-m9's commit", c, true});
+        c.freeze_m9 = "abc";
+        cases.push_back({"another run kind, a freeze-m9 commit that is not a SHA", c, false});
+    }
+    int right = 0;
+    for (const auto& k : cases) {
+        const std::string problem = m9_rule_problem(k.c, v8s);
+        if (problem.empty() == k.ok)
+            right++;
+        else
+            std::printf("     %s: %s\n", k.what, problem.empty() ? "accepted" : problem.c_str());
+    }
+    char what[96];
+    std::snprintf(what, sizeof what, "run_rules: %zu combinations accepted or rejected as M9 says", cases.size());
+    expect(right == static_cast<int>(cases.size()), what);
+
+    // While the YOLOv8s model's SHA-256 is not fixed, every m9 run is refused, whatever its model; the other
+    // run kinds are not.
+    bool refused = true;
+    for (const char* model : {"", kYolov8nSha256, v8s.c_str()}) {
+        M9Choice c = base("B", "main", 8);
+        c.model_sha = model;
+        refused &= !m9_rule_problem(c, "").empty();
+    }
+    expect(refused, "run_rules: no m9 run while the YOLOv8s model's SHA-256 is not fixed");
+    M9Choice check = base("B", "main", 8);
+    check.kind = "check";
+    check.freeze_m9 = "none";
+    expect(m9_rule_problem(check, "").empty(), "run_rules: a check run does not need the YOLOv8s model's SHA-256");
+
+    // The accuracy tool's passes (§1, §8 steps 2 and 3).
+    auto pass = [&](const char* kind, const std::string& model) {
+        M9PassChoice c;
+        c.kind = kind;
+        c.model_sha = model;
+        c.manifest_images = kM9Images;
+        if (c.kind == "m9") {
+            c.freeze_m9 = sha;
+            c.root = c.fixed_clocks = c.compare_dump = true;
+            c.heap_given = c.c_twice_given = true;
+            c.dump = 50;
+        } else {
+            c.limit = 50;
+        }
+        return c;
+    };
+    struct PassCase {
+        const char* what;
+        M9PassChoice c;
+        std::string fixed;  // the YOLOv8s model's fixed SHA-256, or "" while it is not
+        bool ok;
+    };
+    auto pwith = [](M9PassChoice c, auto f) {
+        f(c);
+        return c;
+    };
+    std::vector<PassCase> passes = {
+        {"an m9 pass with YOLOv8n", pass("m9", kYolov8nSha256), v8s, true},
+        {"an m9 pass with YOLOv8s", pass("m9", v8s), v8s, true},
+        {"an m9 pass with YOLOv8n while YOLOv8s is not fixed", pass("m9", kYolov8nSha256), "", true},
+        {"an m9 pass with YOLOv8s while it is not fixed", pass("m9", v8s), "", false},
+        {"an m9 pass with an empty model hash while YOLOv8s is not fixed", pass("m9", ""), "", false},
+        {"an m9 pass with YOLOv10n", pass("m9", kYolov10nSha256), v8s, false},
+        {"an m9 pass without freeze-m9's commit",
+         pwith(pass("m9", v8s), [](M9PassChoice& c) { c.freeze_m9 = "none"; }), v8s, false},
+        {"an m9 pass not as root", pwith(pass("m9", v8s), [](M9PassChoice& c) { c.root = false; }), v8s, false},
+        {"an m9 pass without fixed clocks",
+         pwith(pass("m9", v8s), [](M9PassChoice& c) { c.fixed_clocks = false; }), v8s, false},
+        {"an m9 pass of some frames", pwith(pass("m9", v8s), [](M9PassChoice& c) { c.limit = 4999; }), v8s, false},
+        {"an m9 pass without the trial's dump",
+         pwith(pass("m9", v8s), [](M9PassChoice& c) { c.compare_dump = false; }), v8s, false},
+        {"an m9 pass that dumps 49 images", pwith(pass("m9", v8s), [](M9PassChoice& c) { c.dump = 49; }), v8s, false},
+        {"an m9 pass without the build's objects",
+         pwith(pass("m9", v8s), [](M9PassChoice& c) { c.objects = false; }), v8s, false},
+        {"an m9 pass without --heap", pwith(pass("m9", v8s), [](M9PassChoice& c) { c.heap_given = false; }), v8s,
+         false},
+        {"an m9 pass without --c-twice", pwith(pass("m9", v8s), [](M9PassChoice& c) { c.c_twice_given = false; }),
+         v8s, false},
+        {"an m9 pass with YOLOv8n and neither --heap nor --c-twice",
+         pwith(pass("m9", kYolov8nSha256), [](M9PassChoice& c) { c.heap_given = c.c_twice_given = false; }), v8s,
+         false},
+        {"an m9 pass with another limit of the guard",
+         pwith(pass("m9", v8s), [](M9PassChoice& c) { c.guard_mae_given = true; }), v8s, false},
+        {"an m9 pass over a manifest of 50 images",
+         pwith(pass("m9", v8s), [](M9PassChoice& c) { c.manifest_images = 50; }), v8s, false},
+        {"an m9 pass over a manifest of 4,999 images",
+         pwith(pass("m9", v8s), [](M9PassChoice& c) { c.manifest_images = 4999; }), v8s, false},
+        {"an m9 pass over a manifest of 5,001 images",
+         pwith(pass("m9", kYolov8nSha256), [](M9PassChoice& c) { c.manifest_images = 5001; }), v8s, false},
+        {"a check with another limit of the guard",
+         pwith(pass("check", v8s), [](M9PassChoice& c) { c.guard_mae_given = true; }), v8s, true},
+        {"a check with its heap and C's second run named",
+         pwith(pass("check", v8s), [](M9PassChoice& c) { c.heap_given = c.c_twice_given = true; }), v8s, true},
+        {"a check over a manifest of 50 images",
+         pwith(pass("check", v8s), [](M9PassChoice& c) { c.manifest_images = 50; }), v8s, true},
+        {"a check on the first 50 frames", pass("check", v8s), v8s, true},
+        {"a check on the first frame", pwith(pass("check", v8s), [](M9PassChoice& c) { c.limit = 1; }), v8s, true},
+        {"a check with any model", pass("check", std::string(64, '0')), "", true},
+        {"a check on 51 frames", pwith(pass("check", v8s), [](M9PassChoice& c) { c.limit = 51; }), v8s, false},
+        {"a check on every frame", pwith(pass("check", v8s), [](M9PassChoice& c) { c.limit = 0; }), v8s, false},
+        {"a check with freeze-m9's commit",
+         pwith(pass("check", v8s), [&](M9PassChoice& c) { c.freeze_m9 = sha; }), v8s, false},
+        {"a freeze-m9 commit that is not a SHA",
+         pwith(pass("m9", v8s), [](M9PassChoice& c) { c.freeze_m9 = "abc"; }), v8s, false},
+        {"another run kind", pass("m4", v8s), v8s, false},
+        {"run kind calibration", pass("calibration", v8s), v8s, false},
+    };
+    right = 0;
+    for (const auto& k : passes) {
+        const std::string problem = m9_pass_rule_problem(k.c, k.fixed);
+        if (problem.empty() == k.ok)
+            right++;
+        else
+            std::printf("     %s: %s\n", k.what, problem.empty() ? "accepted" : problem.c_str());
+    }
+    std::snprintf(what, sizeof what, "run_rules: %zu accuracy passes accepted or rejected as M9 says", passes.size());
+    expect(right == static_cast<int>(passes.size()), what);
+
+    // The earlier milestones' rules leave an m9 run to M9's: M8's, M7's, M6's and M4's accept it.
+    M8Choice m8;
+    m8.kind = "m9";
+    m8.variant = "B";
+    m8.channels = 8;
+    m8.condition = "main";
+    m8.model_sha = v8s;
+    M7Choice m7;
+    m7.kind = "m9";
+    m7.variant = "B";
+    m7.channels = 8;
+    m7.condition = "main";
+    m7.model_sha = v8s;
+    M6Choice m6;
+    m6.kind = "m9";
+    m6.variant = "B";
+    m6.channels = 8;
+    m6.condition = "main";
+    m6.model_sha = v8s;
+    RunChoice m4;
+    m4.kind = "m9";
+    m4.variant = "B";
+    m4.channels = 8;
+    m4.condition = "main";
+    m4.model_sha = v8s;
+    expect(m8_rule_problem(m8).empty() && m7_rule_problem(m7).empty() && m6_rule_problem(m6).empty() &&
+               m4_rule_problem(m4).empty(),
+           "run_rules: the earlier milestones' rules leave an m9 run to M9's");
+}
+
+// M9 §4's per-image guard as a decision on the MAEs, and the freeze options another stage's run must leave alone.
+void m9_guard_rules() {
+    const double L = kM9GuardMae;
+    expect(L == 10.0, "guard: §4's limit is 10");
+    const double above = std::nextafter(L, 100.0), below = std::nextafter(L, 0.0);
+    // "above 10" is >: an MAE of exactly 10 asks for nothing.
+    expect(!m9_guard_asks(0.0, L) && !m9_guard_asks(2.41, L) && !m9_guard_asks(below, L) && !m9_guard_asks(L, L) &&
+               m9_guard_asks(above, L) && m9_guard_asks(40.0, L),
+           "guard: C's prepare runs once more only above the limit, not at it");
+    // At most the limit: nothing more is done, whatever the other values would say.
+    expect(m9_guard(L, 0.0, true, 0.0, L) == M9Guard::None && m9_guard(2.41, 50.0, true, 50.0, L) == M9Guard::None &&
+               m9_guard(0.0, 0.0, false, 0.0, L) == M9Guard::None,
+           "guard: at most the limit, no outcome but none");
+    // Above, and at most the limit when prepared once more: the first read was not of this frame.
+    expect(m9_guard(40.0, 2.41, true, 40.0, L) == M9Guard::StaleThis &&
+               m9_guard(40.0, L, true, 40.0, L) == M9Guard::StaleThis &&
+               m9_guard(above, below, false, 0.0, L) == M9Guard::StaleThis &&
+               m9_guard(40.0, 2.41, true, 2.41, L) == M9Guard::StaleThis,
+           "guard: a second read at or under the limit is a stale first read, before the previous image is looked at");
+    // Above in both reads, and at most the limit against B's tensor of the previous image: the previous frame.
+    expect(m9_guard(40.0, 40.0, true, 2.41, L) == M9Guard::StalePrevious &&
+               m9_guard(40.0, above, true, L, L) == M9Guard::StalePrevious &&
+               m9_guard(above, above, true, 0.0, L) == M9Guard::StalePrevious,
+           "guard: both reads above and the previous image's B at or under the limit is the previous frame");
+    // Above in both reads and not the previous frame: a result, listed.
+    expect(m9_guard(40.0, 40.0, true, 40.0, L) == M9Guard::Listed &&
+               m9_guard(above, above, true, above, L) == M9Guard::Listed &&
+               m9_guard(12.5, 12.5, true, 55.0, L) == M9Guard::Listed,
+           "guard: both reads above and the previous image's B above is a listed image");
+    // The first image has no previous one: its comparison is not made, whatever value stands there.
+    expect(m9_guard(40.0, 40.0, false, 0.0, L) == M9Guard::Listed &&
+               m9_guard(40.0, 40.0, false, 2.41, L) == M9Guard::Listed &&
+               m9_guard(40.0, 2.41, false, 0.0, L) == M9Guard::StaleThis,
+           "guard: the first image is not compared with a previous one");
+    // A check's limit of 0: every image whose C differs from B's at all goes through both steps and is listed; the
+    // stale outcomes need an MAE of exactly 0.
+    expect(!m9_guard_asks(0.0, 0.0) && m9_guard_asks(1e-9, 0.0) && m9_guard(0.0, 5.0, true, 5.0, 0.0) == M9Guard::None &&
+               m9_guard(2.41, 2.41, true, 37.0, 0.0) == M9Guard::Listed &&
+               m9_guard(2.41, 2.41, false, 0.0, 0.0) == M9Guard::Listed &&
+               m9_guard(2.41, 0.0, true, 37.0, 0.0) == M9Guard::StaleThis &&
+               m9_guard(2.41, 2.41, true, 0.0, 0.0) == M9Guard::StalePrevious,
+           "guard: a check at limit 0 lists every image whose C tensor differs from B's");
+
+    // other_freeze_given: every stage but the run's own, and an option that is not there counts as none.
+    const char* stages[] = {"freeze-m2-commit", "freeze-m4-commit", "freeze-m3-commit", "freeze-m6-commit",
+                            "freeze-m7-commit", "freeze-m8-commit", "freeze-m9-commit"};
+    const std::string sha(40, 'a');
+    std::map<std::string, std::string> none;
+    for (const char* s : stages)
+        none[s] = "none";
+    none["freeze-commit"] = sha;  // freeze-m1's is not one of them
+    bool right = true;
+    for (const char* own : stages) {
+        right &= !other_freeze_given(none, own);
+        for (const char* given : stages) {
+            auto args = none;
+            args[given] = sha;
+            right &= other_freeze_given(args, own) == (std::string(own) != given);
+            args[given] = "abc";  // any value but none is a commit given, as the binaries' own expressions had it
+            right &= other_freeze_given(args, own) == (std::string(own) != given);
+        }
+    }
+    expect(right, "run_rules: another stage's freeze commit is any of the seven but the run's own");
+    expect(!other_freeze_given({}, "freeze-m9-commit") && !other_freeze_given({{"freeze-commit", sha}}, "freeze-m8-commit") &&
+               other_freeze_given({{"freeze-m8-commit", sha}}, "freeze-m9-commit") &&
+               !other_freeze_given({{"freeze-m9-commit", sha}}, "freeze-m9-commit"),
+           "run_rules: an option that is not there counts as none");
+}
+
 // ---- M8 (prereg/M8.md §1, §8 step 2) ----
 
 void m8_run_rules() {
@@ -1331,6 +1629,8 @@ int main() {
     m6_run_rules();
     m7_run_rules();
     m8_run_rules();
+    m9_run_rules();
+    m9_guard_rules();
     snapshot_helpers();
     snapshot_reads_the_system();
     thread_counters_count();

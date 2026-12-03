@@ -149,3 +149,91 @@ std::string m8_rule_problem(const M8Choice& c) {
                "§8 step 2)";
     return "";
 }
+
+std::string m9_rule_problem(const M9Choice& c, const std::string& yolov8s_sha256) {
+    if (c.freeze_m9 != "none" && !is_commit_sha(c.freeze_m9))
+        return "freeze-m9-commit must be none or a full commit SHA";
+    if (c.kind != "m9")
+        return "";
+
+    if (!is_commit_sha(c.freeze_m9))
+        return "run kind m9 needs freeze-m9's commit (M9 §8)";
+    if (yolov8s_sha256.empty())
+        return "run kind m9: the YOLOv8s model's SHA-256 is not fixed in core/report.h yet (M9 §1, §8 step 4)";
+    if (c.model_path != "models/yolov8s_i8.rknn" || c.model_sha != yolov8s_sha256)
+        return "run kind m9 runs the YOLOv8s model, models/yolov8s_i8.rknn, by its fixed SHA-256 (M9 §1), and this "
+               "is not it";
+    const bool arm = (c.variant == "B" || c.variant == "C") && c.post == PostKind::M1;
+    const bool main_point = c.condition == "main" && c.channels == 8;
+    const bool aux_point = c.condition == "aux" && c.channels >= 1 && c.channels <= 5;
+    if (!arm || c.cores != "a76" || c.stagger || !(main_point || aux_point))
+        return "run kind m9 is B or C with M1's post-processing on cpu4-7, unstaggered, at 8 channels at the main "
+               "condition or at 1 to 5 channels at the auxiliary one (M9 §1, §8 step 2)";
+    if (c.warmup_s != 20 || c.duration_s != 120 || c.prep_threads != 2 || c.time_rknn || c.snapshot ||
+        c.thread_counters || c.other_freeze)
+        return "run kind m9 runs with the defaults: 20 s warm-up and a 120 s window, K = 2, no snapshots, no "
+               "counters, no timing of rknn_run, and no other freeze commit (M9 §1, §8 step 2)";
+    return "";
+}
+
+std::string m9_pass_rule_problem(const M9PassChoice& c, const std::string& yolov8s_sha256) {
+    if (c.kind != "check" && c.kind != "m9")
+        return "--run-kind is check or m9";
+    if (c.freeze_m9 != "none" && !is_commit_sha(c.freeze_m9))
+        return "freeze-m9-commit must be none or a full commit SHA";
+    if (c.kind == "check") {
+        if (c.freeze_m9 != "none")
+            return "run kind check is for before freeze-m9: --freeze-m9-commit none";
+        if (c.limit < 1 || c.limit > 50)
+            return "before freeze-m9 a run with a model uses only the manifest's first 50 frames: --limit 1 to 50 "
+                   "(M9 §8 step 3)";
+        return "";
+    }
+    const bool v8n = c.model_sha == kYolov8nSha256;
+    const bool v8s = !yolov8s_sha256.empty() && c.model_sha == yolov8s_sha256;
+    if (!v8n && !v8s)
+        return yolov8s_sha256.empty()
+                   ? "a pass of run kind m9 has YOLOv8n's model: the YOLOv8s model's SHA-256 is not fixed in "
+                     "core/report.h yet (M9 §1, §8 step 4)"
+                   : "a pass of run kind m9 has YOLOv8n's model or M9's YOLOv8s by SHA-256 (M9 §8 step 2), and "
+                     "this is neither";
+    if (!is_commit_sha(c.freeze_m9) || !c.root || !c.fixed_clocks || c.limit != 0 || !c.compare_dump ||
+        c.dump < 50 || !c.objects)
+        return "a pass of run kind m9 runs every frame as root, with --fixed-clocks, freeze-m9's commit, "
+               "--compare-dump (the dump of §8 step 3's trial) and --dump of at least 50, from the repository's "
+               "build (M9 §1, §4, §8 step 2)";
+    if (c.guard_mae_given)
+        return "a pass of run kind m9 keeps the guard's limit of 10: --guard-mae is for a check (M9 §4)";
+    if (!c.heap_given || !c.c_twice_given)
+        return "a pass of run kind m9 names the injected frame's heap and whether C runs twice per image, as the "
+               "amendment fixes them: --heap NAME and --c-twice yes|no, with no default (M9 §5, §8 step 4)";
+    if (c.manifest_images != kM9Images)
+        return "a pass of run kind m9 runs the manifest of all 5,000 images (M9 §1)";
+    return "";
+}
+
+bool m9_guard_asks(double mae, double limit) {
+    return mae > limit;
+}
+
+M9Guard m9_guard(double mae, double mae_again, bool has_previous, double mae_previous, double limit) {
+    if (!m9_guard_asks(mae, limit))
+        return M9Guard::None;
+    if (mae_again <= limit)
+        return M9Guard::StaleThis;
+    if (has_previous && mae_previous <= limit)
+        return M9Guard::StalePrevious;
+    return M9Guard::Listed;
+}
+
+bool other_freeze_given(const std::map<std::string, std::string>& args, const std::string& own) {
+    for (const char* stage : {"freeze-m2-commit", "freeze-m4-commit", "freeze-m3-commit", "freeze-m6-commit",
+                              "freeze-m7-commit", "freeze-m8-commit", "freeze-m9-commit"}) {
+        if (own == stage)
+            continue;
+        const auto it = args.find(stage);
+        if (it != args.end() && it->second != "none")
+            return true;
+    }
+    return false;
+}

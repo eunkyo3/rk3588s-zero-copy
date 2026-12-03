@@ -1033,8 +1033,11 @@ def report(sessions, root=ROOT, smoke=False, pc_reads=(), refs=None):
 
 # ---------------------------------------------------------------- the sessions
 
-def m8_sessions(root=ROOT):
-    """{sweep: every protocol session of it, results/m8/<UTC>_<sweep>, by name (UTC)}, superseded ones included."""
+def m8_sessions(root=None):
+    """{sweep: every protocol session of it, results/m8/<UTC>_<sweep>, by name (UTC)}, superseded ones included.
+    root: the repository, ROOT as it is when this is called (not when the module was loaded: prereg/M9.md §8 step
+    2)."""
+    root = ROOT if root is None else Path(root)
     return {sweep: sorted(d for d in (root / "results" / KIND).glob(f"*_{sweep}")
                           if d.is_dir() and re.fullmatch(ss.SESSION_NAME + sweep, d.name)) for sweep in SWEEPS}
 

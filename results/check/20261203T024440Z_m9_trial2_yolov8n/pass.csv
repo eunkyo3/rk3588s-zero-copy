@@ -1,0 +1,88 @@
+# start_time_utc: 2026-12-03T02:44:43Z
+# run_kind: check
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m9_commit: 8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d
+# freeze_m9_commit: none
+# amendment: A19
+# code_commit: 8dd66e75a76880ac634d4366a7a9949c659cc33f
+# record: 20261203T024440Z_m9_trial2_yolov8n
+# ntp_synchronized: yes
+# model: yolov8n
+# model_file: yolov8n_i8.rknn
+# model_sha256: 04a76611a785802b08703192455994e07bbfe4531821ae7ed35faf78fe1ec1ee
+# precision: int8
+# map_rule: yolov8_map: conf 0.001, first 30000, class-wise greedy NMS at IoU 0.7, max 300
+# pipeline_post: yolov8_post, conf 0.25, NMS 0.45
+# manifest: /home/pi/m9_frames/manifest.tsv
+# manifest_sha256: 01a1efc7b24a42b8b3466d56686de6530006189574aabd4f888a36177adc81de
+# manifest_rows_sha256: 5885a9b0089b7a2a188998c3435381625c5b367b5ef07d937df5bc4343fb3e8f
+# images_planned: 50
+# arms: b c r
+# c_twice: no
+# sdk_version: 2.3.2 (429f97ae6b@2025-04-09T09:09:27) / driver 0.9.8
+# npu: each arm its own contexts, context 0 on NPU core 0, M1's output bindings
+# backend_b: {"slot_memory": "CPU (std::vector)", "decoder_buffer_access": "mmap per buffer, DMA_BUF_IOCTL_SYNC START/END(READ) per frame", "opencv_interpolation": "INTER_AREA, luma box moved by one pixel at 1/3 scale", "opencv_color": "COLOR_YUV2RGB_NV12 (BT.601 limited)", "input_binding": "memcpy into rknn_create_mem bound with rknn_set_io_mem, UINT8 NHWC", "decoder_buffers_per_channel_max": 0, "decoder_buffers_retired": 0}
+# backend_c: {"slot_heap": "system-uncached-dma32", "rga_core_mask": "0x3", "rga_color": "IM_YUV_TO_RGB_BT601_LIMIT", "input_binding": "UINT8 NHWC rknn_create_mem_from_fd", "output_coherence_check": true, "decoder_buffers_per_channel_max": 0, "decoder_buffers_retired": 0}
+# backend_r: {"slot_memory": "CPU (std::vector)", "decoder_buffer_access": "mmap per buffer, DMA_BUF_IOCTL_SYNC START/END(READ) per frame", "opencv_interpolation": "INTER_LINEAR", "opencv_color": "COLOR_YUV2RGB_NV12 (BT.601 limited)", "input_binding": "memcpy into rknn_create_mem bound with rknn_set_io_mem, UINT8 NHWC", "decoder_buffers_per_channel_max": 0, "decoder_buffers_retired": 0}
+# frame_heap: system-uncached-dma32
+# frame_descriptor: 1 object(s) of 4177920 bytes modifier 0; 1 layer(s) NV12 with 2 planes [object 0 offset 0 pitch 1920] [object 0 offset 2088960 pitch 1920]; frame 1920x1080; AVFrame format AV_PIX_FMT_DRM_PRIME, no hw_frames_ctx; rows 1080 to 1087 of the luma plane 0, the bytes after the chroma rows 0
+# guard_mae: 10
+# compare_dump_sha256: 0cf2472e5cf303ac918b1fcbe694523cedad145c3afed63e0bee59019c1b646b
+# fixed_clocks: policy0_khz: 1800000; policy4_khz: 2208000; policy6_khz: 2208000; dmc_hz: 2112000000; npu_hz: 1000000000
+# user: root
+# post_objects_sha256: {"build/CMakeFiles/core.dir/src/core/yolov8_post.cpp.o": "536b9351e78e815c09ba6e8c4f643e06e2e06454028163362ed5eaeaa4adbfa2", "build/CMakeFiles/core.dir/src/core/yolov8_post_neon.cpp.o": "3956c1ba1f541bfe6ebd44b67cef4b67403eb1c1deb31cd842354d034bae7555", "build/CMakeFiles/core.dir/src/core/yolov10_post.cpp.o": "b7642a3b11681ac79c4d0f0bb494f04988eb444bfdc9361f195983560f7cbeb8", "build/CMakeFiles/core.dir/src/core/pipeline_post.cpp.o": "28a471ca0bfa158e34d320c05c6d68950e665b62c9c43d38f7d03baec9c9a14a"}
+# map_rule_object_sha256: 94f5f4316f0505c5b1ac0d298258d578c910f697b475c112712a89dec38be35e
+# preprocess_objects_sha256: {"build/CMakeFiles/core.dir/src/preprocess/cpu_common.cpp.o": "19c900cd0840c36283a85e0c07b7fe34bbc3c91d1dd7235234411056bb29cc96", "build/CMakeFiles/core.dir/src/preprocess/cpu_copy.cpp.o": "e99d168f8074409d14c5b0ab89c0de9d1a15e8c77f1a071850227bd4eb4bb2a7", "build/CMakeFiles/core.dir/src/preprocess/zero_copy_rga.cpp.o": "7ddd5060afe89910654feddc79ad0211cdb469b10971cbf59456b437613fab06"}
+# npu_object_sha256: 01db03a89aeeefa94e4ca84ea9fc2da1fef2519ff469cdc926b6a9020f929c14
+key,value
+images,50
+images_planned,50
+dumped_images,50
+dump_compared_with,results/check/20261203T024400Z_m9_trial_yolov8n/dump
+detections_b,15000
+images_tied_b,50
+pipeline_detections_b,233
+reference_checks_b,1
+dump_images_compared_b,50
+dump_images_differing_b,0
+sha256_b_map_detections_tsv,32f9ef1d4f1606541bac97b18978756ddbb89d1a3d6efe34a7d56161aede6e55
+sha256_b_map_images_tsv,2421cbd76e7504b1d96fd9aa45ef4cae32a531c871a1575b6a3752ac6fa4477c
+sha256_b_pipeline_detections_tsv,e7f683bdfffba3e3a71275b28c7c457ae64016c6a797840d966b0cd7a1f69916
+sha256_b_pipeline_images_tsv,8099ebdd80c2c18035f7ce18cadee89c765ad805f22db13d2fa0c170ea73228e
+detections_c,15000
+images_tied_c,50
+pipeline_detections_c,234
+reference_checks_c,1
+dump_images_compared_c,50
+dump_images_differing_c,0
+sha256_c_map_detections_tsv,30032bdbd192a2dc9b9b55b97a734eca79dd21df3b8bc330866f45ffd50cefe1
+sha256_c_map_images_tsv,af2e657df21c0061f67111dde8107e582166b1126edf003ab0ba33c0b21145e0
+sha256_c_pipeline_detections_tsv,2f9431ad85fdd60c55a052baae3831f489e6679051c5f401d6cf2ef75709f115
+sha256_c_pipeline_images_tsv,97190fef50a57ede78ec5c0dac80a2792e86ed251c3ec88a18c3f82bd64ef30d
+detections_r,15000
+images_tied_r,50
+pipeline_detections_r,238
+reference_checks_r,1
+dump_images_compared_r,50
+dump_images_differing_r,0
+sha256_r_map_detections_tsv,973f605a7301b8c6982baa4ed76f870726c50a98622481793b544173db2049da
+sha256_r_map_images_tsv,71335c3de5a4af41d0f374233847519ee49e4da800d7d0ac4eb4825eb1879b16
+sha256_r_pipeline_detections_tsv,05be0fd6089f445b86f9023fcad9997dfec771db5ce19b7feebaee75a13761de
+sha256_r_pipeline_images_tsv,0607996723848ef08140dab90637abd16b916eae8d2e9a7c44f67925b8c9245b
+images_above_guard_c,0
+images_above_guard_c2,n/a
+images_above_guard_list,none
+seconds,12
+decode_s,2.8
+arms_s,5.0
+post_s,1.8
+vm_hwm_kb,209132
+vm_rss_end_kb,203024
+temp_max_mc,45307
+temp_max_zone,bigcore1-thermal
+out,results/check/20261203T024440Z_m9_trial2_yolov8n/dets
+sha256_tensors_tsv,cc8ce2b551c42632f716de78b55a8c6426dbc64b6c418411623c835087a6aecb
+sha256_dump_sha256,0cf2472e5cf303ac918b1fcbe694523cedad145c3afed63e0bee59019c1b646b
+valid,1
+reason,none

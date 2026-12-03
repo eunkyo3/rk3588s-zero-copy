@@ -1,0 +1,40 @@
+# start_time_utc: 2026-12-03T00:33:09Z
+# run_kind: check
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m9_commit: 8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d
+# freeze_m9_commit: none
+# amendment: A19
+# code_commit: 8dd66e75a76880ac634d4366a7a9949c659cc33f
+# record: 20261203T003308Z_m9_model_rgb
+# ntp_synchronized: yes
+# model: yolov8s
+# model_file: yolov8s_i8.rknn
+# model_sha256: 68bbf534f68d9bb93077825f30fd3917c74b77e9eb003c464383b3116be32cf1
+# precision: int8
+# map_rule: yolov8_map: conf 0.001, first 30000, class-wise greedy NMS at IoU 0.7, max 300
+# pipeline_post: yolov8_post, conf 0.25, NMS 0.45
+# manifest: /home/pi/m9_model_work/manifest.tsv
+# manifest_sha256: 4df5e61e79d1092bd1b098278494bcf70cb846ff1d3fc4f6c11b4e591ff19101
+# manifest_rows_sha256: 611b1095c4d9e17a8f0227023300e1b7330d2b8537256e705264670be16ed4d3
+# images_planned: 21
+# sdk_version: 2.3.2 (429f97ae6b@2025-04-09T09:09:27) / driver 0.9.8
+# npu: context 0, NPU core 0; input bound as B binds its slots (CpuSlots), M1's output bindings
+# post_objects_sha256: {"build/CMakeFiles/core.dir/src/core/yolov8_post.cpp.o": "536b9351e78e815c09ba6e8c4f643e06e2e06454028163362ed5eaeaa4adbfa2", "build/CMakeFiles/core.dir/src/core/yolov8_post_neon.cpp.o": "3956c1ba1f541bfe6ebd44b67cef4b67403eb1c1deb31cd842354d034bae7555", "build/CMakeFiles/core.dir/src/core/yolov10_post.cpp.o": "b7642a3b11681ac79c4d0f0bb494f04988eb444bfdc9361f195983560f7cbeb8", "build/CMakeFiles/core.dir/src/core/pipeline_post.cpp.o": "28a471ca0bfa158e34d320c05c6d68950e665b62c9c43d38f7d03baec9c9a14a"}
+# map_rule_object_sha256: 94f5f4316f0505c5b1ac0d298258d578c910f697b475c112712a89dec38be35e
+# npu_object_sha256: 01db03a89aeeefa94e4ca84ea9fc2da1fef2519ff469cdc926b6a9020f929c14
+key,value
+images,21
+images_planned,21
+detections,6300
+images_tied,20
+pipeline_detections,284
+reference_checks,21
+dumped_images,21
+sha256_map_detections_tsv,86dc65df4919827ed03e823f116deed5106345ab247fd9812053b024c83a8da9
+sha256_map_images_tsv,bc42ac47906142cf5167fdf71025b4392b10841ebb988ec51ceb4967c0a10066
+sha256_pipeline_detections_tsv,00771a601d2915d07f9ac239fc485d320c1137713eb98bf0ecdbba7dc293c96c
+sha256_pipeline_images_tsv,f15dec1edb55a5aa88b8f1127a889f9f09e1a4352d3e55fb80ac1fb8e74b1d06
+sha256_dump_sha256,8eb77b4b1a88f874a2b8d31429d17e9363ba84cc96c31f5ed9df59cb0900610c
+valid,1
+reason,none

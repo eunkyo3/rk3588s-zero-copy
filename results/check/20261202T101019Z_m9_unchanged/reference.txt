@@ -1,0 +1,12 @@
+start_time_utc: 2026-12-02T10:10:20Z
+run_kind: check
+prereg_m9_commit: 8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d
+code_commit: 8dd66e75a76880ac634d4366a7a9949c659cc33f
+reference_tag: freeze-m8
+reference_commit: 0306f052a51ee313368a5064327d09e43c53c1af
+reference_dir: /home/pi/m9_freeze_m8
+changed_sources: none
+compiler: /usr/bin/c++
+reference_compiler: /usr/bin/c++
+reference_status:
+reference_diff_stat:

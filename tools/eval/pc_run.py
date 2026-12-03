@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Runs one of M4's tools on the PC in the evaluation image, after the checks of prereg/M4.md §4.
+"""Runs one of M4's or M9's tools on the PC in the evaluation image, after the checks of prereg/M4.md §4, which
+prereg/M9.md §1 takes over for M9's frame preparation and evaluation (run kinds check and m9).
 
 Before the container starts, on the host (Windows):
   - the code: the repository's HEAD commit. The tool must be tracked by git; a tracked file that differs
     from HEAD, or an untracked file under tools/ or tests/ (which the tool could import), refuses the run.
-    --allow-dirty lets a check run from such a tree (development only; recorded), never a run of kind m4;
+    --allow-dirty lets a check run from such a tree (development only; recorded), never a run of kind m4
+    or m9. A run of kind m9 (the evaluation of M9's passes) also needs HEAD's src/, tools/, tests/ and
+    CMakeLists.txt to equal those of freeze-m9's commit in docs/notes/env.md (or of the amendment's Release that
+    tools/stream_session.py's M9_CODE_TAG names): the evaluation is frozen code like the board's (M9 §9);
   - the evaluation image: its ID must be tools/eval/image_id.txt's, and the container runs by that ID;
   - the CPU model (Win32_Processor's Name);
   - the host clock's offset from NTP: `w32tm /stripchart /computer:time.windows.com /samples:3 /dataonly`.
@@ -59,8 +63,8 @@ NTP_SERVER = "time.windows.com"
 MAX_OFFSET_S = 1.0  # M4 §4, for the host's offset from NTP and the container's from the host
 CONTAINER = ["--network", "none", "--security-opt", "no-new-privileges"]
 MEMORY = ["--memory=2g", "--memory-swap=4g"]
-LARGE_MEMORY_GB = {"tools/m4_coco.py": 6}  # without swap
-KINDS = ("check", "m4")
+LARGE_MEMORY_GB = {"tools/m4_coco.py": 6, "tools/m9_coco.py": 6}  # without swap
+KINDS = ("check", "m4", "m9")
 SAMPLE = re.compile(r"^\s*[0-9]{1,2}:[0-9]{2}:[0-9]{2},\s*(.*?)\s*$")  # w32tm /dataonly: "hh:mm:ss, <value>"
 OFFSET = re.compile(r"([+-][0-9]+\.[0-9]+)s")
 CLOCK = "import sys, time\nfor line in sys.stdin:\n    print(repr(time.time()), flush=True)\n"
@@ -193,7 +197,25 @@ def stage_fields(kind):
     return {"run_kind": kind, "prereg_v1_commit": ss.PREREG_V1_COMMIT, "freeze_m1_commit": ss.FREEZE_M1_COMMIT,
             "prereg_m4_commit": ss.PREREG_M4_COMMIT,
             "freeze_m4_commit": ss.registration_rows(env).get("freeze-m4", ("none", None))[0],
+            "prereg_m9_commit": ss.PREREG_M9_COMMIT,  # M9 §8: its tools' headers carry both
+            "freeze_m9_commit": ss.registration_rows(env).get("freeze-m9", ("none", None))[0],
             "amendment": amendments[-1] if amendments else "none"}
+
+
+def m9_code_problem():
+    """M9 §9: why HEAD's code is not that of the stage whose code M9's runs and passes use (stream_session.M9_CODE_TAG:
+    freeze-m9, or an amendment's Release), or None: its commit from docs/notes/env.md, and HEAD's src/, tools/, tests/
+    and CMakeLists.txt equal to that commit's. With code_state, which refuses a tree that differs from HEAD, a run of
+    kind m9 then evaluates with the frozen tools."""
+    env = (REPO / ss.ENV_MD).read_text(encoding="utf-8")
+    commit = ss.registration_rows(env).get(ss.M9_CODE_TAG, ("none", None))[0]
+    if commit == "none":
+        return f"{ss.ENV_MD} has no row for {ss.M9_CODE_TAG}, whose code a run of kind m9 uses (M9 §9)"
+    code, _ = run(["git", "-C", str(REPO), "diff", "--quiet", commit, "HEAD", "--", *ss.M9_CODE_PATHS])
+    if code:
+        return (f"HEAD's {', '.join(ss.M9_CODE_PATHS)} differ from {ss.M9_CODE_TAG}'s ({commit}), or git cannot "
+                "compare them: a run of kind m9 uses the frozen code (M9 §9)")
+    return None
 
 
 def code_state(tool, allow_dirty):
@@ -287,8 +309,8 @@ def main(argv):
         problem = "name a tool of the repository after --, e.g. -- tools/m4_prep.py, or give --checks-only alone"
     elif tool and not (REPO / tool[0]).is_file():
         problem = f"no {tool[0]} in the repository"
-    elif a.allow_dirty and a.kind == "m4":
-        problem = "--allow-dirty is for development checks, never a run of kind m4"
+    elif a.allow_dirty and a.kind in ("m4", "m9"):
+        problem = f"--allow-dirty is for development checks, never a run of kind {a.kind}"
     elif tool and sys.platform == "win32" and a.data.startswith("/"):
         problem = f"--data {a.data} is a Git Bash path; give D:/... instead"
     elif tool and not Path(a.data).is_dir():
@@ -300,6 +322,12 @@ def main(argv):
         stage = stage_fields(a.kind)
         if a.kind == "m4" and stage["freeze_m4_commit"] == "none":
             raise Refused("run kind m4 comes after freeze-m4, which has no row in docs/notes/env.md yet (M4 §4)")
+        if a.kind == "m9" and stage["freeze_m9_commit"] == "none":
+            raise Refused("run kind m9 comes after freeze-m9, which has no row in docs/notes/env.md yet (M9 §8)")
+        if a.kind == "m9":
+            problem = m9_code_problem()
+            if problem:
+                raise Refused(problem)
         pc = checks(a.image, tool[0] if tool else None, a.allow_dirty)
     except (Refused, OSError, ss.Stop) as e:
         print(f"pc_run: not starting: {e}", file=sys.stderr)

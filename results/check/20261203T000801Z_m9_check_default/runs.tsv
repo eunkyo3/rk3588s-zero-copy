@@ -1,0 +1,2 @@
+seq	name	phase	variant	channels	condition	repetition	attempt	exit	valid	passed	reasons	warnings	trip_samples	gate_soc_mc	clock_offset_ms	start_utc	end_utc	replaces
+1	01_m9_default_C_2ch	m9_default	C	2	main	1	1	0	1				0	37000	0.2	2026-12-03T00:18:13Z	2026-12-03T00:18:45Z	

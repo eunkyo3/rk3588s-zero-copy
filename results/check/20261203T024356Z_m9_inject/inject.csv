@@ -1,0 +1,40 @@
+# start_time_utc: 2026-12-03T02:43:56Z
+# run_kind: check
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m9_commit: 8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d
+# freeze_m9_commit: none
+# amendment: A19
+# code_commit: 8dd66e75a76880ac634d4366a7a9949c659cc33f
+# record: 20261203T024356Z_m9_inject
+# ntp_synchronized: yes
+# model_sha256: 04a76611a785802b08703192455994e07bbfe4531821ae7ed35faf78fe1ec1ee
+# decoder: h264_rkmpp, ffmpeg 8b4385e9
+# source: /home/pi/media/bench/pexels_36330861.mp4
+# source_sha256: 435a6b05ffb60cf1f0bb4e60c86c8a2f5d5a56a5aa9ca145d845c9a5fffc37ce
+# frames_planned: 10
+# frame_step: 30
+# frame_heap: system-uncached-dma32
+# frame_descriptor: 1 object(s) of 4177920 bytes modifier 0; 1 layer(s) NV12 with 2 planes [object 0 offset 0 pitch 1920] [object 0 offset 2088960 pitch 1920]; frame 1920x1080; AVFrame format AV_PIX_FMT_DRM_PRIME, no hw_frames_ctx; rows 1080 to 1087 of the luma plane 0, the bytes after the chroma rows 0
+# backend_b: {"slot_memory": "CPU (std::vector)", "decoder_buffer_access": "mmap per buffer, DMA_BUF_IOCTL_SYNC START/END(READ) per frame", "opencv_interpolation": "INTER_AREA, luma box moved by one pixel at 1/3 scale", "opencv_color": "COLOR_YUV2RGB_NV12 (BT.601 limited)", "input_binding": "memcpy into rknn_create_mem bound with rknn_set_io_mem, UINT8 NHWC", "decoder_buffers_per_channel_max": 0, "decoder_buffers_retired": 0}
+# backend_c: {"slot_heap": "system-uncached-dma32", "rga_core_mask": "0x3", "rga_color": "IM_YUV_TO_RGB_BT601_LIMIT", "input_binding": "UINT8 NHWC rknn_create_mem_from_fd", "output_coherence_check": true, "decoder_buffers_per_channel_max": 0, "decoder_buffers_retired": 0}
+# preprocess_objects_sha256: {"build/CMakeFiles/core.dir/src/preprocess/cpu_common.cpp.o": "19c900cd0840c36283a85e0c07b7fe34bbc3c91d1dd7235234411056bb29cc96", "build/CMakeFiles/core.dir/src/preprocess/cpu_copy.cpp.o": "e99d168f8074409d14c5b0ab89c0de9d1a15e8c77f1a071850227bd4eb4bb2a7", "build/CMakeFiles/core.dir/src/preprocess/zero_copy_rga.cpp.o": "7ddd5060afe89910654feddc79ad0211cdb469b10971cbf59456b437613fab06"}
+# npu_object_sha256: 01db03a89aeeefa94e4ca84ea9fc2da1fef2519ff469cdc926b6a9020f929c14
+# video_source_object_sha256: 99f57937d8fc579899aa735dc4feda4417782325e2708a1ca338162d59499e3a
+key,value
+frames,10
+frames_planned,10
+video_frames_read,271
+b_equal_frames,10
+c_equal_frames,10
+c_two_runs_equal_frames,10
+mean_mae_b_injected_vs_decoded,0
+mean_mae_c_injected_vs_decoded,0
+mean_mae_c_two_runs,0
+distinct_decoded_tensors_b,10
+distinct_decoded_tensors_c,10
+decoded_tensors_all_differ,1
+decoder_descriptor,1 object(s) of 4177920 bytes modifier 0; 1 layer(s) NV12 with 2 planes [object 0 offset 0 pitch 1920] [object 0 offset 2088960 pitch 1920]; frame 1920x1080
+sha256_inject_frames_csv,4301a6ef24c7b238bc30c237797c6d6a3e1cd51a263a37ce1b3ad872778c49ca
+complete,1
+reason,none
