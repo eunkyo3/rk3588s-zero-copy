@@ -33,6 +33,7 @@ M1-0에서 기록한 보드와 툴체인의 기준선이다. 참고용이다. �
 | [`prereg-m8`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/prereg-m8) | `c1d82c3405ebf4cf3dc59d2e729729035ec920d1` | 2026-11-30T00:58:47Z |
 | [`amend-A19`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/amend-A19) | `0306f052a51ee313368a5064327d09e43c53c1af` | 2026-12-01T00:04:50Z |
 | [`freeze-m8`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/freeze-m8) | `0306f052a51ee313368a5064327d09e43c53c1af` | 2026-12-01T00:04:50Z |
+| [`prereg-m9`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/prereg-m9) | `8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d` | 2026-12-02T05:48:40Z |
 
 기준 시각은 `created_at`이다(PROTOCOL §1). 태그가 가리키는 커밋은 PR #1의 머지 커밋이며, 그 커미터 날짜(2026-10-30T01:58:11Z)는 쓰지 않는다. `amend-A8`은 `freeze-m1` 전에 만든 수정 기록의 Release로, 그 항목이 등록하는 검사에 기준 시각을 주기 위한 것이다([A8](../../prereg/AMENDMENTS.ko.md)). 태그가 가리키는 커밋은 PR #12의 머지 커밋이다. GitHub는 그 커밋의 시각을 Release의 `created_at`으로 주며, Release는 2026-11-03T01:40:12Z에 공개됐다. 검사는 둘 다 지난 02:19:49Z에 시작했다.
 
@@ -65,6 +66,8 @@ M1-0에서 기록한 보드와 툴체인의 기준선이다. 참고용이다. �
 `prereg-m8`은 M8 사전 등록의 1단계인 [prereg/M8.md](../../prereg/M8.ko.md)다. PR #118의 머지 커밋을 가리킨다. 여기서도 GitHub는 커밋의 시각을 `created_at`으로 주며, Release는 2026-11-30T01:08:58Z에 공개됐다. 머리말에 `prereg-m8`을 적는 모든 M8 점검 실행은 둘 다 지난 뒤에 시작한다. 2단계가 `tools/check_prereg_order.py`에 실행 종류 `m8`을 더하면 그 도구가 이를 검사한다(M8 §8).
 
 `amend-A19`와 `freeze-m8`은 둘 다 PR #120의 머지 커밋을 가리킨다. 이 PR은 A19, M8의 옵션, 그 도구를 더한다. M8 등록의 2단계다(M8 §8 4단계). 여기서도 GitHub는 커밋의 시각을 `created_at`으로 주며, Release는 2026-12-01T00:09:40Z와 00:09:44Z에 공개됐다. M8 스윕의 모든 실행은 둘 다 지난 뒤에 시작하고, `tools/check_prereg_order.py`가 이를 검사한다. 세션 도구는 `freeze-m8`의 행이 이 표에 있어야, 그리고 `src/`, `tools/`, `tests/`, `CMakeLists.txt`가 그 커밋과 같은 체크아웃에서만 스윕을 시작한다.
+
+`prereg-m9`은 M9 사전 등록의 1단계인 [prereg/M9.md](../../prereg/M9.ko.md)다. PR #125의 머지 커밋을 가리킨다. 여기서도 GitHub는 커밋의 시각을 `created_at`으로 주며, Release는 2026-12-02T05:50:13Z에 공개됐다. 머리말에 `prereg-m9`을 적는 모든 M9 점검 실행은 둘 다 지난 뒤에 시작한다. 2단계가 `tools/check_prereg_order.py`에 실행 종류 `m9`를 더하면 그 도구가 이를 검사한다(M9 §8).
 
 ## 보드 기준선
 
