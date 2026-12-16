@@ -174,7 +174,7 @@ RGA3와 RGA2는 스케일링 샘플링이 달라서, C 경로는 RGA 작업을 R
 
 ## 네트워크
 
-보드 관리는 Wi-Fi(`wlan0`)로 한다. RTSP 스트림(PROTOCOL §3)은 송출 PC와 보드 `eth1`을 잇는 직결 케이블로 받는다. 2026-11-02에 구성했다.
+보드 관리는 Wi-Fi(`wlan0`)로 한다. RTSP 스트림(PROTOCOL §3)은 송출 PC와 보드 `eth1`을 잇는 직결 케이블로 받는다. 2026-11-02에 구성했다. 이것이 2026-12-03까지 모든 세션의 스트림 서버였고, 2026-12-07의 세션이 닿지 못한 서버다. 2026-12-15부터는 케이블이 다른 기계로 가며, [아래](#2026-12-15부터의-스트림-서버)에 적는다.
 
 | | 보드 | 송출 PC |
 |---|---|---|
@@ -196,6 +196,34 @@ RGA3와 RGA2는 스케일링 샘플링이 달라서, C 경로는 RGA 작업을 R
   - 2026-11-03 02:19 UTC부터 보드는 유선 링크로 PC 시간에 맞춘다. `/etc/systemd/timesyncd.conf.d/50-bench.conf`가 `NTP=10.88.0.1`, `FallbackNTP=ntp.ubuntu.com`을 정하고, 04:10 UTC부터는 `PollIntervalMaxSec=64`도 정한다.
   - PC의 `/etc/chrony.conf`에는 `allow 10.88.0.2/32`가 있고, 방화벽은 `10.88.0.2`의 NTP만 받는다.
   - 그전에는 보드가 Wi-Fi로 `ntp.ubuntu.com`에 맞췄고, PC 시계에서 보드 시계를 뺀 차이가 +8 ms(PC가 빠름)에서 −5 ms 너머까지 흔들렸다. PC 시간에 맞춘 뒤 세션들은 0 ~ −3 ms를 기록했고, 폴링 간격을 바꾼 뒤 `timesyncd`가 보고한 차이는 −0.14 ms다(손으로 읽었고 기록은 남지 않음. [AMENDMENTS A9](../../prereg/AMENDMENTS.ko.md)).
+
+### 2026-12-15부터의 스트림 서버
+
+송출 PC는 이제 프로젝트에서 쓸 수 없다. 2026-12-15부터 스트림은 운영자 PC의 가상 머신 `rkzc-stream`에서 같은 케이블로 온다. 그 케이블은 이제 운영자 PC의 이더넷 포트에 꽂혀 있다([AMENDMENTS A21](../../prereg/AMENDMENTS.ko.md)). 보드 쪽은 바뀌지 않았다. 보드는 2026-12-15에, 운영자의 메모가 케이블을 옮긴 때로 적은 무렵에 재시작됐다. 그 뒤 보드에서 읽은 것은 A21에 있다.
+
+| | 보드 | 스트림 서버 |
+|---|---|---|
+| 인터페이스 | `eth1`, 1000 Mb/s 전이중 | 게스트의 `eth1`. 호스트의 이더넷 포트(Realtek PCIe GbE, 1000 Mb/s 전이중)에 묶인 Hyper-V 외부 스위치(`bench-link`)에 있다. 호스트 자신의 시스템은 그 스위치에 어댑터가 없다. |
+| 주소 | `10.88.0.2/24` | `10.88.0.1/24`, 고정, 게이트웨이 없음 |
+
+- **호스트:** HP ProBook 470 G3, Intel Core i7-6500U(2코어, 4스레드), RAM 16 GB, Windows 11 Pro 10.0.26100과 Hyper-V. AC 전원이고, 대기 모드와 최대 절전은 꺼져 있으며, 덮개를 닫아도 아무 동작도 하지 않는다. 운영자의 PC이며, 자신의 네트워크에는 Wi-Fi로 닿는다. 가상 머신이 도는 동안 Docker Desktop은 꺼 둔다.
+- **가상 머신:** 2세대(구성 버전 12.0), 가상 프로세서 2개, 고정 메모리 2,048 MB, 디스크 10 GB, 검사점 없음, 자동 시작 없음. Hyper-V의 시간 동기화 서비스는 이 가상 머신에 대해 꺼져 있다.
+  - 첫째 인터페이스는 Hyper-V의 "Default Switch"(NAT)에 있다. 운영자의 접근과 인터넷에 쓴다. 둘째가 위의 것이다.
+- **게스트:** Rocky Linux 9.9, 커널 5.14.0-741.22.1.el9_9. `Rocky-9-GenericCloud-Base-9.9-20261112.0.x86_64.qcow2`(SHA-256 `4f88f420…`)에서 만들었고, 패키지는 하나도 업데이트하지 않았다. 설치한 것: git 2.52.1, firewalld 1.3.4, xz.
+  - mediamtx는 `stream-server/fetch_mediamtx.sh`로 받은 v1.21.2이고, ffmpeg는 johnvansickle.com의 7.0.2 정적 빌드(압축 파일의 SHA-256 `abda8d77…`)를 사용자 `~/.local/bin`에 두었다. 세션 도구가 확인하는 SHA-256으로 송출 PC의 것과 같은 파일이다.
+  - 저장소는 송출 PC의 커밋인 `7a438ae`에 있고, 로컬 변경이 없다.
+  - 방화벽(`firewalld`, `public` 존)은 `10.88.0.2`에서 오는 TCP 8554와 NTP만 받고, 그 옆에 존이 원래 가진 서비스(ssh, dhcpv6-client, cockpit. cockpit을 듣는 것은 없다)가 있다.
+  - 준비된 영상 4개를 보드에서 복사해 `~/media/bench`에 두었고, 해시가 manifest와 일치한다.
+  - `/etc/polkit-1/rules.d/49-rkzc-inhibit.rules`가 사용자에게 logind의 inhibitor를 잡도록 허용한다. 이것이 없으면 SSH로 하는 `systemd-inhibit`가 거부되는데, 세션 도구는 그 아래에서 서버를 시작한다.
+  - 저널은 디스크에 둔다.
+- **시간:** 게스트는 chrony로 `2.rocky.pool.ntp.org`에 시간을 맞추고(stratum 2), `10.88.0.2`에 시간을 준다(`allow 10.88.0.2/32`). 보드의 `timesyncd` 설정은 바뀌지 않았다.
+- **보드의 `/home/pi/.ssh/known_hosts`**는 2026-12-15부터 새 서버의 호스트 키를 담고 있다. 예전 파일은 그 옆에 `known_hosts.stream-pc-20261215`로 있다.
+- **왕복 시간:** 서버에서 보드로 보낸 ping은 20개 패킷에서 최소 0.6 ms, 평균 1.3 ms, 최대 8.5 ms였다. 세션 도구의 시계 교환은 아래 점검의 두 세션에서 왕복 2.2 ms와 3.1 ms였고, 서버의 시계가 보드의 시계보다 1.2 ms와 1.0 ms 빠르다고 보았다.
+- **확인:** 2026-12-16에 `m9-check`의 두 부분을 새 서버의 기능 확인으로 했다([results/check/20261216T035725Z_m9_server_default](../../results/check/20261216T035725Z_m9_server_default), [results/check/20261216T041058Z_m9_server_arms](../../results/check/20261216T041058Z_m9_server_arms)).
+  - 2채널과 8채널에서 모든 채널이 30.000 fps로 디코딩됐고, 디코더 드롭이 없었으며, 드롭률은 0이었다.
+  - 서버 로그에 오류와 경고가 없었다.
+  - 8개 채널의 도착 위상은 200 ms 주기 가운데 73.1 ms와 76.3 ms에 걸쳐 퍼져 있었다. 송출 PC에서는 2026-12-03의 같은 점검에서 7.1 ms였다([AMENDMENTS A21](../../prereg/AMENDMENTS.ko.md)).
+- **만든 방법:** [docs/report/M9_server_build.txt](../report/M9_server_build.txt).
 
 ## 남은 항목
 
