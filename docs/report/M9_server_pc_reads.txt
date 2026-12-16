@@ -1,0 +1,40 @@
+# The operator's notes of the reads made on the stream server around M9's first session of m9_s (2026-12-07, the
+# stream PC) and around the check sessions with the new stream server (2026-12-16, the virtual machine rkzc-stream):
+# prereg/M9.md §4, amendment A21. Written on the operator's PC, not on the board: one read per line,
+# "<UTC time> <what the read found>". Each read: the file stream-server/session_done and the last line of the
+# server's log. The times are those of the operator's PC. The SSH journals are in
+# docs/report/M9_server_ssh_journals.txt.
+#
+# 2026-12-07, m9_s's first session (20261207T082541Z_m9_s), the stream PC read over the LAN. The launching
+# connection to the board: 08:25:25Z to 08:25:26Z; the session tool started 15 s later, at 08:25:41Z, and stopped at
+# 08:26:31Z without a run; its last line is of 08:27:17Z. The operator's script was started for 10 reads, the first
+# 840 s after the launch and then one every 600 s.
+2026-12-07T08:25:23Z before the launch, no session running: the stream PC answers over the LAN; session_done names 20261203T072036Z_p_cap_s
+2026-12-07T08:39:33Z nothing came back from the stream PC
+2026-12-07T08:49:41Z nothing came back from the stream PC
+2026-12-07T08:59:50Z nothing came back from the stream PC
+# 09:01:11Z: the operator's harness reported that it had stopped the script, the PC being short of memory (1.8 GB
+# free at 09:01:36Z). The script's log has its other seven reads all the same, so the script itself ran on to its
+# tenth read; nobody looked at them that day. The script kept no error text of a read: "nothing came back" is an
+# empty line in its log. The reads lie 608 to 609 s apart for a wait of 600 s, which fits a connection that timed out.
+2026-12-07T09:09:58Z nothing came back from the stream PC
+2026-12-07T09:20:07Z nothing came back from the stream PC
+2026-12-07T09:30:16Z nothing came back from the stream PC
+2026-12-07T09:40:25Z nothing came back from the stream PC
+2026-12-07T09:50:33Z nothing came back from the stream PC
+2026-12-07T10:00:42Z nothing came back from the stream PC
+2026-12-07T10:10:51Z nothing came back from the stream PC
+2026-12-08T00:26:51Z no answer from the stream PC (ssh to its LAN address timed out)
+# 2026-12-08T00:27:44Z: the operator connected to the board, 16 h after the session's start, and read the session's
+# record: stopped at 08:26:31Z on 12-07 at its first step.
+#
+# 2026-12-16, the check sessions with the new stream server, read over Hyper-V's internal switch (the operator's PC
+# is the server's host). The ambient temperature, 25 °C, was reported by the operator at about 03:56Z.
+# m9-check --part default (20261216T035725Z_m9_server_default): launching connection to the board 03:57:09Z to
+# 03:57:10Z, tool started 03:57:25Z, idle from 03:57:45Z, end 04:08:26Z. The script: first read 780 s after the launch.
+# m9-check --part arms (20261216T041058Z_m9_server_arms): launching connection 04:10:43Z, tool started 04:10:58Z,
+# idle from 04:11:13Z, end 04:23:28Z. The script: first read 800 s after the launch.
+2026-12-16T03:56:58Z before the first session: the server answers; nothing runs on it; chrony synchronized (stratum 2)
+2026-12-16T04:10:17Z session_done names 20261216T035725Z_m9_server_default (end 04:08:26Z); no read during that session
+2026-12-16T04:24:11Z session_done names 20261216T041058Z_m9_server_arms (end 04:23:28Z); no read during that session
+2026-12-16T04:25:15Z after the sessions: the read of the server's journal, of its manifest's hash and a ping to the board

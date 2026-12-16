@@ -1,0 +1,115 @@
+mpp[5695]: mpp_platform: client 18 driver is not ready!
+bench: B, 8 channels, warm-up 20 s, window 10 s -> results/check/20261216T041058Z_m9_server_arms/01_m9_check_B_8ch
+mpp[5695]: mpp_info: mpp version: c1f1c12d author: Yandong Lin   2025-09-30 fix[h265d]: Fix rps data update issue
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+mpp[5695]: h264d_sei: seq_parameter_set_id 0 may be invalid
+window_s: 10
+warmup_start_utc: 2026-12-16T04:21:16.459Z
+window_start_utc: 2026-12-16T04:21:36.459Z
+window_end_utc: 2026-12-16T04:21:46.459Z
+process_cpu_s: 3.840
+process_cpu_a76_s: 3.830
+process_cpu_a55_s: 0.020
+process_cpu_unattributed_s: -0.010
+system_cpu0_s: 0.230
+system_cpu1_s: 0.380
+system_cpu2_s: 0.060
+system_cpu3_s: 0.000
+system_cpu4_s: 1.150
+system_cpu5_s: 1.130
+system_cpu6_s: 1.170
+system_cpu7_s: 1.380
+system_cpu0-3_s: 0.670
+system_cpu4-5_s: 2.280
+system_cpu6-7_s: 2.550
+system_cpu_total_s: 5.500
+schedstat_version: 15
+schedstat_cpu0_s: 0.155
+schedstat_cpu1_s: 0.031
+schedstat_cpu2_s: 0.018
+schedstat_cpu3_s: 0.012
+schedstat_cpu4_s: 0.921
+schedstat_cpu5_s: 1.013
+schedstat_cpu6_s: 0.870
+schedstat_cpu7_s: 1.032
+schedstat_cpu0-3_s: 0.217
+schedstat_cpu4-5_s: 1.934
+schedstat_cpu6-7_s: 1.902
+schedstat_cpu_total_s: 4.052
+decode_fps_min: 30.000
+decode_fps_max: 30.000
+drift_max_s: 0.000
+decoder_drops: 0
+input_ended_early: 0
+sampled_in_window: 400
+q1_drops_in_window: 0
+drop_rate: 0.00000
+processed_in_window: 400
+latency_p50_ms: 42.052
+latency_p99_ms: 59.819
+mpp_hold_p50_ms: 5.095
+mpp_hold_p99_ms: 6.329
+slot_wait_p99_ms: 0.001
+rss_window_start_kb: 266300
+rss_window_end_kb: 266300
+rss_window_max_kb: 266300
+rss_growth_pct: 0.00
+freq_min_policy0_khz: 1800000
+freq_max_policy0_khz: 1800000
+freq_min_policy4_khz: 2208000
+freq_max_policy4_khz: 2208000
+freq_min_policy6_khz: 2208000
+freq_max_policy6_khz: 2208000
+freq_min_dmc_hz: 2112000000
+freq_max_dmc_hz: 2112000000
+freq_min_npu_hz: 1000000000
+freq_max_npu_hz: 1000000000
+temp_max_mc: 41615
+results: results/check/20261216T041058Z_m9_server_arms/01_m9_check_B_8ch

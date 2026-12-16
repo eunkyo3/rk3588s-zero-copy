@@ -1,0 +1,103 @@
+# The operator's notes on the new stream server of M9 (amendment A21): the virtual machine rkzc-stream on the
+# operator's PC, built on 2026-12-15. Facts only, as read from the machines; written on the operator's PC. The
+# registered code is unchanged: tools/stream_session.py reaches eunkyo@10.88.0.1 and checks the same SHA-256.
+
+Host
+- HP ProBook 470 G3, Intel Core i7-6500U (2 cores, 4 threads), 16 GB RAM, Windows 11 Pro 10.0.26100, Hyper-V
+  (virtual machine configuration version 12.0). Last boot 2026-11-16.
+- Power: AC; standby and hibernation on AC: never; lid action on AC: nothing; power plan "High performance".
+- Ethernet port: Realtek PCIe GbE Family Controller (driver 10.3.723.2015), 1 Gbps, full duplex. The host's own
+  network is Wi-Fi.
+- Docker Desktop was stopped at about 03:38Z on 2026-12-15 and stays stopped while the virtual machine runs.
+- Free memory: about 5.3 GB before the virtual machine started; 1.7 to 1.9 GB at 03:56Z on 2026-12-16, just before
+  the check sessions (the largest users then: a chat client, the operator's harness, a browser, the antivirus).
+
+Virtual machine rkzc-stream
+- Generation 2, Secure Boot with the template MicrosoftUEFICertificateAuthority, 2 virtual processors, 2,048 MB of
+  static memory, one disk (rkzc-stream.vhdx, dynamic, 10 GB), checkpoints disabled, automatic start: nothing,
+  automatic stop: shut down.
+- Integration services: time synchronization disabled (chrony alone sets the clock) and the guest service
+  interface disabled; heartbeat, key-value pair exchange, shutdown and VSS enabled.
+- Network adapter mgmt, MAC 00-15-5D-88-00-01, on "Default Switch" (Hyper-V's internal switch with NAT and DHCP):
+  the operator's access and the Internet. Guest eth0, DHCP.
+- Network adapter bench, MAC 00-15-5D-88-00-02, on the external switch bench-link. Guest eth1, static 10.88.0.1/24,
+  no gateway.
+- The external switch bench-link: New-VMSwitch -Name bench-link -NetAdapterName <the Ethernet port>
+  -AllowManagementOS $false, made on 2026-12-15 at 07:09:44Z, after the cable from the board's eth1 was put into
+  the host's Ethernet port; the adapter bench was connected to it at 07:09:58Z. SR-IOV: off.
+
+Guest
+- Rocky Linux 9.9 (Blue Onyx), kernel 5.14.0-741.22.1.el9_9.x86_64, from
+  Rocky-9-GenericCloud-Base-9.9-20261112.0.x86_64.qcow2 (649,199,616 bytes, SHA-256
+  4f88f4209de50813d8054ab97309e7169a580206a0c4ea04f375d36c4846d50e, as the mirror's CHECKSUM file gives it),
+  converted to VHDX with qemu-img 9.0.2. No package was updated.
+- First boot by cloud-init (NoCloud): host name rkzc-stream; time zone Asia/Seoul; no password logins; the user
+  eunkyo (sudo without a password) with two public keys, the operator's and the board's bench_stream; the two
+  interfaces as above.
+- One dnf transaction, 2026-12-15 03:40Z: git, firewalld and xz with what they need (installs only). Versions:
+  git 2.52.1-1.el9_9, firewalld 1.3.4-20.el9_8, xz 5.2.5-8.el9_8.1. In the image already: chrony 4.8-1.el9,
+  openssh-server 9.9p1-16.el9_9.rocky.0.1, polkit 0.117-16.el9.
+- dnf-makecache.timer disabled. The journal is kept on disk (/var/log/journal).
+- firewalld, zone public (both interfaces): the zone's services as they come (ssh, dhcpv6-client, cockpit; nothing
+  listens for cockpit), and two rich rules:
+    rule family="ipv4" source address="10.88.0.2" service name="ntp" accept
+    rule family="ipv4" source address="10.88.0.2" port port="8554" protocol="tcp" accept
+- chrony: the image's configuration (pool 2.rocky.pool.ntp.org iburst) and one added line, allow 10.88.0.2/32.
+  Read on 2026-12-16 at 03:56Z and 04:25Z: stratum 2, the system time within 0.1 ms of NTP time.
+- /etc/polkit-1/rules.d/49-rkzc-inhibit.rules:
+    polkit.addRule(function(action, subject) {
+        if (subject.user == "eunkyo" && action.id.indexOf("org.freedesktop.login1.inhibit-") == 0) {
+            return polkit.Result.YES;
+        }
+    });
+  Without it, the server's start as the session tool makes it (systemd-inhibit --what=sleep:idle:handle-lid-switch
+  ... publish.sh over SSH) ends with "Failed to inhibit: Access denied".
+- ~/rk3588s-zero-copy: a clone at 7a438ae3c3fb89823ec5e952472348d36fac5615, no local change.
+    stream-server/mediamtx.yml  f719931dc80b22f98596b899667b9a4736d9aad6d6eb867f8bb09293ffd32fc7
+    stream-server/publish.sh    1f7d085127c512153314718b8ea71b307a200fa357c8d0668495787476a1b0ac
+    stream-server/mediamtx      0ffb7f18210d08ee38cb16668c4f3a2c96622e69d401119c0026d078a2b89523
+                                (v1.21.2, by stream-server/fetch_mediamtx.sh)
+- ffmpeg 7.0.2-static: https://johnvansickle.com/ffmpeg/releases/ffmpeg-7.0.2-amd64-static.tar.xz, archive SHA-256
+  abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67, binary SHA-256
+  e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99; ~/.local/bin/ffmpeg is a link to it.
+- ~/media/bench: the four videos and manifest.tsv, copied from the board's /home/pi/media/bench. Each video has the
+  SHA-256 the manifest gives; the manifest's SHA-256 is
+  fcd33374d77ede742ef3a646ac870f9ab6d8e16c605f31b122f607ec78cbbf93 (A15).
+- SSH host keys: ED25519 SHA256:H/xv9j3V5iTVdaBzgosLS3F7sYlzutnrz3CKLeuSF+M, RSA
+  SHA256:WkscH8SRc+F5eeecRWUXrgoYXKpHXKd9RJ9BmzAFOi0, ECDSA SHA256:QfR4pVncSewXaGACnlxbFRWEzgPSAJj9od042WaJyoI.
+
+A local trial in the guest, 2026-12-15 03:42Z to 03:45Z, before the link existed
+- publish.sh started as the session tool starts it; four channels read over 127.0.0.1 with ffmpeg (H.264 High,
+  1920x1080, 30 fps); the publishers started and stopped on demand; the server stopped by its process group. The
+  trial's logs were removed. The first try of the start failed with "Failed to inhibit: Access denied", which led
+  to the polkit rule above.
+
+The board
+- /home/pi/.ssh/known_hosts, which the session tool gives to ssh, was replaced on 2026-12-15 at about 03:46Z by the
+  new server's three host keys for 10.88.0.1: SHA-256 of the file
+  5f3068c9b2807e08c6e8a8c88fea2ec5853308b2229101e15e70e5a3c7f067f8. The old file is beside it as
+  known_hosts.stream-pc-20261215 (SHA-256 6d279c17ccd4e93adb42a554cccd5b27f36a65768f45528dcaf062f823048eb0).
+- Nothing else was changed on the board, and nothing was installed. /etc/systemd/timesyncd.conf.d/50-bench.conf is
+  as it was (NTP=10.88.0.1, FallbackNTP=ntp.ubuntu.com, PollIntervalMaxSec=64).
+
+The link, 2026-12-15 from 07:07Z (no session running)
+- Board eth1: carrier, 1000 Mb/s, full duplex. Host port: 1 Gbps, full duplex.
+- From the board, with the key bench_stream and the replaced known_hosts: ssh to eunkyo@10.88.0.1 answers.
+- The board had restarted just before, between 07:04:53Z and 07:07:00Z, at about the time the operator's notes
+  give for the move of the cable, before 07:07Z (its journal: no line of a shutdown;
+  docs/report/M9_server_ssh_journals.txt). The cause was not recorded. Its clock came back about 104 s behind
+  (a look at 07:09:28Z of the operator's PC found it at 07:07:44Z) and was set at its first synchronization to
+  10.88.0.1, at 07:10:05Z; at 07:10:39Z timesyncd showed stratum 2, offset -0.7 ms, delay 1.8 ms after 2 packets.
+- The board after the restart, read on 2026-12-16 at 04:45Z: HEAD e55caa48598a1f95f34b0b52681a1bd0f9055521, no
+  change to a tracked file; the build's 101 objects and 5 binaries with the SHA-256 of
+  docs/report/M9_build_e55caa4_sha256.txt (sha256sum -c: no line differs); build/test_core: 0 failures; 5,000 PNGs
+  under /home/pi/m9_frames, manifest.tsv 01a1efc7b24a42b8b3466d56686de6530006189574aabd4f888a36177adc81de;
+  models/yolov8s_i8.rknn 68bbf534f68d9bb93077825f30fd3917c74b77e9eb003c464383b3116be32cf1, models/yolov8n_i8.rknn
+  04a76611a785802b08703192455994e07bbfe4531821ae7ed35faf78fe1ec1ee; known_hosts 5f3068c9... as above.
+- timesyncd touches /run/systemd/timesync/synchronized at every synchronization (read at 04:41Z on 2026-12-16: 55 s
+  old, then 60 s old 70 s later, the packet count one higher). The operator's launcher uses its age.
+- The session tool's clock exchange made by hand at 07:12:38Z, 20 exchanges over one SSH connection: the exchange
+  with the shortest round trip gave the server's clock 1.556 ms ahead of the board's, with a round trip of
+  3.649 ms; over the 20, offsets of 1.295 to 3.034 ms and round trips of 3.649 to 7.198 ms (median 4.131 ms).
+- ping from the server to the board, 2026-12-16 at 04:25Z, 20 packets 0.2 s apart: none lost; round trip
+  0.639 / 1.334 / 8.522 ms (minimum / mean / maximum).
