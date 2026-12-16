@@ -174,7 +174,7 @@ Since 2026-11-02 the board has a heatsink and an always-on mini fan (unbranded, 
 
 ## Network
 
-The board is reached over Wi-Fi (`wlan0`) for administration. The RTSP streams (PROTOCOL §3) use a direct cable from the stream PC to the board's `eth1`, set up on 2026-11-02:
+The board is reached over Wi-Fi (`wlan0`) for administration. The RTSP streams (PROTOCOL §3) use a direct cable from the stream PC to the board's `eth1`, set up on 2026-11-02. This is the stream server of every session until 2026-12-03, and the one the session of 2026-12-07 could not reach; since 2026-12-15 the cable ends in another machine, described [below](#the-stream-server-since-2026-12-15).
 
 | | Board | Stream PC |
 |---|---|---|
@@ -196,6 +196,34 @@ The board is reached over Wi-Fi (`wlan0`) for administration. The RTSP streams (
   - Since 2026-11-03 02:19 UTC, the board takes its time from the PC over the wired link: `/etc/systemd/timesyncd.conf.d/50-bench.conf` sets `NTP=10.88.0.1`, `FallbackNTP=ntp.ubuntu.com`, and, since 04:10 UTC, `PollIntervalMaxSec=64`.
   - On the PC, `/etc/chrony.conf` has `allow 10.88.0.2/32`, and the firewall accepts NTP from `10.88.0.2` only.
   - Before, the board used `ntp.ubuntu.com` over Wi-Fi, and the PC's clock minus the board's wandered from +8 ms (PC ahead) to beyond −5 ms. On the PC's time, the sessions recorded 0 to −3 ms; after the poll change, `timesyncd` reported −0.14 ms, read by hand and not recorded ([AMENDMENTS A9](../../prereg/AMENDMENTS.md)).
+
+### The stream server since 2026-12-15
+
+The stream PC is no longer available to the project. Since 2026-12-15 the streams come from a virtual machine on the operator's PC, `rkzc-stream`, over the same cable, which now ends in that PC's Ethernet port ([AMENDMENTS A21](../../prereg/AMENDMENTS.md)). The board's side is unchanged. The board restarted on 2026-12-15, at about the time the operator's notes give for the move of the cable; A21 says what was read on it afterwards.
+
+| | Board | Stream server |
+|---|---|---|
+| Interface | `eth1`, 1000 Mb/s full duplex | the guest's `eth1`, on a Hyper-V external switch (`bench-link`) bound to the host's Ethernet port (Realtek PCIe GbE, 1000 Mb/s full duplex). The host's own system has no adapter on that switch. |
+| Address | `10.88.0.2/24` | `10.88.0.1/24`, static, no gateway |
+
+- **Host:** HP ProBook 470 G3, Intel Core i7-6500U (2 cores, 4 threads), 16 GB RAM, Windows 11 Pro 10.0.26100 with Hyper-V. On AC power, with standby and hibernation off and no action on closing the lid. It is the operator's PC and reaches its own network over Wi-Fi. Docker Desktop is stopped while the virtual machine runs.
+- **Virtual machine:** generation 2 (configuration version 12.0), 2 virtual processors, 2,048 MB of static memory, a 10 GB disk, no checkpoints, no automatic start. Hyper-V's time synchronization service is off for it.
+  - Its first interface is on Hyper-V's "Default Switch" (NAT): the operator's access and the Internet. Its second is the one above.
+- **Guest:** Rocky Linux 9.9, kernel 5.14.0-741.22.1.el9_9, from `Rocky-9-GenericCloud-Base-9.9-20261112.0.x86_64.qcow2` (SHA-256 `4f88f420…`), with no package updated. Installed: git 2.52.1, firewalld 1.3.4, xz.
+  - mediamtx v1.21.2 from `stream-server/fetch_mediamtx.sh`, and ffmpeg 7.0.2, the static build from johnvansickle.com (archive SHA-256 `abda8d77…`), which is in the user's `~/.local/bin`: the same two files as on the stream PC, by the SHA-256 the session tool checks.
+  - The repository at `7a438ae`, the stream PC's commit, with no local change.
+  - The firewall (`firewalld`, zone `public`) accepts TCP 8554 and NTP from `10.88.0.2` only, beside the zone's services as they come (ssh, dhcpv6-client, cockpit; nothing listens for cockpit).
+  - The four prepared videos are in `~/media/bench`, copied from the board; their hashes match the manifest.
+  - `/etc/polkit-1/rules.d/49-rkzc-inhibit.rules` lets the user take logind's inhibitors: without it, `systemd-inhibit` over SSH is refused, and the session tool starts the server under it.
+  - The journal is kept on disk.
+- **Time:** the guest takes its time with chrony from `2.rocky.pool.ntp.org` (stratum 2) and serves `10.88.0.2` (`allow 10.88.0.2/32`). The board's `timesyncd` settings are unchanged.
+- **The board's `/home/pi/.ssh/known_hosts`** holds the new server's host keys since 2026-12-15; the old file is beside it as `known_hosts.stream-pc-20261215`.
+- **Round trip:** a ping from the server to the board took 0.6 ms at least, 1.3 ms on average and 8.5 ms at most over 20 packets. The session tool's clock exchange had a round trip of 2.2 and 3.1 ms in the two sessions of the check below, and found the server's clock 1.2 and 1.0 ms ahead of the board's.
+- **Check:** `m9-check`'s two parts on 2026-12-16, as functional checks of the new server ([results/check/20261216T035725Z_m9_server_default](../../results/check/20261216T035725Z_m9_server_default), [results/check/20261216T041058Z_m9_server_arms](../../results/check/20261216T041058Z_m9_server_arms)).
+  - Every channel decoded at 30.000 fps, at 2 and at 8 channels, with no decoder drops and a drop rate of 0.
+  - The server log had no errors or warnings.
+  - The eight channels' arrival phases were spread over 73.1 and 76.3 ms of the 200 ms period; with the stream PC, 7.1 ms in the same check on 2026-12-03 ([AMENDMENTS A21](../../prereg/AMENDMENTS.md)).
+- **How it was built:** [docs/report/M9_server_build.txt](../report/M9_server_build.txt).
 
 ## Open items
 

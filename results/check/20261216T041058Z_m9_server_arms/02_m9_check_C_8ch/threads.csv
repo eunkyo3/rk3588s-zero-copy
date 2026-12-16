@@ -1,0 +1,64 @@
+# start_time_utc: 2026-12-16T04:22:47Z
+# ntp_synchronized: yes
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m2_commit: 5d9d6d04e50f17d52980dc5b958c7071d7107176
+# freeze_m2_commit: none
+# prereg_m4_commit: 8638685d9ef806a85e5042d7cc10febdd5ae93a9
+# freeze_m4_commit: none
+# freeze_m3_commit: none
+# prereg_m6_commit: 5a17d375d9aab77a302ec2295df886ee1257f3fd
+# freeze_m6_commit: none
+# prereg_m7_commit: c40d1a05eadb5b9bb5ed93c592e3d339ca1aa2fb
+# freeze_m7_commit: none
+# prereg_m8_commit: c1d82c3405ebf4cf3dc59d2e729729035ec920d1
+# freeze_m8_commit: none
+# prereg_m9_commit: 8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d
+# freeze_m9_commit: none
+# libyuv_commit: 0ec9f68d82634f6f3414aaaf780e03f9edf002b3
+# run_kind: check
+# model_sha256: 68bbf534f68d9bb93077825f30fd3917c74b77e9eb003c464383b3116be32cf1
+# decoder: h264_rkmpp, ffmpeg 8b4385e9
+# variant: C
+# channels: 8
+# condition: main
+# post: m1
+# stagger: off
+# repetition: 1
+# code_commit: e55caa48598a1f95f34b0b52681a1bd0f9055521
+# amendment: A20
+# warmup_s: 20
+# duration_s: 10
+# source: rtsp://10.88.0.1:8554/ch{n}
+tid,comm,affinity,cpu_s_in_window
+5914,npu-0,"4-7",0.300
+5916,npu-2,"4-7",0.280
+5915,npu-1,"4-7",0.280
+5889,dec-5,"4-7",0.090
+5886,dec-2,"4-7",0.090
+5890,dec-6,"4-7",0.080
+5888,dec-4,"4-7",0.080
+5885,dec-1,"4-7",0.080
+5892,dec-8,"4-7",0.080
+5891,dec-7,"4-7",0.080
+5887,dec-3,"4-7",0.070
+5899,mpp_dec_parser,"4-7",0.040
+5897,mpp_dec_parser,"4-7",0.040
+5895,mpp_dec_parser,"4-7",0.040
+5917,metrics,"0",0.030
+5910,mpp_dec_parser,"4-7",0.030
+5908,mpp_dec_parser,"4-7",0.030
+5906,mpp_dec_parser,"4-7",0.030
+5904,mpp_dec_parser,"4-7",0.030
+5893,mpp_dec_parser,"4-7",0.030
+5913,pre-1,"4-7",0.020
+5912,pre-0,"4-7",0.020
+5896,mpp_dec_hal,"4-7",0.020
+5894,mpp_dec_hal,"4-7",0.020
+5909,mpp_dec_hal,"4-7",0.010
+5905,mpp_dec_hal,"4-7",0.010
+5900,mpp_dec_hal,"4-7",0.010
+5898,mpp_dec_hal,"4-7",0.010
+5911,mpp_dec_hal,"4-7",0.000
+5907,mpp_dec_hal,"4-7",0.000
+5879,bench_main,"4-7",0.000
