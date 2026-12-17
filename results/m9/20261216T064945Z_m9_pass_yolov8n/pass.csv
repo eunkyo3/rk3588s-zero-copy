@@ -1,0 +1,88 @@
+# start_time_utc: 2026-12-16T06:49:50Z
+# run_kind: m9
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m9_commit: 8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d
+# freeze_m9_commit: 31f66f881dfa0571d3104efd2dd4eceaba018ffb
+# amendment: A21
+# code_commit: ffae7ccf098728ef8d44a3dc9bc9b39d192536bc
+# record: 20261216T064945Z_m9_pass_yolov8n
+# ntp_synchronized: yes
+# model: yolov8n
+# model_file: yolov8n_i8.rknn
+# model_sha256: 04a76611a785802b08703192455994e07bbfe4531821ae7ed35faf78fe1ec1ee
+# precision: int8
+# map_rule: yolov8_map: conf 0.001, first 30000, class-wise greedy NMS at IoU 0.7, max 300
+# pipeline_post: yolov8_post, conf 0.25, NMS 0.45
+# manifest: /home/pi/m9_frames/manifest.tsv
+# manifest_sha256: 01a1efc7b24a42b8b3466d56686de6530006189574aabd4f888a36177adc81de
+# manifest_rows_sha256: 5885a9b0089b7a2a188998c3435381625c5b367b5ef07d937df5bc4343fb3e8f
+# images_planned: 5000
+# arms: b c r
+# c_twice: no
+# sdk_version: 2.3.2 (429f97ae6b@2025-04-09T09:09:27) / driver 0.9.8
+# npu: each arm its own contexts, context 0 on NPU core 0, M1's output bindings
+# backend_b: {"slot_memory": "CPU (std::vector)", "decoder_buffer_access": "mmap per buffer, DMA_BUF_IOCTL_SYNC START/END(READ) per frame", "opencv_interpolation": "INTER_AREA, luma box moved by one pixel at 1/3 scale", "opencv_color": "COLOR_YUV2RGB_NV12 (BT.601 limited)", "input_binding": "memcpy into rknn_create_mem bound with rknn_set_io_mem, UINT8 NHWC", "decoder_buffers_per_channel_max": 0, "decoder_buffers_retired": 0}
+# backend_c: {"slot_heap": "system-uncached-dma32", "rga_core_mask": "0x3", "rga_color": "IM_YUV_TO_RGB_BT601_LIMIT", "input_binding": "UINT8 NHWC rknn_create_mem_from_fd", "output_coherence_check": true, "decoder_buffers_per_channel_max": 0, "decoder_buffers_retired": 0}
+# backend_r: {"slot_memory": "CPU (std::vector)", "decoder_buffer_access": "mmap per buffer, DMA_BUF_IOCTL_SYNC START/END(READ) per frame", "opencv_interpolation": "INTER_LINEAR", "opencv_color": "COLOR_YUV2RGB_NV12 (BT.601 limited)", "input_binding": "memcpy into rknn_create_mem bound with rknn_set_io_mem, UINT8 NHWC", "decoder_buffers_per_channel_max": 0, "decoder_buffers_retired": 0}
+# frame_heap: system-uncached-dma32
+# frame_descriptor: 1 object(s) of 4177920 bytes modifier 0; 1 layer(s) NV12 with 2 planes [object 0 offset 0 pitch 1920] [object 0 offset 2088960 pitch 1920]; frame 1920x1080; AVFrame format AV_PIX_FMT_DRM_PRIME, no hw_frames_ctx; rows 1080 to 1087 of the luma plane 0, the bytes after the chroma rows 0
+# guard_mae: 10
+# compare_dump_sha256: 0cf2472e5cf303ac918b1fcbe694523cedad145c3afed63e0bee59019c1b646b
+# fixed_clocks: policy0_khz: 1800000; policy4_khz: 2208000; policy6_khz: 2208000; dmc_hz: 2112000000; npu_hz: 1000000000
+# user: root
+# post_objects_sha256: {"build/CMakeFiles/core.dir/src/core/yolov8_post.cpp.o": "536b9351e78e815c09ba6e8c4f643e06e2e06454028163362ed5eaeaa4adbfa2", "build/CMakeFiles/core.dir/src/core/yolov8_post_neon.cpp.o": "3956c1ba1f541bfe6ebd44b67cef4b67403eb1c1deb31cd842354d034bae7555", "build/CMakeFiles/core.dir/src/core/yolov10_post.cpp.o": "b7642a3b11681ac79c4d0f0bb494f04988eb444bfdc9361f195983560f7cbeb8", "build/CMakeFiles/core.dir/src/core/pipeline_post.cpp.o": "28a471ca0bfa158e34d320c05c6d68950e665b62c9c43d38f7d03baec9c9a14a"}
+# map_rule_object_sha256: 94f5f4316f0505c5b1ac0d298258d578c910f697b475c112712a89dec38be35e
+# preprocess_objects_sha256: {"build/CMakeFiles/core.dir/src/preprocess/cpu_common.cpp.o": "19c900cd0840c36283a85e0c07b7fe34bbc3c91d1dd7235234411056bb29cc96", "build/CMakeFiles/core.dir/src/preprocess/cpu_copy.cpp.o": "e99d168f8074409d14c5b0ab89c0de9d1a15e8c77f1a071850227bd4eb4bb2a7", "build/CMakeFiles/core.dir/src/preprocess/zero_copy_rga.cpp.o": "7ddd5060afe89910654feddc79ad0211cdb469b10971cbf59456b437613fab06"}
+# npu_object_sha256: 01db03a89aeeefa94e4ca84ea9fc2da1fef2519ff469cdc926b6a9020f929c14
+key,value
+images,5000
+images_planned,5000
+dumped_images,50
+dump_compared_with,results/check/20261203T024400Z_m9_trial_yolov8n/dump
+detections_b,1500000
+images_tied_b,4997
+pipeline_detections_b,20740
+reference_checks_b,50
+dump_images_compared_b,50
+dump_images_differing_b,0
+sha256_b_map_detections_tsv,a30382289e27709c3f8fd7cd9f7fb7f616601a12753325bcea8683c7ceca523e
+sha256_b_map_images_tsv,d8526077048be5d58109100f4f8e5f8e5ff9e14d0d9bc5802e51d4013b27263d
+sha256_b_pipeline_detections_tsv,32cf12488be6c131989c7fd9354c50794ae89619ff756b7668809be3de02d0dc
+sha256_b_pipeline_images_tsv,160d4203a5f672b470c5183b0067bba6b5441b8bf9bfaccbd2d1cd223822dafe
+detections_c,1500000
+images_tied_c,4991
+pipeline_detections_c,20685
+reference_checks_c,50
+dump_images_compared_c,50
+dump_images_differing_c,0
+sha256_c_map_detections_tsv,c540cc49e002dc029f52382866a5bd69d365a8c31187bdf17d4c015c293e7897
+sha256_c_map_images_tsv,c33b4bd84c9ae9510da4257c93d1f91194172c72305b3a7146ef0dbf1ef6c264
+sha256_c_pipeline_detections_tsv,cdb2bf60003e5bd88aa48cd2c84d03f615d512a6d39b0d581c599dc873ed734c
+sha256_c_pipeline_images_tsv,ad52ebea3fc7af8555001de78242e133c8fc0d660163c6d8d1a7530aaef57e7f
+detections_r,1500000
+images_tied_r,4994
+pipeline_detections_r,20688
+reference_checks_r,50
+dump_images_compared_r,50
+dump_images_differing_r,0
+sha256_r_map_detections_tsv,402802b6e4c396663da259173536fb358923b56cdf36120b0f41ad4de126105e
+sha256_r_map_images_tsv,2cc67ce200e76ed726b1fc5b7f24c1a1d5a92ab4bdeb7995dfe71ab39bc0a069
+sha256_r_pipeline_detections_tsv,ec88f52e181f7acb4cb81782b44061ea57bdef360d028078499985f7e6de5981
+sha256_r_pipeline_images_tsv,21f31feb116077a80f7008fa127710c4f0eb72a370511045d254174f13b53b5d
+images_above_guard_c,0
+images_above_guard_c2,n/a
+images_above_guard_list,none
+seconds,1024
+decode_s,303.6
+arms_s,515.8
+post_s,177.8
+vm_hwm_kb,209912
+vm_rss_end_kb,202948
+temp_max_mc,43461
+temp_max_zone,bigcore1-thermal
+out,/home/pi/m9_pass_out/20261216T064945Z_m9_pass_yolov8n
+sha256_tensors_tsv,dcd198c091781f89b15f5b1008cd1a64107338909932491f3afcc0e9826a1231
+sha256_dump_sha256,0cf2472e5cf303ac918b1fcbe694523cedad145c3afed63e0bee59019c1b646b
+valid,1
+reason,none

@@ -1,0 +1,130 @@
+# The SSH journals of the board and of the stream server for the session of m9_s that ran (20261216T055421Z_m9_s;
+# prereg/M9.md §4, amendment A21), read after its end. They are the records of the times docs/report/M9_pc_reads.txt
+# notes from the operator's PC. For the first session, 20261207T082541Z_m9_s, which stopped without a run, see
+# docs/report/M9_server_ssh_journals.txt (the board's lines; the stream PC's journal of that day does not exist).
+#
+# The session: launched by the board's connection of 05:54:06 (the tool started 15 s later), idle from 05:54:38Z,
+# first run from 06:04:39Z, end 06:46:13Z. No line of the board's journal lies between 05:54:06 and 06:48:46.
+#
+# Board (NanoPi-R6C), read on 2026-12-16 at 06:49:29Z: journalctl --no-pager --utc --output=short-iso
+#   --identifier=sshd --identifier=sshd-session --since='2026-12-16 04:24:00 UTC' --until='2026-12-16 06:55:00 UTC'
+#   | grep -E 'Accepted|session (opened|closed)|Disconnected'
+# 04:24 to 04:47: after the check sessions of A21 (the records, the journals, the build's hashes; A21 names them).
+# 05:46 to 05:48: the checkout at the commit amend-A21 tags, the build and its hashes. 05:54:06: the launch.
+# 06:48:46 and after: the session's record read and copied, this journal read.
+2026-12-16T04:24:21+00:00 NanoPi-R6C sshd[6078]: Accepted password for pi from 192.168.123.89 port 57934 ssh2
+2026-12-16T04:24:21+00:00 NanoPi-R6C sshd[6078]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T04:24:21+00:00 NanoPi-R6C sshd[6093]: Disconnected from user pi 192.168.123.89 port 57934
+2026-12-16T04:24:21+00:00 NanoPi-R6C sshd[6078]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T04:24:38+00:00 NanoPi-R6C sshd[6117]: Accepted password for pi from 192.168.123.89 port 64731 ssh2
+2026-12-16T04:24:38+00:00 NanoPi-R6C sshd[6117]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T04:24:38+00:00 NanoPi-R6C sshd[6131]: Disconnected from user pi 192.168.123.89 port 64731
+2026-12-16T04:24:38+00:00 NanoPi-R6C sshd[6117]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T04:24:40+00:00 NanoPi-R6C sshd[6141]: Accepted password for pi from 192.168.123.89 port 64733 ssh2
+2026-12-16T04:24:40+00:00 NanoPi-R6C sshd[6141]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T04:24:40+00:00 NanoPi-R6C sshd[6156]: Disconnected from user pi 192.168.123.89 port 64733
+2026-12-16T04:24:40+00:00 NanoPi-R6C sshd[6141]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T04:24:52+00:00 NanoPi-R6C sshd[6169]: Accepted password for pi from 192.168.123.89 port 64737 ssh2
+2026-12-16T04:24:52+00:00 NanoPi-R6C sshd[6169]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T04:24:53+00:00 NanoPi-R6C sshd[6184]: Disconnected from user pi 192.168.123.89 port 64737
+2026-12-16T04:24:53+00:00 NanoPi-R6C sshd[6169]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T04:41:53+00:00 NanoPi-R6C sshd[6216]: Accepted password for pi from 192.168.123.89 port 56977 ssh2
+2026-12-16T04:41:53+00:00 NanoPi-R6C sshd[6216]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T04:43:03+00:00 NanoPi-R6C sshd[6231]: Disconnected from user pi 192.168.123.89 port 56977
+2026-12-16T04:43:03+00:00 NanoPi-R6C sshd[6216]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T04:43:59+00:00 NanoPi-R6C sshd[6248]: Accepted password for pi from 192.168.123.89 port 50363 ssh2
+2026-12-16T04:43:59+00:00 NanoPi-R6C sshd[6248]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T04:43:59+00:00 NanoPi-R6C sshd[6265]: Disconnected from user pi 192.168.123.89 port 50363
+2026-12-16T04:43:59+00:00 NanoPi-R6C sshd[6248]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T04:44:39+00:00 NanoPi-R6C sshd[6286]: Accepted password for pi from 192.168.123.89 port 51412 ssh2
+2026-12-16T04:44:39+00:00 NanoPi-R6C sshd[6286]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T04:44:41+00:00 NanoPi-R6C sshd[6301]: Disconnected from user pi 192.168.123.89 port 51412
+2026-12-16T04:44:41+00:00 NanoPi-R6C sshd[6286]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T04:45:18+00:00 NanoPi-R6C sshd[6336]: Accepted password for pi from 192.168.123.89 port 51419 ssh2
+2026-12-16T04:45:18+00:00 NanoPi-R6C sshd[6336]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T04:45:18+00:00 NanoPi-R6C sshd[6351]: Disconnected from user pi 192.168.123.89 port 51419
+2026-12-16T04:45:18+00:00 NanoPi-R6C sshd[6336]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T04:45:19+00:00 NanoPi-R6C sshd[6357]: Accepted password for pi from 192.168.123.89 port 51420 ssh2
+2026-12-16T04:45:19+00:00 NanoPi-R6C sshd[6357]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T04:45:19+00:00 NanoPi-R6C sshd[6372]: Disconnected from user pi 192.168.123.89 port 51420
+2026-12-16T04:45:19+00:00 NanoPi-R6C sshd[6357]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T04:45:20+00:00 NanoPi-R6C sshd[6380]: Accepted password for pi from 192.168.123.89 port 51421 ssh2
+2026-12-16T04:45:20+00:00 NanoPi-R6C sshd[6380]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T04:45:33+00:00 NanoPi-R6C sshd[6395]: Disconnected from user pi 192.168.123.89 port 51421
+2026-12-16T04:45:33+00:00 NanoPi-R6C sshd[6380]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T04:47:08+00:00 NanoPi-R6C sshd[6472]: Accepted password for pi from 192.168.123.89 port 58530 ssh2
+2026-12-16T04:47:08+00:00 NanoPi-R6C sshd[6472]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T04:47:08+00:00 NanoPi-R6C sshd[6487]: Disconnected from user pi 192.168.123.89 port 58530
+2026-12-16T04:47:08+00:00 NanoPi-R6C sshd[6472]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T05:46:45+00:00 NanoPi-R6C sshd[6556]: Accepted password for pi from 192.168.123.89 port 53102 ssh2
+2026-12-16T05:46:45+00:00 NanoPi-R6C sshd[6556]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T05:46:45+00:00 NanoPi-R6C sshd[6571]: Disconnected from user pi 192.168.123.89 port 53102
+2026-12-16T05:46:45+00:00 NanoPi-R6C sshd[6556]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T05:47:07+00:00 NanoPi-R6C sshd[6605]: Accepted password for pi from 192.168.123.89 port 53107 ssh2
+2026-12-16T05:47:07+00:00 NanoPi-R6C sshd[6605]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T05:47:09+00:00 NanoPi-R6C sshd[6622]: Disconnected from user pi 192.168.123.89 port 53107
+2026-12-16T05:47:09+00:00 NanoPi-R6C sshd[6605]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T05:47:24+00:00 NanoPi-R6C sshd[6785]: Accepted password for pi from 192.168.123.89 port 55665 ssh2
+2026-12-16T05:47:24+00:00 NanoPi-R6C sshd[6785]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T05:48:02+00:00 NanoPi-R6C sshd[6802]: Disconnected from user pi 192.168.123.89 port 55665
+2026-12-16T05:48:02+00:00 NanoPi-R6C sshd[6785]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T05:48:22+00:00 NanoPi-R6C sshd[7267]: Accepted password for pi from 192.168.123.89 port 55672 ssh2
+2026-12-16T05:48:22+00:00 NanoPi-R6C sshd[7267]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T05:48:22+00:00 NanoPi-R6C sshd[7281]: Disconnected from user pi 192.168.123.89 port 55672
+2026-12-16T05:48:22+00:00 NanoPi-R6C sshd[7267]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T05:48:23+00:00 NanoPi-R6C sshd[7370]: Accepted password for pi from 192.168.123.89 port 55673 ssh2
+2026-12-16T05:48:23+00:00 NanoPi-R6C sshd[7370]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T05:48:23+00:00 NanoPi-R6C sshd[7385]: Disconnected from user pi 192.168.123.89 port 55673
+2026-12-16T05:48:23+00:00 NanoPi-R6C sshd[7370]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T05:48:24+00:00 NanoPi-R6C sshd[7391]: Accepted password for pi from 192.168.123.89 port 55674 ssh2
+2026-12-16T05:48:24+00:00 NanoPi-R6C sshd[7391]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T05:48:24+00:00 NanoPi-R6C sshd[7406]: Disconnected from user pi 192.168.123.89 port 55674
+2026-12-16T05:48:24+00:00 NanoPi-R6C sshd[7391]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T05:48:43+00:00 NanoPi-R6C sshd[7413]: Accepted password for pi from 192.168.123.89 port 62134 ssh2
+2026-12-16T05:48:43+00:00 NanoPi-R6C sshd[7413]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T05:48:43+00:00 NanoPi-R6C sshd[7428]: Disconnected from user pi 192.168.123.89 port 62134
+2026-12-16T05:48:43+00:00 NanoPi-R6C sshd[7413]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T05:54:06+00:00 NanoPi-R6C sshd[7461]: Accepted password for pi from 192.168.123.89 port 57355 ssh2
+2026-12-16T05:54:06+00:00 NanoPi-R6C sshd[7461]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T05:54:06+00:00 NanoPi-R6C sshd[7476]: Disconnected from user pi 192.168.123.89 port 57355
+2026-12-16T05:54:06+00:00 NanoPi-R6C sshd[7461]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T06:48:46+00:00 NanoPi-R6C sshd[10433]: Accepted password for pi from 192.168.123.89 port 52029 ssh2
+2026-12-16T06:48:46+00:00 NanoPi-R6C sshd[10433]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T06:48:47+00:00 NanoPi-R6C sshd[10448]: Disconnected from user pi 192.168.123.89 port 52029
+2026-12-16T06:48:47+00:00 NanoPi-R6C sshd[10433]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T06:49:08+00:00 NanoPi-R6C sshd[10476]: Accepted password for pi from 192.168.123.89 port 52034 ssh2
+2026-12-16T06:49:08+00:00 NanoPi-R6C sshd[10476]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T06:49:08+00:00 NanoPi-R6C sshd[10490]: Disconnected from user pi 192.168.123.89 port 52034
+2026-12-16T06:49:08+00:00 NanoPi-R6C sshd[10476]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T06:49:08+00:00 NanoPi-R6C sshd[10507]: Accepted password for pi from 192.168.123.89 port 52035 ssh2
+2026-12-16T06:49:08+00:00 NanoPi-R6C sshd[10507]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T06:49:09+00:00 NanoPi-R6C sshd[10522]: Disconnected from user pi 192.168.123.89 port 52035
+2026-12-16T06:49:09+00:00 NanoPi-R6C sshd[10507]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T06:49:10+00:00 NanoPi-R6C sshd[10533]: Accepted password for pi from 192.168.123.89 port 52036 ssh2
+2026-12-16T06:49:10+00:00 NanoPi-R6C sshd[10533]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+2026-12-16T06:49:10+00:00 NanoPi-R6C sshd[10548]: Disconnected from user pi 192.168.123.89 port 52036
+2026-12-16T06:49:10+00:00 NanoPi-R6C sshd[10533]: pam_unix(sshd:session): session closed for user pi
+2026-12-16T06:49:29+00:00 NanoPi-R6C sshd[10561]: Accepted password for pi from 192.168.123.89 port 52039 ssh2
+2026-12-16T06:49:29+00:00 NanoPi-R6C sshd[10561]: pam_unix(sshd:session): session opened for user pi(uid=1000) by pi(uid=0)
+#
+# Stream server (the virtual machine rkzc-stream), read on 2026-12-16 at 06:49:31Z: journalctl --no-pager --utc
+#   --output=short-iso -t sshd -t sshd-session --since='2026-12-16 04:24:00 UTC' --until='2026-12-16 06:55:00 UTC'
+#   | grep 'Accepted' | grep -v ' from 10.88.0.2 '
+# (the operator's PC logs in by key from 172.30.112.1, the host's address on Hyper-V's internal switch; the board's
+# own logins, by key from 10.88.0.2, are the session tool's and are left out: 96 in this span, from 05:54 to 06:46)
+# 04:24:11 to 04:30:24: after the check sessions of A21. 05:53:26: before the launch (the server's state).
+# 06:08:16, 06:18:17, 06:28:18, 06:38:20: the four reads during the session. 06:48:22: the read after its end.
+# 06:49:30: this journal.
+2026-12-16T04:24:11+0000 rkzc-stream sshd-session[20777]: Accepted publickey for eunkyo from 172.30.112.1 port 57930 ssh2: ED25519 SHA256:+b+GviIOtH6/jz29ZtrZKagp+WSozxqMheXLhKTPQOU
+2026-12-16T04:25:15+0000 rkzc-stream sshd-session[20822]: Accepted publickey for eunkyo from 172.30.112.1 port 56870 ssh2: ED25519 SHA256:+b+GviIOtH6/jz29ZtrZKagp+WSozxqMheXLhKTPQOU
+2026-12-16T04:25:20+0000 rkzc-stream sshd-session[20886]: Accepted publickey for eunkyo from 172.30.112.1 port 56871 ssh2: ED25519 SHA256:+b+GviIOtH6/jz29ZtrZKagp+WSozxqMheXLhKTPQOU
+2026-12-16T04:25:30+0000 rkzc-stream sshd-session[20915]: Accepted publickey for eunkyo from 172.30.112.1 port 56874 ssh2: ED25519 SHA256:+b+GviIOtH6/jz29ZtrZKagp+WSozxqMheXLhKTPQOU
+2026-12-16T04:30:15+0000 rkzc-stream sshd-session[20962]: Accepted publickey for eunkyo from 172.30.112.1 port 64053 ssh2: ED25519 SHA256:+b+GviIOtH6/jz29ZtrZKagp+WSozxqMheXLhKTPQOU
+2026-12-16T04:30:24+0000 rkzc-stream sshd-session[21013]: Accepted publickey for eunkyo from 172.30.112.1 port 64056 ssh2: ED25519 SHA256:+b+GviIOtH6/jz29ZtrZKagp+WSozxqMheXLhKTPQOU
+2026-12-16T05:53:26+0000 rkzc-stream sshd-session[21075]: Accepted publickey for eunkyo from 172.30.112.1 port 57347 ssh2: ED25519 SHA256:+b+GviIOtH6/jz29ZtrZKagp+WSozxqMheXLhKTPQOU
+2026-12-16T06:08:16+0000 rkzc-stream sshd-session[22017]: Accepted publickey for eunkyo from 172.30.112.1 port 60009 ssh2: ED25519 SHA256:+b+GviIOtH6/jz29ZtrZKagp+WSozxqMheXLhKTPQOU
+2026-12-16T06:18:17+0000 rkzc-stream sshd-session[22571]: Accepted publickey for eunkyo from 172.30.112.1 port 52571 ssh2: ED25519 SHA256:+b+GviIOtH6/jz29ZtrZKagp+WSozxqMheXLhKTPQOU
+2026-12-16T06:28:18+0000 rkzc-stream sshd-session[23186]: Accepted publickey for eunkyo from 172.30.112.1 port 52878 ssh2: ED25519 SHA256:+b+GviIOtH6/jz29ZtrZKagp+WSozxqMheXLhKTPQOU
+2026-12-16T06:38:20+0000 rkzc-stream sshd-session[23651]: Accepted publickey for eunkyo from 172.30.112.1 port 64430 ssh2: ED25519 SHA256:+b+GviIOtH6/jz29ZtrZKagp+WSozxqMheXLhKTPQOU
+2026-12-16T06:48:22+0000 rkzc-stream sshd-session[24388]: Accepted publickey for eunkyo from 172.30.112.1 port 52018 ssh2: ED25519 SHA256:+b+GviIOtH6/jz29ZtrZKagp+WSozxqMheXLhKTPQOU
+2026-12-16T06:49:30+0000 rkzc-stream sshd-session[24436]: Accepted publickey for eunkyo from 172.30.112.1 port 52040 ssh2: ED25519 SHA256:+b+GviIOtH6/jz29ZtrZKagp+WSozxqMheXLhKTPQOU

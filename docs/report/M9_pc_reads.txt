@@ -1,0 +1,34 @@
+# The operator's notes of the reads made on the stream server during and after the sessions of m9_s
+# (prereg/M9.md §4; amendment A21). Written on the operator's PC, not on the board: one read per line,
+# "<UTC time> <session>". Each read: the file stream-server/session_done and the last line of the server's log.
+# The times are those of the operator's PC.
+#
+# 20261207T082541Z_m9_s (the first session, which stopped at 08:26:31Z without a run): the stream PC, read over
+# the LAN. Nothing came back from any of the eleven reads; the first ten are the operator's script's (it kept no
+# error text; its log has an empty line for each), the last timed out. Every one came after the session's last
+# line (08:27:17Z). docs/report/M9_server_pc_reads.txt has the notes of that day.
+2026-12-07T08:39:33Z 20261207T082541Z_m9_s
+2026-12-07T08:49:41Z 20261207T082541Z_m9_s
+2026-12-07T08:59:50Z 20261207T082541Z_m9_s
+2026-12-07T09:09:58Z 20261207T082541Z_m9_s
+2026-12-07T09:20:07Z 20261207T082541Z_m9_s
+2026-12-07T09:30:16Z 20261207T082541Z_m9_s
+2026-12-07T09:40:25Z 20261207T082541Z_m9_s
+2026-12-07T09:50:33Z 20261207T082541Z_m9_s
+2026-12-07T10:00:42Z 20261207T082541Z_m9_s
+2026-12-07T10:10:51Z 20261207T082541Z_m9_s
+2026-12-08T00:26:51Z 20261207T082541Z_m9_s
+#
+# 20261216T055421Z_m9_s: the new stream server (the virtual machine rkzc-stream, A21), read over Hyper-V's
+# internal switch from the operator's PC, its host. The launching connection to the board: 05:54:05Z to 05:54:06Z;
+# the session tool started 15 s later; idle from 05:54:38Z; end 06:46:13Z. The operator's script: the first read
+# 840 s after the launch, then one every 600 s. The first four found no session_done and a line of the server's
+# log; the fifth, after the session's end, found session_done naming the session (time_utc 2026-12-16T06:46:13Z).
+# Before the launch, at 05:53:26Z, the operator read the server's state (nothing running). During the session the
+# operator's harness ran no command on the PC but that script: its own log has none from 05:54:17Z to 06:48:23Z.
+# At 06:02:35Z, in the idle period, the PC's user typed one question to it, and it answered in words by 06:02:51Z.
+2026-12-16T06:08:16Z 20261216T055421Z_m9_s
+2026-12-16T06:18:17Z 20261216T055421Z_m9_s
+2026-12-16T06:28:17Z 20261216T055421Z_m9_s
+2026-12-16T06:38:19Z 20261216T055421Z_m9_s
+2026-12-16T06:48:21Z 20261216T055421Z_m9_s

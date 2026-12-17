@@ -1,0 +1,12 @@
+# The output and exit code of tools/m9_coco.py in the container of results/m9/20261217T081646Z_m9_eval_yolov8s,
+# read from Docker by the operator: tools/eval/pc_run.py, which writes them to the record's m9_coco.log and
+# exit.txt, was stopped at about 2026-12-17T08:51Z with its shell by the operator's harness, because the PC was
+# short of memory, while the container ran on. Not a part of the record.
+#   docker logs -f m4-20261217T081646Z_m9_eval_yolov8s   started at about 08:53Z for 568 s, then again right after
+#                                                         09:02:42Z until the container's end (each reads from the
+#                                                         container's start)
+#   docker wait m4-20261217T081646Z_m9_eval_yolov8s      the second one returned at 09:03:45Z with the exit code below
+# exit code (docker wait): 0
+# the tool's output (docker logs): 771 lines, 34,276 bytes, SHA-256
+# 45ac19ec4de703012f783c7896717d308915c2a8772fed45957174d88e26b360; byte for byte the record's m9_eval.csv, which the
+# tool writes itself and the report reads, so it is not repeated here.

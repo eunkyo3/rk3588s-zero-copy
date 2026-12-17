@@ -1,0 +1,4 @@
+# command: journalctl --no-pager --utc --output=short-iso --identifier=sshd --identifier=sshd-session --since=@1797400478 --until=@1797403574
+# since_utc: 2026-12-16T05:54:38Z
+# until_utc: 2026-12-16T06:46:13Z
+-- No entries --

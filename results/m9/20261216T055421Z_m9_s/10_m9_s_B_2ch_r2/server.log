@@ -1,0 +1,26 @@
+2026/12/16 06:36:14 INF [RTSP] [conn 10.88.0.2:37612] opened
+2026/12/16 06:36:14 INF [RTSP] [conn 10.88.0.2:37614] opened
+2026/12/16 06:36:14 INF [path ch2] runOnDemand command started
+2026/12/16 06:36:14 INF [path ch1] runOnDemand command started
+2026/12/16 06:36:14 INF [RTSP] [conn 127.0.0.1:38498] opened
+2026/12/16 06:36:14 INF [RTSP] [conn 127.0.0.1:38514] opened
+2026/12/16 06:36:14 INF [RTSP] [session 7aae6e26] created by 127.0.0.1:38498
+2026/12/16 06:36:14 INF [path ch1] stream is available and online, 1 track (H264)
+2026/12/16 06:36:14 INF [RTSP] [session 7aae6e26] is publishing to path 'ch1'
+2026/12/16 06:36:14 INF [RTSP] [session b30a085b] created by 127.0.0.1:38514
+2026/12/16 06:36:14 INF [RTSP] [session ae40c82e] created by 10.88.0.2:37612
+2026/12/16 06:36:14 INF [path ch2] stream is available and online, 1 track (H264)
+2026/12/16 06:36:14 INF [RTSP] [session b30a085b] is publishing to path 'ch2'
+2026/12/16 06:36:14 INF [RTSP] [session 42d4b0fb] created by 10.88.0.2:37614
+2026/12/16 06:36:14 INF [RTSP] [session ae40c82e] is reading from path 'ch1', with TCP, 1 track (H264)
+2026/12/16 06:36:14 INF [RTSP] [session 42d4b0fb] is reading from path 'ch2', with TCP, 1 track (H264)
+2026/12/16 06:38:36 INF [RTSP] [conn 10.88.0.2:37612] closed: read tcp 10.88.0.1:8554->10.88.0.2:37612: read: connection reset by peer
+2026/12/16 06:38:36 INF [RTSP] [session ae40c82e] destroyed: not in use
+2026/12/16 06:38:36 INF [RTSP] [conn 10.88.0.2:37614] closed: read tcp 10.88.0.1:8554->10.88.0.2:37614: read: connection reset by peer
+2026/12/16 06:38:36 INF [RTSP] [session 42d4b0fb] destroyed: not in use
+2026/12/16 06:38:37 INF [path ch2] runOnDemand command stopped: not needed by anyone
+2026/12/16 06:38:37 INF [path ch1] runOnDemand command stopped: not needed by anyone
+2026/12/16 06:38:37 INF [RTSP] [session 7aae6e26] destroyed: torn down by 127.0.0.1:38498
+2026/12/16 06:38:37 INF [RTSP] [conn 127.0.0.1:38498] closed: EOF
+2026/12/16 06:38:37 INF [RTSP] [session b30a085b] destroyed: torn down by 127.0.0.1:38514
+2026/12/16 06:38:37 INF [RTSP] [conn 127.0.0.1:38514] closed: EOF

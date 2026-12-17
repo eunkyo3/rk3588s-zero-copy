@@ -1,0 +1,32 @@
+2026-12-16T05:54:25Z the inventory differs from docs/notes/inventory_m1.txt in lines that M3 §4 does not pin: see inventory.diff
+2026-12-16T05:54:27Z starting the stream server
+2026-12-16T05:54:38Z stream server up, logs in /home/eunkyo/rk3588s-zero-copy/stream-server/logs/20261216T055429Z-21281, clock offset 0.8 ms
+2026-12-16T05:54:38Z idle for 600 s
+2026-12-16T06:04:38Z soc-thermal baseline 34230 m°C
+2026-12-16T06:04:38Z m9_s: P_cap,s 100.1917, n_30 2; 8ch_main unsaturated, 2ch_aux unsaturated; 0 repetitions complete in earlier sessions, 0 to redo, 6 to run
+2026-12-16T06:04:39Z 01_m9_s_B_8ch_r1: B, 8 ch, main
+2026-12-16T06:07:03Z 01_m9_s_B_8ch_r1: valid
+2026-12-16T06:08:04Z 02_m9_s_C_8ch_r1: C, 8 ch, main
+2026-12-16T06:10:28Z 02_m9_s_C_8ch_r1: valid
+2026-12-16T06:11:28Z 03_m9_s_C_8ch_r2: C, 8 ch, main
+2026-12-16T06:13:52Z 03_m9_s_C_8ch_r2: valid
+2026-12-16T06:14:54Z 04_m9_s_B_8ch_r2: B, 8 ch, main
+2026-12-16T06:17:18Z 04_m9_s_B_8ch_r2: valid
+2026-12-16T06:18:24Z 05_m9_s_B_8ch_r3: B, 8 ch, main
+2026-12-16T06:20:48Z 05_m9_s_B_8ch_r3: valid
+2026-12-16T06:21:52Z 06_m9_s_C_8ch_r3: C, 8 ch, main
+2026-12-16T06:24:15Z 06_m9_s_C_8ch_r3: valid
+2026-12-16T06:25:18Z 07_m9_s_B_2ch_r1: B, 2 ch, aux
+2026-12-16T06:27:42Z 07_m9_s_B_2ch_r1: valid
+2026-12-16T06:29:09Z 08_m9_s_C_2ch_r1: C, 2 ch, aux
+2026-12-16T06:31:32Z 08_m9_s_C_2ch_r1: valid
+2026-12-16T06:32:44Z 09_m9_s_C_2ch_r2: C, 2 ch, aux
+2026-12-16T06:35:07Z 09_m9_s_C_2ch_r2: valid
+2026-12-16T06:36:14Z 10_m9_s_B_2ch_r2: B, 2 ch, aux
+2026-12-16T06:38:38Z 10_m9_s_B_2ch_r2: valid
+2026-12-16T06:39:55Z 11_m9_s_B_2ch_r3: B, 2 ch, aux
+2026-12-16T06:42:19Z 11_m9_s_B_2ch_r3: valid
+2026-12-16T06:43:43Z 12_m9_s_C_2ch_r3: C, 2 ch, aux
+2026-12-16T06:46:06Z 12_m9_s_C_2ch_r3: valid
+2026-12-16T06:46:06Z stopping the stream server
+2026-12-16T06:46:13Z the session ends: writing session_done on the stream PC (M8 §4)

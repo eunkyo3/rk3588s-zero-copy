@@ -1,0 +1,26 @@
+2026/12/16 06:39:55 INF [RTSP] [conn 10.88.0.2:35746] opened
+2026/12/16 06:39:55 INF [RTSP] [conn 10.88.0.2:35744] opened
+2026/12/16 06:39:55 INF [path ch1] runOnDemand command started
+2026/12/16 06:39:55 INF [path ch2] runOnDemand command started
+2026/12/16 06:39:55 INF [RTSP] [conn 127.0.0.1:41626] opened
+2026/12/16 06:39:55 INF [RTSP] [conn 127.0.0.1:41630] opened
+2026/12/16 06:39:56 INF [RTSP] [session 5b21a8da] created by 127.0.0.1:41626
+2026/12/16 06:39:56 INF [path ch2] stream is available and online, 1 track (H264)
+2026/12/16 06:39:56 INF [RTSP] [session 5b21a8da] is publishing to path 'ch2'
+2026/12/16 06:39:56 INF [RTSP] [session ca28799f] created by 10.88.0.2:35746
+2026/12/16 06:39:56 INF [RTSP] [session ca28799f] is reading from path 'ch2', with TCP, 1 track (H264)
+2026/12/16 06:39:56 INF [RTSP] [session cd68db27] created by 127.0.0.1:41630
+2026/12/16 06:39:56 INF [path ch1] stream is available and online, 1 track (H264)
+2026/12/16 06:39:56 INF [RTSP] [session cd68db27] is publishing to path 'ch1'
+2026/12/16 06:39:56 INF [RTSP] [session 61816899] created by 10.88.0.2:35744
+2026/12/16 06:39:56 INF [RTSP] [session 61816899] is reading from path 'ch1', with TCP, 1 track (H264)
+2026/12/16 06:42:17 INF [RTSP] [conn 10.88.0.2:35746] closed: read tcp 10.88.0.1:8554->10.88.0.2:35746: read: connection reset by peer
+2026/12/16 06:42:17 INF [RTSP] [conn 10.88.0.2:35744] closed: read tcp 10.88.0.1:8554->10.88.0.2:35744: read: connection reset by peer
+2026/12/16 06:42:17 INF [RTSP] [session 61816899] destroyed: not in use
+2026/12/16 06:42:17 INF [RTSP] [session ca28799f] destroyed: not in use
+2026/12/16 06:42:18 INF [path ch1] runOnDemand command stopped: not needed by anyone
+2026/12/16 06:42:18 INF [path ch2] runOnDemand command stopped: not needed by anyone
+2026/12/16 06:42:18 INF [RTSP] [session 5b21a8da] destroyed: torn down by 127.0.0.1:41626
+2026/12/16 06:42:18 INF [RTSP] [conn 127.0.0.1:41626] closed: EOF
+2026/12/16 06:42:18 INF [RTSP] [conn 127.0.0.1:41630] closed: EOF
+2026/12/16 06:42:18 INF [RTSP] [session cd68db27] destroyed: torn down by 127.0.0.1:41630
