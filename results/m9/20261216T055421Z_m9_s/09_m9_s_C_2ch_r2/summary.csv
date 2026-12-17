@@ -1,0 +1,95 @@
+# start_time_utc: 2026-12-16T06:32:44Z
+# ntp_synchronized: yes
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m2_commit: 5d9d6d04e50f17d52980dc5b958c7071d7107176
+# freeze_m2_commit: none
+# prereg_m4_commit: 8638685d9ef806a85e5042d7cc10febdd5ae93a9
+# freeze_m4_commit: none
+# freeze_m3_commit: none
+# prereg_m6_commit: 5a17d375d9aab77a302ec2295df886ee1257f3fd
+# freeze_m6_commit: none
+# prereg_m7_commit: c40d1a05eadb5b9bb5ed93c592e3d339ca1aa2fb
+# freeze_m7_commit: none
+# prereg_m8_commit: c1d82c3405ebf4cf3dc59d2e729729035ec920d1
+# freeze_m8_commit: none
+# prereg_m9_commit: 8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d
+# freeze_m9_commit: 31f66f881dfa0571d3104efd2dd4eceaba018ffb
+# libyuv_commit: 0ec9f68d82634f6f3414aaaf780e03f9edf002b3
+# run_kind: m9
+# model_sha256: 68bbf534f68d9bb93077825f30fd3917c74b77e9eb003c464383b3116be32cf1
+# decoder: h264_rkmpp, ffmpeg 8b4385e9
+# variant: C
+# channels: 2
+# condition: aux
+# post: m1
+# stagger: off
+# repetition: 2
+# code_commit: ffae7ccf098728ef8d44a3dc9bc9b39d192536bc
+# amendment: A21
+# warmup_s: 20
+# duration_s: 120
+# source: rtsp://10.88.0.1:8554/ch{n}
+key,value
+window_s,120
+warmup_start_utc,2026-12-16T06:32:46.510Z
+window_start_utc,2026-12-16T06:33:06.510Z
+window_end_utc,2026-12-16T06:35:06.510Z
+process_cpu_s,18.460
+process_cpu_a76_s,18.380
+process_cpu_a55_s,0.110
+process_cpu_unattributed_s,-0.030
+system_cpu0_s,1.410
+system_cpu1_s,1.460
+system_cpu2_s,0.340
+system_cpu3_s,0.070
+system_cpu4_s,3.180
+system_cpu5_s,3.060
+system_cpu6_s,2.160
+system_cpu7_s,3.800
+system_cpu0-3_s,3.280
+system_cpu4-5_s,6.240
+system_cpu6-7_s,5.960
+system_cpu_total_s,15.480
+schedstat_version,15
+schedstat_cpu0_s,0.723
+schedstat_cpu1_s,0.220
+schedstat_cpu2_s,0.402
+schedstat_cpu3_s,0.096
+schedstat_cpu4_s,5.035
+schedstat_cpu5_s,4.617
+schedstat_cpu6_s,3.621
+schedstat_cpu7_s,5.313
+schedstat_cpu0-3_s,1.441
+schedstat_cpu4-5_s,9.652
+schedstat_cpu6-7_s,8.934
+schedstat_cpu_total_s,20.027
+decode_fps_min,30.000
+decode_fps_max,30.000
+drift_max_s,0.033
+decoder_drops,0
+input_ended_early,0
+sampled_in_window,7200
+q1_drops_in_window,0
+drop_rate,0.00000
+processed_in_window,7200
+latency_p50_ms,30.855
+latency_p99_ms,31.885
+mpp_hold_p50_ms,1.671
+mpp_hold_p99_ms,1.721
+slot_wait_p99_ms,0.001
+rss_window_start_kb,153980
+rss_window_end_kb,153980
+rss_window_max_kb,153980
+rss_growth_pct,0.00
+freq_min_policy0_khz,1800000
+freq_max_policy0_khz,1800000
+freq_min_policy4_khz,2208000
+freq_max_policy4_khz,2208000
+freq_min_policy6_khz,2208000
+freq_max_policy6_khz,2208000
+freq_min_dmc_hz,2112000000
+freq_max_dmc_hz,2112000000
+freq_min_npu_hz,1000000000
+freq_max_npu_hz,1000000000
+temp_max_mc,47153

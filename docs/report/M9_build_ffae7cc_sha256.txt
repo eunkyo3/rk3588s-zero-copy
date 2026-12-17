@@ -1,0 +1,118 @@
+# SHA-256 of the board's build of commit ffae7ccf098728ef8d44a3dc9bc9b39d192536bc, the commit amend-A21 tags (its
+# src/, tools/, tests/ and CMakeLists.txt are freeze-m9's), as the operator listed them on the board on 2026-12-16 at
+# 05:48Z, after building it at 05:47:24Z (26 s, no warning; build/test_core: 0 failures): the 101 object files,
+# then the 5 binaries. M9's sweep (20261216T055421Z_m9_s) and both passes ran from this build; its binaries name
+# A21 and this commit. Paths are relative to the repository on the board.
+# Against the build of e55caa4 (docs/report/M9_build_e55caa4_sha256.txt): 18 of the 101 objects differ, each tool's
+# own object, which holds the compiled commit and amendment (bdirect_check, bench_main, calib_npu, demo_detect,
+# dump_tensor, equivalence_dump, first_runs_probe, m2_equivalence, m4_accuracy, m4_probe, m6_arms_dump, m6_by_check,
+# m7_cpu0_check, m7_idle_snapshot, m7_output_probe, m9_accuracy, output_probe, post_probe); the other 83 are equal.
+# The same 18 differed between the builds of 8dd66e7 and e55caa4 on 2026-12-03. Of the 5 binaries, bench_main,
+# calib_npu, m9_accuracy and m6_arms_dump differ and test_core is equal. In bench_main, calib_npu and m9_accuracy
+# the commit ffae7cc... stands once and e55caa4... not at all, and the string A21 once and A20 not at all.
+55c743d128429c58da03848dcc23b97a6dedc92c5e9ce26322a0b3c4af4905e6  build/CMakeFiles/bdirect_check.dir/tools/bdirect_check.cpp.o
+265e14b8f1a42aab57e6f2b35abb1a8bfa47dd78826fa8bfb1940d9e91421654  build/CMakeFiles/bench_main.dir/src/app/bench_main.cpp.o
+2e2c5c8c74bc17ae0c82d67c410add64047ce10689100e8a2cfb4e5d3aab6f6b  build/CMakeFiles/calib_npu.dir/tools/calib_npu.cpp.o
+0e195908e9642df57a88dfb48352947d916c224973ebd88d3c660452c27b00b4  build/CMakeFiles/compare_prepare.dir/tools/compare_prepare.cpp.o
+dd8bc752ab0c405aaa8226060e9ed1a7a05bcb2e1b39b29b2addc9deeb8e0e2d  build/CMakeFiles/core.dir/src/core/metrics.cpp.o
+01db03a89aeeefa94e4ca84ea9fc2da1fef2519ff469cdc926b6a9020f929c14  build/CMakeFiles/core.dir/src/core/npu.cpp.o
+3d21d93d805f636e94ed3ed445101c6562f1122d7548cef0d7610a290971f968  build/CMakeFiles/core.dir/src/core/perf_counters.cpp.o
+b30bbb34d2db6b6409235100a7308cdb53b9f3d927b79955bef2147e90c10f19  build/CMakeFiles/core.dir/src/core/pipeline.cpp.o
+28a471ca0bfa158e34d320c05c6d68950e665b62c9c43d38f7d03baec9c9a14a  build/CMakeFiles/core.dir/src/core/pipeline_post.cpp.o
+60f3ff6e82f7f7ae12cbde9b966e11ded144e333200cc8d7dce5f5ea86b91b74  build/CMakeFiles/core.dir/src/core/report.cpp.o
+f71fa7b3d803247564245b8ed08478e784ee374e3a62f6699f1055ef309751ca  build/CMakeFiles/core.dir/src/core/run_rules.cpp.o
+08173a21643a49ee88027aef5c6efc26258fe359e7b47aad14fbd6c34f2d35da  build/CMakeFiles/core.dir/src/core/slot_pool.cpp.o
+b7228c98ba09a4dae1d5b30f20ff3b2abd0a8f160bd5049916bcb4b63a7a88a8  build/CMakeFiles/core.dir/src/core/snapshot.cpp.o
+99f57937d8fc579899aa735dc4feda4417782325e2708a1ca338162d59499e3a  build/CMakeFiles/core.dir/src/core/video_source.cpp.o
+b7642a3b11681ac79c4d0f0bb494f04988eb444bfdc9361f195983560f7cbeb8  build/CMakeFiles/core.dir/src/core/yolov10_post.cpp.o
+536b9351e78e815c09ba6e8c4f643e06e2e06454028163362ed5eaeaa4adbfa2  build/CMakeFiles/core.dir/src/core/yolov8_post.cpp.o
+3956c1ba1f541bfe6ebd44b67cef4b67403eb1c1deb31cd842354d034bae7555  build/CMakeFiles/core.dir/src/core/yolov8_post_neon.cpp.o
+19c900cd0840c36283a85e0c07b7fe34bbc3c91d1dd7235234411056bb29cc96  build/CMakeFiles/core.dir/src/preprocess/cpu_common.cpp.o
+e99d168f8074409d14c5b0ab89c0de9d1a15e8c77f1a071850227bd4eb4bb2a7  build/CMakeFiles/core.dir/src/preprocess/cpu_copy.cpp.o
+ee2d7443b5d9e013f44618e993ccbdd2f217e9af93507f21060686299aff93ab  build/CMakeFiles/core.dir/src/preprocess/cpu_direct.cpp.o
+496ca33bed61058b4911338e624fe477b5870b87193a7b50157d3cd1a4d7c84b  build/CMakeFiles/core.dir/src/preprocess/cpu_sw.cpp.o
+7933762d2bf16d3c4386f02efe6fe6824a1932b4ee08bf546e290e3e149d4d12  build/CMakeFiles/core.dir/src/preprocess/rga_copy.cpp.o
+7ddd5060afe89910654feddc79ad0211cdb469b10971cbf59456b437613fab06  build/CMakeFiles/core.dir/src/preprocess/zero_copy_rga.cpp.o
+c42bef79df9e758390c4278149fe6a78ddf19a55fd4505636e5ed3d2b691c3a1  build/CMakeFiles/core_by.dir/src/preprocess/cpu_yuv.cpp.o
+fe30877901dacc93463ee0a54ca27e98fd884d9fa172a2df09c0a25f7d44f9db  build/CMakeFiles/demo_detect.dir/tools/demo_detect.cpp.o
+4c2f9f2c7944d3a39b90fe922b4a4c7d67fc92b69010d5d3c4951df381e27f52  build/CMakeFiles/dump_tensor.dir/tools/dump_tensor.cpp.o
+aafd9f68b07a1891f3f1d0e905e440b08acc47e1e3732aa21dcab20b345f50fc  build/CMakeFiles/equivalence_dump.dir/tools/equivalence_dump.cpp.o
+46d73dd74117500f4738b6dfd62d44e1fe624f3407dc37a2d118cf6c69173d2d  build/CMakeFiles/first_runs_probe.dir/tools/first_runs_probe.cpp.o
+70777fd9dfd47a5eb1b36a8bce73382254b8713e08a02fcb3cceb519f1bf23b9  build/CMakeFiles/inputs_set_probe.dir/tools/inputs_set_probe.cpp.o
+8e07b0bff46a4f0abb673853e8f6f296c4394501bee932f1d1fe503b75bd2c9b  build/CMakeFiles/m2_equivalence.dir/tools/m2_equivalence.cpp.o
+4f3f13a832f66645d9637f19ff4e9b9c9fcc6641825bf9b0f2b510cd450435d1  build/CMakeFiles/m4_accuracy.dir/tools/m4_accuracy.cpp.o
+7e00c648adc383918ec579eb59be2efd645fbc3659ade7fbe5466afcfb95752a  build/CMakeFiles/m4_probe.dir/tools/m4_probe.cpp.o
+94f5f4316f0505c5b1ac0d298258d578c910f697b475c112712a89dec38be35e  build/CMakeFiles/m4map.dir/src/m4/map_rules.cpp.o
+25ce6262750e3ae41f9891a5037828487890ed221e2b62830e4665e9dabb0144  build/CMakeFiles/m4map.dir/src/m4/sha256.cpp.o
+9b0dec561a062c66212dc8b6c0f7ce905e133bf3944220ef41bc2d815f2b0442  build/CMakeFiles/m6_arms_dump.dir/tools/m6_arms_dump.cpp.o
+a60d3eefe20ae4c08a035e1aad498af4390b8097df97db99a7ff0b3c9702279e  build/CMakeFiles/m6_by_check.dir/tools/m6_by_check.cpp.o
+13979ff68e0c78648a3353c4c556551b971b06d7ee5f70de0727b35a86367059  build/CMakeFiles/m7_cpu0_check.dir/tools/m7_cpu0_check.cpp.o
+cf01e0c1bbf7f2a7b9d5d83908f127c08b61902df94c36d978f77033a6190355  build/CMakeFiles/m7_idle_snapshot.dir/tools/m7_idle_snapshot.cpp.o
+3b267f88e7a5e84c0f5a5eaa87312d2396aee0defc13236aa9cde47ca71994e7  build/CMakeFiles/m7_output_probe.dir/tools/m7_output_probe.cpp.o
+c810bf7fb7882da8149e083bc3167c9caf6129ce3a50daa4ef23e30e1bf18fa3  build/CMakeFiles/m9_accuracy.dir/tools/m9_accuracy.cpp.o
+0bacc890f4406e11b7e99936f1af4849b0f301c7b1ef12b8b0d34bd58df2ee7e  build/CMakeFiles/output_probe.dir/tools/output_probe.cpp.o
+ea349a9923143651ebf09f1b92dbf21aa5acc56d8ed133bf663ba4755b9fc83b  build/CMakeFiles/post_probe.dir/tools/post_probe.cpp.o
+8cf36a67f96e18331f32058b0b751e4ed1fa366e934a19d6901a91b7cc3252f9  build/CMakeFiles/rga_kernel.dir/tools/rga_kernel.cpp.o
+9f848d74c6aca1e36b80f246afed80815cb317ca0c7ae454bae4cb003528a298  build/CMakeFiles/rga_probe.dir/tools/rga_probe.cpp.o
+57d2bc7a6967bff9974e408af1479114123c385903403a42263a02ef350e4015  build/CMakeFiles/spike_fd_chain.dir/tools/spike_fd_chain.cpp.o
+1db292ffa1649a25e553c21d16d6100b287325bb3ad951257b79df28c81c80aa  build/CMakeFiles/test_core.dir/tests/test_core.cpp.o
+4ca5a674a2d55fafe1e2229d699474a5ab6305ea56bfeae974fce1f2259694bc  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/compare.cc.o
+12c3eade37cb7196c57f74b1bfaff889881ac0b08dcde6cb9de7de79f3e23015  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/compare_common.cc.o
+ac9b8b464c93895a3ee76094ceac588b3d913a6e8c51101bd21cabbead03e3c1  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/compare_gcc.cc.o
+2147d761dfdedd2af5c6b31499df912777ca498faf7295287d2fdd706bfc05ca  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/compare_hvx.cc.o
+3486d0ae2ad75edea046821a1fa2ce3da839c806a2888af9cd3d77aa433e3326  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/compare_la.cc.o
+3dd2e01812de8c4ab30916b7a632c3889790a03a245a875c69cc5672675c50c6  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/compare_wasm.cc.o
+940e28836091127342808b166c7d13daf187804fffbaf4e0a344ce718d79d593  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/compare_win.cc.o
+5bb4f15239838fc1f04b50358310761b3baa6a670721adce03739e8a9b88372c  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/convert.cc.o
+c5f7c168eabdcfab36fc62a227ddf2507948236bc02e0429e7812b170b8c411a  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/convert_argb.cc.o
+fcbad5f2e27ae9ede9973f40519f4082912b8dfdd98f7816d056d7ccd91f9ceb  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/convert_from.cc.o
+8ec85cf706db54230782ced1785e8e89d41b27a0039ce91191e724d913aab478  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/convert_from_argb.cc.o
+55de5a7d467596e45934d1f5eaddd842101ee45beb507f48a2882259d1523b1e  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/convert_jpeg.cc.o
+89e20d842461331119f6948bd056f8819a533f58f92901960ff1190cfe035b01  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/convert_to_argb.cc.o
+963164cb734dc90e304a9492b778f6d5ba098200e65618219422badbe0aa2d63  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/convert_to_i420.cc.o
+1102d0c548a8d553854f9a9396a12e1a3c4284829fe9ecffc9f7d5999774b50d  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/cpu_id.cc.o
+5871b066ed4fe804d5dbd7bea347f91c5a5b2b5c91c5559c818e39bf7acdcb39  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/mjpeg_decoder.cc.o
+6b0f835e63d3104f816abf022ed75a385d5c4f72ea75be6d171ec59f999fddda  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/mjpeg_validate.cc.o
+5a493db317d9f8cd9187d6baa73ab7c398e3c9d0c1c24bf57518c40e79b523e7  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/planar_functions.cc.o
+0b8b62cec5311309c4a986ea5b0f011585d120698222943f7aa9b528587d94da  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/rotate.cc.o
+a37a69004ce519381b62413023122cbee883b76a6d1ad37515aee5bd9c6ccf5c  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/rotate_any.cc.o
+ce6c69bee40e8a4e6513a482f13cdb4952d39967cb54c3f34aa420c96665d840  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/rotate_argb.cc.o
+38168f7aa5dcf0cd5541f458f57c2a3569acb1bfbfdbacfb334e4aea149e9252  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/rotate_common.cc.o
+ceb65026aa68d7bdd68b7fa45c764ce374d768eda59c1625b9e0e3ec4907da10  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/rotate_gcc.cc.o
+5f4af5f2ed645ec4db338587ed54df0a2c257f5a6a05b14c08ac3cae53c1aa5c  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/rotate_hvx.cc.o
+d8aec2010ec1a795ea2c855a9fa9df2eda9d1464d322f0c5b172a9695f9ee71e  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/rotate_la.cc.o
+01f6371cab43dde647e008a5d397815ca50e44a22178373775870ebef7490244  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/rotate_rvv.cc.o
+85130482ee15e2daa4204ecc47722aa878c84bc96074b084729ca664ef0106f7  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/rotate_wasm.cc.o
+3aa478c94262533c7c7980150d4b4d2021b33c026f3fa259b0caf383caae4c03  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/rotate_win.cc.o
+389fb06a440466a6fed38c24d2ffa38742f531b20bcefafda40303ef5d39c5e3  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/row_any.cc.o
+05711c54f5bbdce7f012535f9b8130a813e84963d9cb6dc89c65a508133fb0f6  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/row_common.cc.o
+f283269ebd405e89f838055c74ad830e1620e779153f1c8de8ff36696e0955ec  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/row_gcc.cc.o
+b24d415740ed15234951f4e1af503935c64065e94da487eee0c6567768729fb7  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/row_hvx.cc.o
+86273125dd854b0cccdef8f82ee8086e79acd10d30981dd7dd83397e908ec5b8  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/row_la.cc.o
+04f96779befffecd8c47a543d1c2dd3391f1e28ca37b5b77201f9abb225dd04a  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/row_rvv.cc.o
+33b3946894c421c3c23c749160d39b0a4b23ca795135d2d8bf6e3fe91e5287b0  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/row_wasm.cc.o
+6e1c67b70f9c7df3a9c26268c4e1c468e0fd6980debeefba470775ff709127e2  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/row_win.cc.o
+7263cf6f47902243aa305009abb8bd352ebf7c7dfdac6a40f6e010bf7f9958a1  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/scale.cc.o
+4f83a0c6ab1e4bc5976d4ba454e23c6c7199f3393987273eabbb47bbb661d390  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/scale_any.cc.o
+b82bd9cf8fae768265839dc2b9478bbe851b59b9d9265c44e5692cd9eef30704  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/scale_argb.cc.o
+7c3d8456c4802105e6de545e7ca83448159cca738632245e8ff7d233602eefb5  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/scale_common.cc.o
+87348f0f9c91815e6a7e79bb45a2771b4fdecf2b5cf70928258797d7531c5094  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/scale_gcc.cc.o
+bc9f42ca5b686f971b4731e9b1579cbf81aa147c101747aa97863c9c3be550c8  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/scale_hvx.cc.o
+a1dfd4905593c351a135397dae37e3661607e491cec5c3bb55887be41fec5c72  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/scale_la.cc.o
+f09c7071c0bfe68da135b950d0cacbcd22ca086a01c511e5d6829797691f58bc  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/scale_rgb.cc.o
+d0fac110d95e665f266cbddf57d41fdc9ca8f37f73a09c62aec2fb920e0d2a24  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/scale_rvv.cc.o
+a8c5dfa55f4d2b411678663772fa5a1854616b2e720859e4840ff9d94c99c478  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/scale_uv.cc.o
+db6aebd032a894c544b718d162a85dd5c5ff84dbc3fa3c084e2fe28c826be108  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/scale_wasm.cc.o
+c5fb91286a4b71e4afe2f6b1b50a8637caca423312113cf7d48d55d069022434  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/scale_win.cc.o
+8f446aee51d4c0259de9d6dc14a016fcbcc75327934b1778c454be1423e59157  build/third_party/libyuv/CMakeFiles/yuv_common_objects.dir/source/video_common.cc.o
+f85d925edbcaa0b2d693492f922785cb6b636663636ea8be3d4f55c2074ee784  build/third_party/libyuv/CMakeFiles/yuv_neon64.dir/source/compare_neon64.cc.o
+efb09a370a622a2e161eb07efc5100f43a95c9b0bd0e897fc83576f739469bc5  build/third_party/libyuv/CMakeFiles/yuv_neon64.dir/source/rotate_neon64.cc.o
+7cd3a5ca6f798ae3ef292451cec3b127ee01a73e9bec697b6e19668721f94ac8  build/third_party/libyuv/CMakeFiles/yuv_neon64.dir/source/row_neon64.cc.o
+455380e0f92a9d3d39519f9a60365ee9de94d24bf5f8b4f714eb61bc28bbd0cc  build/third_party/libyuv/CMakeFiles/yuv_neon64.dir/source/scale_neon64.cc.o
+d782b1e4d460928b0af4774c543f0e20250ba5a900d9f66a92bc86a32ce6bf45  build/third_party/libyuv/CMakeFiles/yuv_sve.dir/source/rotate_sve.cc.o
+738f669ae4fabe0ebcf2c4711680d7ef4cc42267600c0f91da6c3f284ff5b7a4  build/third_party/libyuv/CMakeFiles/yuv_sve.dir/source/row_sve.cc.o
+c3888c797cf378fcfb6589ad6d0e248c8ae0898f72e9dec3f1b0f496c7601b0f  build/bench_main
+86995624ade02f05ab295d7069a852af47c296f5e24bf01949ce945cf06381db  build/calib_npu
+de6d1d6a54c0420143da812106f6d968222f02774bc8e68edb04c877bcb8f5b3  build/m9_accuracy
+0a93251a5a61bef1a2249801d30d13712de49d5e0b29b303044957e5aaca6c06  build/m6_arms_dump
+c11d71117ee5c434b98f4f2b1663f7e31664f803bbe1ad28f4136a812366d32f  build/test_core

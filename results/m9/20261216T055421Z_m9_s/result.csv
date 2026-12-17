@@ -1,0 +1,31 @@
+# start_time_utc: 2026-12-16T06:04:39Z
+# ntp_synchronized: yes
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m9_commit: 8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d
+# freeze_m9_commit: 31f66f881dfa0571d3104efd2dd4eceaba018ffb
+# run_kind: m9
+# model_sha256: 68bbf534f68d9bb93077825f30fd3917c74b77e9eb003c464383b3116be32cf1
+# decoder: h264_rkmpp, ffmpeg 8b4385e9
+# code_commit: ffae7ccf098728ef8d44a3dc9bc9b39d192536bc
+# amendment: A21
+# session: 20261216T055421Z_m9_s
+# cooling: heatsink + always-on mini fan (unbranded, AliExpress)
+# ambient_c: 24
+key,value
+sweep,m9_s
+session_status,completed
+p_cap_s,100.1917
+p_cap_s_session,20261203T072036Z_p_cap_s
+n_30,2
+saturation_8ch_main,unsaturated
+saturation_2ch_aux,unsaturated
+model_sha256_fixed,68bbf534f68d9bb93077825f30fd3917c74b77e9eb003c464383b3116be32cf1
+earlier_sessions,20261207T082541Z_m9_s
+repetitions_run_here,8ch_r1 8ch_r2 8ch_r3 2ch_r1 2ch_r2 2ch_r3
+repetitions_left,none
+arm_orders,r1:BC r2:CB r3:BC
+inventory_same_as_m1,no
+inventory_changed_lines,22
+invalid_x2_runs,none
+protocol_settings,yes

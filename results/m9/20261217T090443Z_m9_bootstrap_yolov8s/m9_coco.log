@@ -1,0 +1,37 @@
+# start_time_utc: 2026-12-17T09:04:43Z
+# run_kind: m9
+# prereg_v1_commit: 87fe874b4f196dafd48f6a175b2d7604625aedba
+# freeze_m1_commit: 2eec964d27545e081a44bc5ead01bbfcd2905a54
+# prereg_m4_commit: 8638685d9ef806a85e5042d7cc10febdd5ae93a9
+# freeze_m4_commit: 67221382e065f3917c28479f1bac08a4ed00d286
+# amendment: A21
+# code_commit: 45ac4568199e79ebd429c9266ebe7584a78fedfe
+# code_status: clean
+# eval_image: rk3588s-zero-copy/m4-eval:1
+# eval_image_id: sha256:c676e76f95356ea1aac39a87694ac5a498207890922f2a01c9fdbedd773f250a
+# prereg_m9_commit: 8c8adc4afcdcaaddf5eb0e8ca14fc7820da56f4d
+# freeze_m9_commit: 31f66f881dfa0571d3104efd2dd4eceaba018ffb
+# pass_record: 20261216T070717Z_m9_pass_yolov8s
+# model: yolov8s
+# model_sha256: 68bbf534f68d9bb93077825f30fd3917c74b77e9eb003c464383b3116be32cf1
+# precision: int8
+# manifest_sha256: 01a1efc7b24a42b8b3466d56686de6530006189574aabd4f888a36177adc81de
+# manifest_rows_sha256: 5885a9b0089b7a2a188998c3435381625c5b367b5ef07d937df5bc4343fb3e8f
+# c_twice: no
+# frame_heap: system-uncached-dma32
+# compare_dump_sha256: d707174b74214adbec58fd4d118aa6eba722f6f737b0dc9833a7942ba8734bc2
+# pass_dir: /data/m9/20261216T070717Z_m9_pass_yolov8s
+key,value
+images,5000
+ap_b,0.41411918056151042
+ap_c,0.41236208911623018
+d,-0.17570914452802455
+seed,20261202
+resamples,2000
+identity_check,1
+d_interval_low,-0.31692263099266466
+d_interval_high,-0.029418350470944044
+d_resamples_mean,-0.17613666414551352
+d_resamples_min,-0.4065187517188984
+d_resamples_max,0.13020135017819956
+sha256_m9_bootstrap_values_tsv,7f9746da30b49e830dd57f59e105fe39500b98c2623b15ee407f3c5173a23d26
