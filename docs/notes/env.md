@@ -37,6 +37,7 @@ Baseline of the board and toolchain, taken in M1-0. It is informative: the value
 | [`amend-A20`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/amend-A20) | `31f66f881dfa0571d3104efd2dd4eceaba018ffb` | 2026-12-03T08:55:45Z |
 | [`freeze-m9`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/freeze-m9) | `31f66f881dfa0571d3104efd2dd4eceaba018ffb` | 2026-12-03T08:55:45Z |
 | [`amend-A21`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/amend-A21) | `ffae7ccf098728ef8d44a3dc9bc9b39d192536bc` | 2026-12-16T05:42:28Z |
+| [`prereg-m10`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/prereg-m10) | `9137b7377e5a41b2b57fb4d59f492037fbe60750` | 2026-12-18T04:12:31Z |
 
 `created_at` is the reference time (PROTOCOL §1). The tagged commit is the merge of PR #1, whose committer date (2026-10-30T01:58:11Z) is not used. `amend-A8` is the Release of an amendment made before `freeze-m1`, so that the check it registers has a reference time ([A8](../../prereg/AMENDMENTS.md)). Its tagged commit is the merge of PR #12. GitHub gives that commit's time as the Release's `created_at`; the Release was published at 2026-11-03T01:40:12Z. The check started at 02:19:49Z, after both.
 
@@ -75,6 +76,8 @@ Baseline of the board and toolchain, taken in M1-0. It is informative: the value
 `amend-A20` and `freeze-m9` both tag the merge of PR #127, which adds A20, M9's options, its tools and the checks' records: stage 2 of M9's registration (M9 §8 step 4). Here too GitHub gives the commit's time as `created_at`; the Releases were published at 2026-12-03T08:56:27Z and 08:56:31Z. Every run of M9's sweep and every pass starts after both, which `tools/check_prereg_order.py` checks. The session tool starts the sweep only once `freeze-m9` has its row in this table, from a checkout whose `src/`, `tools/`, `tests/` and `CMakeLists.txt` equal that commit's; `tools/eval/pc_run.py` evaluates a pass under the same two conditions.
 
 `amend-A21` tags the merge of PR #129, which adds A21, the record of the first session of `m9_s`, the records of the checks with the new stream server, and the new server's description (this file's [The stream server since 2026-12-15](#the-stream-server-since-2026-12-15) and the notes `docs/report/M9_server_*.txt` and `M9_build_e55caa4_sha256.txt`); it changes nothing in `src/`, `tools/`, `tests/` or `CMakeLists.txt`. Here too GitHub gives the commit's time as `created_at`; the Release was published at 2026-12-16T05:44:33Z. The build for M9's sweep and passes is made from this commit, after this Release (A21): every run and pass names A21 in its header and starts after both times. `tools/check_prereg_order.py` checks that every one that names A21 starts after `amend-A21`'s `created_at`.
+
+`prereg-m10` is stage 1 of M10's pre-registration, [prereg/M10.md](../../prereg/M10.md). It tags the merge of PR #135, which adds that file and its Korean twin and changes nothing else. Here too GitHub gives the commit's time as `created_at`; the Release was published at 2026-12-18T04:13:52Z. Every M10 check run that names `prereg-m10` in its header starts after both times. Once stage 2 has given `tools/check_prereg_order.py` the header field `prereg_m10_commit` and run kind `m10` (M10 §8 step 2), the tool checks that every one that names `prereg-m10` starts after its `created_at`.
 
 ## Board baseline
 
