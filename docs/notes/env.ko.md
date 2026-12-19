@@ -37,6 +37,7 @@ M1-0에서 기록한 보드와 툴체인의 기준선이다. 참고용이다. �
 | [`amend-A20`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/amend-A20) | `31f66f881dfa0571d3104efd2dd4eceaba018ffb` | 2026-12-03T08:55:45Z |
 | [`freeze-m9`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/freeze-m9) | `31f66f881dfa0571d3104efd2dd4eceaba018ffb` | 2026-12-03T08:55:45Z |
 | [`amend-A21`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/amend-A21) | `ffae7ccf098728ef8d44a3dc9bc9b39d192536bc` | 2026-12-16T05:42:28Z |
+| [`prereg-m10`](https://github.com/eunkyo3/rk3588s-zero-copy/releases/tag/prereg-m10) | `9137b7377e5a41b2b57fb4d59f492037fbe60750` | 2026-12-18T04:12:31Z |
 
 기준 시각은 `created_at`이다(PROTOCOL §1). 태그가 가리키는 커밋은 PR #1의 머지 커밋이며, 그 커미터 날짜(2026-10-30T01:58:11Z)는 쓰지 않는다. `amend-A8`은 `freeze-m1` 전에 만든 수정 기록의 Release로, 그 항목이 등록하는 검사에 기준 시각을 주기 위한 것이다([A8](../../prereg/AMENDMENTS.ko.md)). 태그가 가리키는 커밋은 PR #12의 머지 커밋이다. GitHub는 그 커밋의 시각을 Release의 `created_at`으로 주며, Release는 2026-11-03T01:40:12Z에 공개됐다. 검사는 둘 다 지난 02:19:49Z에 시작했다.
 
@@ -75,6 +76,8 @@ M1-0에서 기록한 보드와 툴체인의 기준선이다. 참고용이다. �
 `amend-A20`과 `freeze-m9`은 둘 다 PR #127의 머지 커밋을 가리킨다. 이 PR은 A20, M9의 옵션, 그 도구, 점검의 기록을 더한다. M9 등록의 2단계다(M9 §8 4단계). 여기서도 GitHub는 커밋의 시각을 `created_at`으로 주며, Release는 2026-12-03T08:56:27Z와 08:56:31Z에 공개됐다. M9 스윕의 모든 실행과 모든 패스는 둘 다 지난 뒤에 시작하고, `tools/check_prereg_order.py`가 이를 검사한다. 세션 도구는 `freeze-m9`의 행이 이 표에 있어야, 그리고 `src/`, `tools/`, `tests/`, `CMakeLists.txt`가 그 커밋과 같은 체크아웃에서만 스윕을 시작한다. `tools/eval/pc_run.py`도 같은 두 조건에서만 패스를 평가한다.
 
 `amend-A21`은 PR #129의 머지 커밋을 가리킨다. 이 PR은 A21, `m9_s`의 첫 세션의 기록, 새 스트림 서버로 한 점검의 기록, 그리고 새 서버에 대한 설명(이 파일의 [2026-12-15부터의 스트림 서버](#2026-12-15부터의-스트림-서버)와 메모 `docs/report/M9_server_*.txt`, `M9_build_e55caa4_sha256.txt`)을 더하며, `src/`, `tools/`, `tests/`, `CMakeLists.txt`는 바꾸지 않는다. 여기서도 GitHub는 커밋의 시각을 `created_at`으로 주며, Release는 2026-12-16T05:44:33Z에 공개됐다. M9의 스윕과 패스에 쓸 빌드는 이 커밋에서, 이 Release 뒤에 만든다(A21). 모든 실행과 패스는 머리말에 A21을 적고 두 시각이 모두 지난 뒤에 시작한다. `tools/check_prereg_order.py`는 A21을 적은 모든 것이 `amend-A21`의 `created_at` 뒤에 시작하는지 검사한다.
+
+`prereg-m10`은 M10 사전 등록의 1단계인 [prereg/M10.md](../../prereg/M10.ko.md)다. PR #135의 머지 커밋을 가리키며, 이 PR은 그 파일과 그 한국어 번역을 더하고 그 밖의 것은 바꾸지 않는다. 여기서도 GitHub는 커밋의 시각을 `created_at`으로 주며, Release는 2026-12-18T04:13:52Z에 공개됐다. 머리말에 `prereg-m10`을 적는 모든 M10 점검 실행은 두 시각이 모두 지난 뒤에 시작한다. 2단계가 `tools/check_prereg_order.py`에 머리말 필드 `prereg_m10_commit`과 실행 종류 `m10`을 더하면(M10 §8 2단계), 그 도구는 `prereg-m10`을 적은 모든 것이 그 `created_at` 뒤에 시작하는지 검사한다.
 
 ## 보드 기준선
 
